@@ -77,7 +77,13 @@ serve(async (req) => {
 
   try {
     const { pack } = await req.json();
-    const selected = CREDIT_PACKS[pack];
+    // Own-property check: a plain CREDIT_PACKS[pack] lookup let "__proto__"
+    // through (it returns Object.prototype, which is truthy). A bot did send
+    // that on 2026-11-04; Stripe rejected the empty line item, but the
+    // request should never get that far.
+    const selected = typeof pack === "string" && Object.hasOwn(CREDIT_PACKS, pack)
+      ? CREDIT_PACKS[pack]
+      : undefined;
     if (!selected)
       return new Response(JSON.stringify({ error: "invalid pack" }), { status: 400, headers: CORS });
 

@@ -1145,7 +1145,14 @@ I often need help with: client quotes, contract review, business Instagram posts
       showToast('Payment received. Credits can take a moment to land — reload if they have not appeared.','ok');
       return;
     }
-    if(wanted && VALID_PACKS.indexOf(wanted)!==-1) startCheckout(wanted,'buy_param');
+    /* Arriving from the homepage "Sign up & buy" cards. We used to jump
+       straight to Stripe here, seconds after signup and before the buyer had
+       seen the product or their 100 free signup credits. 0 of the real
+       buyers sent that way between Oct 13 and Dec 13 2026 paid (none even
+       entered a card). Show the pack picker with their pack highlighted
+       instead: one click still reaches checkout, but they see what they
+       already have and can try Aethyro first. */
+    if(wanted && VALID_PACKS.indexOf(wanted)!==-1) openCreditModal('buy_param',wanted);
   }
 
   /* ── Anonymous mode ── */
@@ -3384,19 +3391,24 @@ I often need help with: client quotes, contract review, business Instagram posts
      yet whether they'll keep using the product. */
   var DEPLETED_SURFACES=['depleted_bar','depleted_inline'];
   var creditModalSurface='topbar';
-  function openCreditModal(surface){
+  function openCreditModal(surface,preselect){
     creditModalSurface=surface||'topbar';
-    track('buy_modal_open',{surface:creditModalSurface});
+    track('buy_modal_open',{surface:creditModalSurface,pack:preselect||null});
     var ctx=$('creditModalContext');
     var isDepleted=DEPLETED_SURFACES.indexOf(creditModalSurface)!==-1;
-    if(isDepleted && sessionMsgCount>0){
+    if(preselect){
+      ctx.textContent='Your account is ready, with 100 free credits to try Aethyro. Buy the pack you picked below, or close this and start chatting first. The Buy button up top brings this back any time.';
+      ctx.style.display='block';
+    } else if(isDepleted && sessionMsgCount>0){
       ctx.textContent='You’ve used '+sessionCostTotal.toLocaleString()+' credit'+(sessionCostTotal===1?'':'s')+' across '+sessionMsgCount+' message'+(sessionMsgCount===1?'':'s')+' this session — the Starter pack is the smallest way to keep going right now.';
       ctx.style.display='block';
     } else {
       ctx.style.display='none';
     }
     document.querySelectorAll('.pack-btn').forEach(function(btn){
-      btn.classList.toggle('recommended', isDepleted && btn.getAttribute('data-pack')==='starter');
+      var p=btn.getAttribute('data-pack');
+      btn.classList.toggle('recommended', preselect ? p===preselect : (isDepleted && p==='starter'));
+      var tag=btn.querySelector('.rec-tag'); if(tag) tag.textContent=preselect?'Your pick':'Recommended';
     });
     $('creditModal').classList.add('show');
   }
