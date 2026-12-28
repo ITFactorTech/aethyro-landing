@@ -258,7 +258,9 @@ import {
   FREE_TIER_LUNA_MODEL, FREE_TIER_ANTHROPIC_LAST_RESORT,
 } from "../_shared/llm.ts";
 import { hasPurchased } from "../_shared/freetier.ts";
-import { chargeCreditsWith } from "../_shared/billing.ts";
+import { reserveCreditsWith, settleReservationWith } from "../_shared/billing.ts";
+import { validateChatBody } from "../_shared/chat-limit.ts";
+import { encodeGithubRepo, encodeGithubPath, encodeNotionId, validateConnectorQuery } from "../_shared/connector-path.ts";
 
 // CORS is locked to aethyro.com + this project's Cloudflare preview
 // subdomains (<branch-or-commit>-aethyro-landing.<account>.workers.dev) —
@@ -492,9 +494,9 @@ async function executeFetchUrl(url: string): Promise<string> {
 
 // ── GitHub proxy ───────────────────────────────────────────────────────────────
 
-// owner/repo as the model supplies it for the newer GitHub tools -- checked
-// before it is spliced into an API path.
-const GITHUB_REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+// owner/repo, file paths and Notion ids as the model supplies them are
+// validated/encoded by _shared/connector-path.ts before being spliced
+// into an API path (the old repo regex admitted ".." segments).
 
 async function githubRequest(token: string, path: string): Promise<any> {
   const resp = await fetch(`https://api.github.com${path}`, {
@@ -651,6 +653,15 @@ serve(async (req) => {
       status: 400, headers: { ...CORS, "Content-Type": "application/json" },
     });
   }
+
+  // Input bound (2026-12-28 draft): caps before credit/Voyage/provider
+  // spend; see _shared/chat-limit.ts. Partial reserve means an unbounded
+  // prompt's real cost could far exceed credits settled.
+  const chatVerdict = validateChatBody(body);
+  if (!chatVerdict.ok)
+    return new Response(JSON.stringify({ error: chatVerdict.error }), {
+      status: chatVerdict.status, headers: { ...CORS, "Content-Type": "application/json" },
+    });
 
   const message: string   = (body.message || "").trim();
   const historyRaw        = Array.isArray(body.history) ? body.history : [];
@@ -1030,25 +1041,29 @@ serve(async (req) => {
           return repos.map((r: any) => `${r.full_name} — ${r.description || ""} (${r.language || "?"}, ★${r.stargazers_count})`).join("\n");
         }
         if (blk.name === "github_list_issues") {
-          const repo = (blk.input as any).repo;
+          const repo = encodeGithubRepo((blk.input as any).repo);
+          if (!repo) return "Invalid repo (use owner/repo).";
           const issues = await githubRequest(token, `/repos/${repo}/issues?state=open&per_page=15`);
           return issues.map((i: any) => `#${i.number}: ${i.title} [${i.labels?.map((l: any) => l.name).join(", ") || ""}]`).join("\n");
         }
         if (blk.name === "github_search_code") {
-          const q = (blk.input as any).query;
-          const result = await githubRequest(token, `/search/code?q=${encodeURIComponent(q)}&per_page=10`);
+          const qv = validateConnectorQuery((blk.input as any).query);
+          if (!qv.ok) return `Invalid query: ${qv.error}.`;
+          const result = await githubRequest(token, `/search/code?q=${encodeURIComponent(qv.query)}&per_page=10`);
           return (result.items || []).map((i: any) => `${i.repository?.full_name}/${i.path}`).join("\n");
         }
         if (blk.name === "github_read_file") {
-          const { repo, path } = blk.input as any;
+          const repo = encodeGithubRepo((blk.input as any).repo);
+          const path = encodeGithubPath((blk.input as any).path);
+          if (!repo || !path) return "Invalid repo (use owner/repo) or file path.";
           const file = await githubRequest(token, `/repos/${repo}/contents/${path}`);
           const content = file.encoding === "base64" ? atob(file.content.replace(/\n/g, "")) : file.content;
           return content.slice(0, 10000);
         }
         if (blk.name === "github_read_issue") {
-          const { repo, number } = blk.input as any;
-          const n = Number(number);
-          if (!GITHUB_REPO_RE.test(String(repo || "")) || !Number.isInteger(n) || n < 1) return "Invalid repo (use owner/repo) or issue number.";
+          const repo = encodeGithubRepo((blk.input as any).repo);
+          const n = Number((blk.input as any).number);
+          if (!repo || !Number.isInteger(n) || n < 1) return "Invalid repo (use owner/repo) or issue number.";
           const [issue, comments] = await Promise.all([
             githubRequest(token, `/repos/${repo}/issues/${n}`),
             githubRequest(token, `/repos/${repo}/issues/${n}/comments?per_page=10`),
@@ -1058,16 +1073,19 @@ serve(async (req) => {
           return (head + (tail ? `\n\nComments:\n${tail}` : "")).slice(0, 10000);
         }
         if (blk.name === "github_list_pull_requests") {
-          const { repo, state } = blk.input as any;
-          if (!GITHUB_REPO_RE.test(String(repo || ""))) return "Invalid repo (use owner/repo).";
+          const repo = encodeGithubRepo((blk.input as any).repo);
+          const { state } = blk.input as any;
+          if (!repo) return "Invalid repo (use owner/repo).";
           const st = state === "closed" || state === "all" ? state : "open";
           const prs = await githubRequest(token, `/repos/${repo}/pulls?state=${st}&per_page=15`);
           return prs.map((p: any) => `#${p.number}: ${p.title} (${p.user?.login || "?"}${p.draft ? ", draft" : ""}) ${p.head?.ref} → ${p.base?.ref}`).join("\n") || "No pull requests.";
         }
         if (blk.name === "github_list_commits") {
-          const { repo, path } = blk.input as any;
-          if (!GITHUB_REPO_RE.test(String(repo || ""))) return "Invalid repo (use owner/repo).";
-          const filter = path ? `&path=${encodeURIComponent(String(path))}` : "";
+          const repo = encodeGithubRepo((blk.input as any).repo);
+          if (!repo) return "Invalid repo (use owner/repo).";
+          const rawPath = (blk.input as any).path;
+          if (rawPath !== undefined && rawPath !== null && rawPath !== "" && !encodeGithubPath(rawPath)) return "Invalid file path.";
+          const filter = rawPath ? `&path=${encodeURIComponent(String(rawPath))}` : "";
           const commits = await githubRequest(token, `/repos/${repo}/commits?per_page=10${filter}`);
           return commits.map((c: any) => `${String(c.sha).slice(0, 7)} ${String(c.commit?.author?.date || "").slice(0, 10)} ${c.commit?.author?.name || "?"}: ${String(c.commit?.message || "").split("\n")[0].slice(0, 120)}`).join("\n") || "No commits.";
         }
@@ -1076,8 +1094,10 @@ serve(async (req) => {
       if (blk.name.startsWith("notion_") && notionInt?.access_token) {
         const token = notionInt.access_token;
         if (blk.name === "notion_search") {
+          const qv = validateConnectorQuery((blk.input as any).query, true);
+          if (!qv.ok) return `Invalid query: ${qv.error}.`;
           const result = await notionRequest(token, "/search", "POST", {
-            query: (blk.input as any).query || "",
+            query: qv.query,
             page_size: 8,
             filter: { value: "page", property: "object" },
           });
@@ -1087,7 +1107,8 @@ serve(async (req) => {
           }).join("\n");
         }
         if (blk.name === "notion_read_page") {
-          const pageId = (blk.input as any).page_id;
+          const pageId = encodeNotionId((blk.input as any).page_id);
+          if (!pageId) return "Invalid Notion page id.";
           const [page, blocks] = await Promise.all([
             notionRequest(token, `/pages/${pageId}`),
             notionRequest(token, `/blocks/${pageId}/children?page_size=100`),
@@ -1186,6 +1207,38 @@ serve(async (req) => {
     return "";
   }
 
+  // Reserve/settle (2026-12-28 draft): hold credits BEFORE provider spend
+  // so parallel turns can't jointly overdraw (each used to pass balance>0,
+  // then charge post-hoc in finalize()). Partial hold = min(ceiling,
+  // balance): chat's worst case (tool rounds + thinking final; opus output
+  // alone ~184cr) exceeds the 100cr free grant, so requiring the full
+  // ceiling would 402 solo low-balance users who succeed today. Solo
+  // behavior is unchanged (settle overage can still overdraw one turn);
+  // a parallel second turn finds the pool drained and 402s pre-spend.
+  // Ceiling underestimate is safe (overage row); overestimate only
+  // inflates the temporary hold. Fail closed: no verifiable hold, no spend.
+  const promptChars = systemPrompt.length + JSON.stringify(messages).length;
+  const providerCalls = forceProvider !== "openai" && TOOLS.length > 0
+    ? MAX_TOOL_ROUNDS + 1 : 1;
+  const outputCeiling = (providerCalls > 1 ? MAX_TOOL_ROUNDS * MAX_TOKENS : 0) +
+    (supportsThinking ? MAX_TOKENS_THINKING : MAX_TOKENS);
+  const ceiling = Math.max(1, Math.ceil(
+    (promptChars / 3 * providerCalls / 1000) * rates.input +
+    (outputCeiling / 1000) * rates.output));
+  const reservation = await reserveCreditsWith(supaAdmin, {
+    user_id: user.id, team_id: profileRes.data?.team_id ?? null,
+    amount: ceiling, reason: "chat_usage",
+    metadata: { model: modelKey, ceiling },
+  }, { allowPartial: true });
+  if (!reservation.ok && reservation.insufficient)
+    return new Response(JSON.stringify({ error: "No credits", balance: reservation.balance ?? 0 }), {
+      status: 402, headers: { ...CORS, "Content-Type": "application/json" },
+    });
+  if (!reservation.ok)
+    return new Response(JSON.stringify({ error: "Billing temporarily unavailable. Please try again in a moment." }), {
+      status: 503, headers: { ...CORS, "Content-Type": "application/json" },
+    });
+
   const encoder = new TextEncoder();
   let inputTokens = 0, outputTokens = 0;
   // Set the moment generateCompletion() has done anything irreversible for
@@ -1255,15 +1308,15 @@ serve(async (req) => {
           1,
           Math.ceil((inputTokens / 1000) * rates.input + (outputTokens / 1000) * rates.output)
         );
-    if (cost > 0) {
-      await chargeCreditsWith(supaAdmin, {
-        user_id: user.id,
-        delta: -cost,
-        reason: "chat_usage",
-        team_id: profileRes.data?.team_id ?? null,
-        metadata: { model: modelKey, input_tokens: inputTokens, output_tokens: outputTokens, provider, actual_model: actualModel, ...(freeTier ? { free_tier: true } : {}) },
-      });
-    }
+    // Settle the pre-spend hold against actual cost (cost 0 on an empty
+    // reply = full release). Release/overage rows carry the token
+    // metadata; an exact-cost turn needs no second row.
+    await settleReservationWith(supaAdmin, reservation, {
+      user_id: user.id,
+      reason: "chat_usage",
+      team_id: profileRes.data?.team_id ?? null,
+      metadata: { model: modelKey, input_tokens: inputTokens, output_tokens: outputTokens, provider, actual_model: actualModel, ...(freeTier ? { free_tier: true } : {}) },
+    }, cost);
     const { data: newBal } = await supaAdmin.rpc("get_credit_balance", { p_user_id: user.id });
 
     // Only queried when a cap is actually set -- no extra RPC cost for the
@@ -1687,6 +1740,13 @@ Return a JSON object with only NEW or UPDATED fields from: name, occupation, com
           // statement. Nothing was billed: finalize() (the only ledger write)
           // never ran for this turn.
           console.error("chat: reply failed, nothing billed:", e2 instanceof Error ? e2.message : String(e2));
+          // Full release of the hold: a failed turn bills nothing, exactly
+          // as before reserve/settle (finalize never ran on this path).
+          await settleReservationWith(supaAdmin, reservation, {
+            user_id: user.id, reason: "chat_usage",
+            team_id: profileRes.data?.team_id ?? null,
+            metadata: { model: modelKey, failed: true },
+          }, 0);
           try {
             controller.enqueue(encoder.encode(USAGE_MARK + JSON.stringify({ error: "We couldn't get a reply just now. You weren't charged — please try again in a moment." })));
           } catch {}

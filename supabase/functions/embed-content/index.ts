@@ -1,10 +1,14 @@
-// embed-content v3 — CORS locked to aethyro.com (+ preview subdomains); was
+// embed-content v4 (2026-12-28 draft) — server-side size caps before any
+// Voyage spend or DB write (see _shared/embed-limit.ts); batched embeds;
+// no orphan document row on chunk-insert failure. Caps are draft policy.
+// v3 — CORS locked to aethyro.com (+ preview subdomains); was
 // a bare "*". See chat/index.ts v48's comment for the rationale.
 // v2 — voyage-4-lite (1024-dim), chunking + memory storage
 // Stores memory turn embeddings and document-chunk embeddings in pgvector.
 // Called fire-and-forget from chat (memory) and from the frontend (doc upload).
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
+import { validateEmbedBody, embedBatches } from "../_shared/embed-limit.ts";
 
 const ALLOWED_ORIGINS = ["https://aethyro.com", "https://www.aethyro.com"];
 const PREVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+-aethyro-landing\.[a-z0-9-]+\.workers\.dev$/;
@@ -31,8 +35,7 @@ const CHUNK_OVERLAP = 100;
 
 // ── Voyage AI embed ───────────────────────────────────────────────────────────
 
-async function embed(texts: string[]): Promise<number[][] | null> {
-  if (!VOYAGE_API_KEY || !texts.length) return null;
+async function embedBatch(texts: string[]): Promise<(number[] | null)[]> {
   try {
     const resp = await fetch("https://api.voyageai.com/v1/embeddings", {
       method: "POST",
@@ -43,12 +46,22 @@ async function embed(texts: string[]): Promise<number[][] | null> {
       body: JSON.stringify({ model: VOYAGE_MODEL, input: texts }),
       signal: AbortSignal.timeout(15000),
     });
-    if (!resp.ok) return null;
+    if (!resp.ok) return texts.map(() => null);
     const data = await resp.json();
-    return data.data?.map((d: any) => d.embedding) ?? null;
+    const vecs = data.data?.map((d: any) => d.embedding) ?? [];
+    return texts.map((_, i) => vecs[i] ?? null);
   } catch {
-    return null;
+    return texts.map(() => null);
   }
+}
+
+// Batched so one huge document is neither a single giant provider
+// request nor all-or-nothing: a failed batch nulls only its chunks.
+async function embed(texts: string[]): Promise<(number[] | null)[] | null> {
+  if (!VOYAGE_API_KEY || !texts.length) return null;
+  const out: (number[] | null)[] = [];
+  for (const batch of embedBatches(texts)) out.push(...await embedBatch(batch));
+  return out;
 }
 
 // ── Text chunker ──────────────────────────────────────────────────────────────
@@ -85,7 +98,12 @@ serve(async (req) => {
 
   // Try service-role path first (called internally with user_id in body)
   if (jwt === SERVICE_ROLE_KEY) {
-    const body = await req.json();
+    let body: any;
+    try { body = await req.json(); } catch {
+      return new Response(JSON.stringify({ error: "Invalid JSON" }), {
+        status: 400, headers: { ...CORS, "Content-Type": "application/json" },
+      });
+    }
     userId = body.user_id;
     if (!userId)
       return new Response(JSON.stringify({ error: "user_id required" }), {
@@ -129,7 +147,9 @@ async function handleRequest(
       status, headers: { ...CORS, "Content-Type": "application/json" },
     });
 
-  const type: string = body.type; // 'memory' | 'document'
+  const verdict = validateEmbedBody(body);
+  if (!verdict.ok) return err(verdict.error, verdict.status);
+  const type: string = body.type; // 'memory' | 'document' | 'search'
 
   // ── Memory: embed a conversation turn ─────────────────────────────────────
   if (type === "memory") {
@@ -154,6 +174,8 @@ async function handleRequest(
   if (type === "document") {
     const { name, content, file_type } = body;
     if (!name || !content) return err("name and content required");
+    const chunks = chunkText(content);
+    if (!chunks.length) return err("document has no embeddable content");
 
     // Create document record
     const { data: doc, error: docErr } = await supaAdmin
@@ -168,7 +190,6 @@ async function handleRequest(
       .single();
     if (docErr) return err(docErr.message, 500);
 
-    const chunks = chunkText(content);
     const embeddings = await embed(chunks);
 
     const rows = chunks.map((chunk, i) => ({
@@ -182,7 +203,11 @@ async function handleRequest(
     const { error: chunkErr } = await supaAdmin
       .from("document_chunks")
       .insert(rows);
-    if (chunkErr) return err(chunkErr.message, 500);
+    if (chunkErr) {
+      // No orphan document row advertising chunks that never landed.
+      await supaAdmin.from("user_documents").delete().eq("id", doc.id);
+      return err(chunkErr.message, 500);
+    }
 
     // Update chunk count on document
     await supaAdmin
@@ -219,5 +244,5 @@ async function handleRequest(
     return ok({ results: data || [] });
   }
 
-  return err("type must be 'memory', 'document', or 'search'");
+  return err("type must be 'memory', 'document', or 'search'"); // unreachable: validator gates
 }

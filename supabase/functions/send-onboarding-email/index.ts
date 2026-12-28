@@ -12,6 +12,7 @@
 // Env vars required: RESEND_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
+import { claimOutcome } from "../_shared/drip-claim.ts";
 
 const RESEND_KEY = Deno.env.get("RESEND_API_KEY")!;
 const FROM = "Robert at Aethyro <hello@aethyro.com>";
@@ -184,8 +185,10 @@ serve(async (req) => {
     //    the caller supplied.
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     const { data: row, error: rowErr } = await supa
-      .from("scheduled_emails").select("first_name")
+      .from("scheduled_emails").select("id, first_name")
       .eq("user_id", uid).eq("email_num", email_num).eq("sent", true).gte("sent_at", since)
+      .is("claimed_at", null)
+      .order("sent_at", { ascending: false })
       .limit(1).maybeSingle();
     if (rowErr) {
       console.error("send-onboarding-email: schedule lookup failed", rowErr.message);
@@ -193,11 +196,37 @@ serve(async (req) => {
     }
     if (!row) return skip(CORS, "not_scheduled");
 
+    // 2b. Consume the dispatch atomically BEFORE any further work. Without
+    //     this, the 24h window above let anyone who knew an account email
+    //     re-trigger the same onboarding mail unlimited times. Exactly one
+    //     caller wins the claim; losers get the indistinguishable skip.
+    const claimTs = new Date().toISOString();
+    const { data: claimed, error: claimErr } = await supa
+      .from("scheduled_emails").update({ claimed_at: claimTs })
+      .eq("id", row.id).is("claimed_at", null)
+      .select("id");
+    const outcome = claimOutcome(claimed, claimErr);
+    if (outcome === "failed") {
+      console.error("send-onboarding-email: claim failed", claimErr?.message);
+      return reply(CORS, 503, { error: "lookup failed" });
+    }
+    if (outcome === "already_sent") return skip(CORS, "already_claimed");
+    // On a post-claim failure, hand the dispatch back (only our own claim)
+    // so one retry inside the window can still deliver; a successful send
+    // and the out-of-credits skip keep the claim.
+    const releaseClaim = async () => {
+      const { error } = await supa
+        .from("scheduled_emails").update({ claimed_at: null })
+        .eq("id", row.id).eq("claimed_at", claimTs);
+      if (error) console.error("send-onboarding-email: claim release failed", error.message);
+    };
+
     // 3. Balance (team-pool aware). get_credit_balance coalesces to 0, so a
     //    non-number can only mean the RPC itself failed: fail closed.
     const { data: balance, error: balErr } = await supa.rpc("get_credit_balance", { p_user_id: uid });
     if (balErr || typeof balance !== "number") {
       console.error("send-onboarding-email: balance lookup failed", balErr?.message ?? "non-numeric result");
+      await releaseClaim();
       return reply(CORS, 503, { error: "lookup failed" });
     }
     const verdict = decide(balance);
@@ -208,6 +237,7 @@ serve(async (req) => {
       .from("conversations").select("id").eq("user_id", uid).limit(50);
     if (convErr) {
       console.error("send-onboarding-email: conversation lookup failed", convErr.message);
+      await releaseClaim();
       return reply(CORS, 503, { error: "lookup failed" });
     }
     let hasMessaged = false;
@@ -217,6 +247,7 @@ serve(async (req) => {
         .eq("role", "user").limit(1);
       if (msgErr) {
         console.error("send-onboarding-email: message lookup failed", msgErr.message);
+        await releaseClaim();
         return reply(CORS, 503, { error: "lookup failed" });
       }
       hasMessaged = !!(msg && msg.length);
@@ -225,6 +256,7 @@ serve(async (req) => {
       .from("credit_ledger").select("id").eq("user_id", uid).eq("reason", "purchase").limit(1);
     if (buyErr) {
       console.error("send-onboarding-email: purchase lookup failed", buyErr.message);
+      await releaseClaim();
       return reply(CORS, 503, { error: "lookup failed" });
     }
 
@@ -246,7 +278,7 @@ serve(async (req) => {
     });
 
     const data = await res.json();
-    if (!res.ok) return reply(CORS, 500, { error: data });
+    if (!res.ok) { await releaseClaim(); return reply(CORS, 500, { error: data }); }
     return reply(CORS, 200, { sent: true, id: data.id });
   } catch (err) {
     return reply(CORS, 500, { error: (err as Error).message });

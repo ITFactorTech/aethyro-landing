@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { completeFreeTier } from "../_shared/llm.ts";
+import { clientIpBucket } from "../_shared/trial-limit.ts";
 
 // Public, unauthenticated preview endpoint for the homepage inline try-box
 // and chat.html's anonymous trial mode. Gated solely by a per-IP daily
@@ -30,6 +31,13 @@ const supabase = createClient(
 const ANTHROPIC_MODEL = "claude-haiku-4-5-20251001";
 const MAX_TOKENS = 400;
 const DAILY_LIMIT_PER_IP = 3;
+// Global daily ceiling across all IPs (2026-12-28 draft): per-IP
+// alone cannot bound IP rotation. Counted via the same
+// increment_trial_usage RPC under a sentinel ip (text column, no
+// migration). Draft policy number -- tune at deploy.
+const DAILY_LIMIT_GLOBAL = 300;
+const GLOBAL_BUCKET = "__global__";
+const MAX_BODY_BYTES = 8192;
 const MAX_MESSAGE_LEN = 600;
 
 const SYSTEM_PROMPT = `You are Aethyro, a private AI assistant that helps with code, research, writing, strategy, and everyday problem-solving. This is a free, unauthenticated preview embedded on the homepage — keep answers short and concrete (a few sentences, or a short code snippet), and if the question deserves a longer answer, give the most useful short version and mention that signing up unlocks full-length, ongoing conversations.`;
@@ -55,15 +63,21 @@ function corsHeadersFor(req: Request) {
 
 const USAGE_MARK = "\u0000";
 
+// Bucket = LAST x-forwarded-for entry (proxy-appended), IPv6
+// folded to /64, unparseable -> shared "unknown". The old
+// first-entry key was client-supplied and rotatable per request,
+// so the 3/day gate bounded nothing. See _shared/trial-limit.ts.
 function getClientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return "unknown";
+  return clientIpBucket(req.headers.get("x-forwarded-for"));
 }
 
 serve(async (req) => {
   const CORS = corsHeadersFor(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST")
+    return new Response(JSON.stringify({ error: "method not allowed" }), { status: 405, headers: CORS });
+  if (Number(req.headers.get("content-length") || 0) > MAX_BODY_BYTES)
+    return new Response(JSON.stringify({ error: "body too large" }), { status: 413, headers: CORS });
 
   let body: { message?: string };
   try {
@@ -72,7 +86,7 @@ serve(async (req) => {
     return new Response(JSON.stringify({ error: "invalid JSON body" }), { status: 400, headers: CORS });
   }
 
-  const message = (body.message ?? "").trim().slice(0, MAX_MESSAGE_LEN);
+  const message = (typeof body.message === "string" ? body.message : "").trim().slice(0, MAX_MESSAGE_LEN);
   if (!message) return new Response(JSON.stringify({ error: "message is required" }), { status: 400, headers: CORS });
 
   const ip = getClientIp(req);
@@ -87,6 +101,24 @@ serve(async (req) => {
   }
 
   if ((newCount as number) > DAILY_LIMIT_PER_IP) {
+    return new Response(
+      JSON.stringify({ error: "trial_limit_reached" }),
+      { status: 429, headers: { ...CORS, "Content-Type": "application/json" } }
+    );
+  }
+
+  // Global ceiling, checked before any provider spend. A request
+  // rejected here has already consumed one per-IP slot; that day
+  // is exhausted either way, and the error shape is the one the
+  // frontend already handles.
+  const { data: globalCount, error: globalErr } = await supabase.rpc("increment_trial_usage", {
+    p_ip: GLOBAL_BUCKET,
+    p_day: today,
+  });
+  if (globalErr) {
+    return new Response(JSON.stringify({ error: `rate limit check failed: ${globalErr.message}` }), { status: 500, headers: CORS });
+  }
+  if ((globalCount as number) > DAILY_LIMIT_GLOBAL) {
     return new Response(
       JSON.stringify({ error: "trial_limit_reached" }),
       { status: 429, headers: { ...CORS, "Content-Type": "application/json" } }

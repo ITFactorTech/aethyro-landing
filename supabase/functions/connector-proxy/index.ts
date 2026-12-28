@@ -4,6 +4,7 @@
 // Actions: connect, disconnect, query, list_integrations
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
+import { encodeGithubRepo, encodeGithubPath, encodeNotionId, validateConnectorQuery, validateConnectorToken } from "../_shared/connector-path.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
 // chat/index.ts v48's comment for the rationale.
@@ -101,6 +102,10 @@ serve(async (req) => {
     });
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body))
+    return new Response(JSON.stringify({ error: "Invalid JSON" }), {
+      status: 400, headers: { ...CORS, "Content-Type": "application/json" },
+    });
   const supaAdmin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   const { action, provider } = body;
 
@@ -126,7 +131,7 @@ serve(async (req) => {
   if (action === "connect") {
     if (!provider || !["github", "notion"].includes(provider))
       return err("provider must be 'github' or 'notion'");
-    const token = (body.token || "").trim();
+    const token = validateConnectorToken(body.token);
     if (!token) return err("token required");
 
     // Validate token by making a test call
@@ -193,20 +198,21 @@ serve(async (req) => {
           return ok({ repos: repos.map((r: any) => ({ name: r.full_name, description: r.description, language: r.language, stars: r.stargazers_count, updated: r.pushed_at })) });
         }
         if (operation === "list_issues") {
-          const repo = body.repo;
-          if (!repo) return err("repo required");
+          const repo = encodeGithubRepo(body.repo);
+          if (!repo) return err("repo must be owner/repo");
           const issues = await githubRequest(token, `/repos/${repo}/issues?state=open&per_page=20`);
           return ok({ issues: issues.map((i: any) => ({ number: i.number, title: i.title, state: i.state, created: i.created_at, labels: i.labels?.map((l: any) => l.name) })) });
         }
         if (operation === "search_code") {
-          const query = body.query;
-          if (!query) return err("query required");
-          const result = await githubRequest(token, `/search/code?q=${encodeURIComponent(query)}&per_page=10`);
+          const qv = validateConnectorQuery(body.query);
+          if (!qv.ok) return err(qv.error, qv.status);
+          const result = await githubRequest(token, `/search/code?q=${encodeURIComponent(qv.query)}&per_page=10`);
           return ok({ items: result.items?.map((i: any) => ({ path: i.path, repo: i.repository?.full_name, url: i.html_url })) });
         }
         if (operation === "read_file") {
-          const { repo, path } = body;
-          if (!repo || !path) return err("repo and path required");
+          const repo = encodeGithubRepo(body.repo);
+          const path = encodeGithubPath(body.path);
+          if (!repo || !path) return err("repo must be owner/repo and path a repo-relative file path");
           const file = await githubRequest(token, `/repos/${repo}/contents/${path}`);
           const content = file.encoding === "base64"
             ? atob(file.content.replace(/\n/g, ""))
@@ -214,8 +220,8 @@ serve(async (req) => {
           return ok({ path: file.path, content: content.slice(0, 20000), size: file.size });
         }
         if (operation === "list_prs") {
-          const repo = body.repo;
-          if (!repo) return err("repo required");
+          const repo = encodeGithubRepo(body.repo);
+          if (!repo) return err("repo must be owner/repo");
           const prs = await githubRequest(token, `/repos/${repo}/pulls?state=open&per_page=20`);
           return ok({ prs: prs.map((p: any) => ({ number: p.number, title: p.title, user: p.user?.login, created: p.created_at, url: p.html_url })) });
         }
@@ -225,9 +231,10 @@ serve(async (req) => {
       // ── Notion operations ──────────────────────────────────────────────────
       if (provider === "notion") {
         if (operation === "search") {
-          const query = body.query || "";
+          const qv = validateConnectorQuery(body.query, true);
+          if (!qv.ok) return err(qv.error, qv.status);
           const result = await notionRequest(token, "/search", "POST", {
-            query,
+            query: qv.query,
             page_size: 10,
             filter: { value: "page", property: "object" },
           });
@@ -241,8 +248,8 @@ serve(async (req) => {
           });
         }
         if (operation === "read_page") {
-          const pageId = body.page_id;
-          if (!pageId) return err("page_id required");
+          const pageId = encodeNotionId(body.page_id);
+          if (!pageId) return err("page_id must be a Notion page id");
           const [page, blocks] = await Promise.all([
             notionRequest(token, `/pages/${pageId}`),
             notionRequest(token, `/blocks/${pageId}/children?page_size=100`),

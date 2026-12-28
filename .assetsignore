@@ -13,3 +13,5 @@ submit_sitemap_only.py
 gsc_*.png
 sitemap_01_loaded.png
 supabase
+content
+scripts

@@ -5,6 +5,7 @@
 // browser), so this only tightens the OPTIONS preflight, not a real gap.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
+import { safeFirstName } from "../_shared/email-html.ts";
 
 const ALLOWED_ORIGINS = ["https://aethyro.com", "https://www.aethyro.com"];
 const PREVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+-aethyro-landing\.[a-z0-9-]+\.workers\.dev$/;
@@ -71,7 +72,7 @@ serve(async (req) => {
   }
 
   const { user_id, balance, depleted } = body;
-  if (!user_id || balance === undefined) {
+  if (typeof user_id !== "string" || typeof balance !== "number" || !Number.isFinite(balance)) {
     return new Response(JSON.stringify({ error: "user_id and balance required" }), { status: 400 });
   }
 
@@ -105,10 +106,7 @@ serve(async (req) => {
   }
 
   const email = userData.user.email;
-  const firstName =
-    userData.user.user_metadata?.first_name ||
-    userData.user.user_metadata?.full_name?.split(" ")[0] ||
-    email.split("@")[0];
+  const firstName = safeFirstName(userData.user.user_metadata, email);
 
   // Send via Resend
   const res = await fetch("https://api.resend.com/emails", {

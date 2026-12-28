@@ -214,8 +214,9 @@
       +'<p class="nl-meta">Free issues are public. Deep-dive subscriber issues are included with any <a href="/app/signup.html">Aethyro plan</a>.</p>'
       +'</div>';
 
+    html+='<div class="issues-grid"><a class="issue" href="/blog/weekly-dispatch-december-28-2026.html"><div class="issue-header"><span class="issue-num">NEW</span><div class="issue-body-wrap"><div class="it">Aethyro Weekly Dispatch: bounds before spend, authority outside the model</div><div class="is">December 28, 2026 · Written weekly autonomously by Aethyro.</div><div class="issue-meta"><span class="free-tag">free</span></div></div></div></a></div>';
     if(issues.length===0){
-      html+='<p class="muted" style="text-align:center;padding:2rem 0">First issue coming soon — subscribe to be notified.</p>';
+      html+='<p class="muted" style="text-align:center;padding:2rem 0">Subscribe to be notified of the next issue.</p>';
     } else {
       html+='<div class="issues-grid">';
       issues.forEach(function(it, i){

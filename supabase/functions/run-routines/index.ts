@@ -67,8 +67,9 @@ import {
   type ModelKey,
 } from "../_shared/failover.ts";
 import { hasPurchased } from "../_shared/freetier.ts";
-import { chargeCreditsWith } from "../_shared/billing.ts";
+import { reserveCreditsWith, settleReservationWith, type Reservation } from "../_shared/billing.ts";
 import { runOpenAIToolLoop } from "../_shared/openai_tools.ts";
+import { validateRoutinePrompt } from "../_shared/task-limit.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
 // chat/index.ts v48's comment for the rationale.
@@ -447,6 +448,11 @@ serve(async (req) => {
 
     // Tokens consumed so far by this routine's API calls (see runRoutineCompletion).
     const usage = { inputTokens: 0, outputTokens: 0 };
+    // Pre-spend credit hold (see reserve block below); catch full-releases
+    // it if the run fails unsettled, so a failed run stays unbilled.
+    let reservation: Reservation | null = null;
+    let reservationSettled = false;
+    let routineTeamId: string | null = null; // for catch-path release (profile is try-scoped)
 
     try {
       // ── Atomic claim of a SCHEDULED run (2026-11-06) ─────────────────────
@@ -500,6 +506,7 @@ serve(async (req) => {
       // Free tier (2026-11-08): no purchase by this user or their team => Haiku
       // billing rate, served by OpenAI only (never the Anthropic account). A
       // lookup error fails closed, same as the preflight above.
+      routineTeamId = routineProfile.team_id ?? null;
       const purchaseCheck = await hasPurchased(supaAdmin, routine.user_id, routineProfile.team_id);
       if (!purchaseCheck.ok) throw new Error(`Billing preflight failed: purchase lookup: ${purchaseCheck.error}`);
       freeTier = !purchaseCheck.purchased;
@@ -508,7 +515,7 @@ serve(async (req) => {
         model = MODEL_MAP.haiku;
         rates = CREDIT_RATES.haiku;
       }
-      const balance = rawBalance;
+      let balance = rawBalance;
       // Monthly spend cap (opt-in, NULL = off): skip like a no-credits run,
       // with its own status so it is distinguishable in routine_run_log.
       if (typeof routineProfile?.monthly_spend_cap_credits === "number") {
@@ -532,6 +539,61 @@ serve(async (req) => {
           if (capLogErr) console.error("run-routines: routine_run_log insert failed", capLogErr.message);
           results.push({ id: routine.id, name: routine.name, status: "skipped_monthly_cap" });
           continue;
+        }
+      }
+      // Prompt bound (2026-12-28 draft): prompt is frontend-inserted with
+      // no cap and re-runs every cron slot; reserve is partial. Over-cap
+      // skips like no-credits (schedule already claimed, no spend).
+      const promptVerdict = validateRoutinePrompt(routine.prompt, chainContext);
+      if (!promptVerdict.ok) {
+        await supaAdmin.from("user_routines").update({
+          last_run_at:  new Date().toISOString(),
+          next_run_at:  nextCronDate(routine.schedule).toISOString(),
+          last_result:  `⚠️ Skipped — ${promptVerdict.error}. Shorten the routine prompt and run again.`,
+        }).eq("id", routine.id);
+        const { error: logErr } = await supaAdmin.from("routine_run_log").insert({
+          routine_id: routine.id,
+          user_id:    routine.user_id,
+          status:     "skipped_prompt_too_long",
+          detail:     promptVerdict.error,
+        });
+        if (logErr) console.error("run-routines: routine_run_log insert failed", logErr.message);
+        results.push({ id: routine.id, name: routine.name, status: "skipped_prompt_too_long" });
+        continue;
+      }
+
+      // Run the routine prompt — when this run is a chained step, prepend
+      // the previous routine's output so the model can build on it instead
+      // of starting cold. (Defined before the reserve: ceiling needs it.)
+      const promptText = chainContext
+        ? `Context from the previous step in this routine chain:\n${chainContext}\n\n---\n\nYour task:\n${routine.prompt}`
+        : routine.prompt;
+
+      // Reserve/settle (2026-12-28 draft): hold credits BEFORE provider
+      // spend so parallel runs (cron + Run now + webhook + chain, or a
+      // concurrent chat turn) can't jointly overdraw — each used to pass
+      // balance>0, then charge post-hoc. Partial hold = min(ceiling,
+      // balance): solo low-balance behavior is unchanged (settle overage
+      // can still overdraw one run, as today); a parallel run finds the
+      // pool drained. Ceiling: prompt re-sent each tool round; output
+      // 3000/call covers OpenAI reasoning (Claude caps at 1500). Fail
+      // closed: RPC error = no spend; insufficient (drained since the
+      // balance read) falls into the skipped_no_credits path below.
+      if (balance > 0) {
+        const providerCalls = TOOLS.length > 0 ? MAX_TOOL_ROUNDS + 1 : 1;
+        const ceiling = Math.max(1, Math.ceil(
+          (promptText.length / 3 * providerCalls / 1000) * rates.input +
+          (providerCalls * 3000 / 1000) * rates.output));
+        reservation = await reserveCreditsWith(supaAdmin, {
+          user_id: routine.user_id, team_id: routineProfile.team_id ?? null,
+          amount: ceiling, reason: "routine",
+          metadata: { routine_id: routine.id, model: modelKey, ceiling },
+        }, { allowPartial: true });
+        if (!reservation.ok && reservation.insufficient) {
+          reservation = null;
+          balance = 0;
+        } else if (!reservation.ok) {
+          throw new Error("Billing preflight failed: credit reserve unavailable");
         }
       }
       if (balance <= 0) {
@@ -563,13 +625,6 @@ serve(async (req) => {
         results.push({ id: routine.id, name: routine.name, status: "skipped_no_credits" });
         continue;
       }
-
-      // Run the routine prompt — when this run is a chained step, prepend
-      // the previous routine's output so the model can build on it instead
-      // of starting cold.
-      const promptText = chainContext
-        ? `Context from the previous step in this routine chain:\n${chainContext}\n\n---\n\nYour task:\n${routine.prompt}`
-        : routine.prompt;
 
       // Every closure restarts from scratch: whatever a half-finished earlier attempt
       // consumed is absorbed, not billed (the user is billed only for the attempt that
@@ -605,19 +660,22 @@ serve(async (req) => {
           (outputTokens / 1000) * rates.output,
         ),
       );
-      await chargeCreditsWith(supaAdmin, {
+      // Settle the pre-spend hold against actual cost (release/overage
+      // row carries the token metadata; exact cost needs no second row).
+      await settleReservationWith(supaAdmin, reservation!, {
         user_id: routine.user_id,
-        delta:   -cost,
         reason:  "routine",
         team_id: routineProfile?.team_id ?? null,
         metadata: {
+          routine_id: routine.id,
           provider: servedBy,
           model: stepKey === FREE_CHAIN_KEYS.luna ? FREE_TIER_LUNA_MODEL
             : servedBy === "openai" ? OPENAI_MODEL_MAP[modelKey as ModelKey] : model,
           input_tokens: inputTokens,
           output_tokens: outputTokens,
         },
-      });
+      }, cost);
+      reservationSettled = true;
 
       // Advance routine schedule
       await supaAdmin.from("user_routines").update({
@@ -676,6 +734,20 @@ serve(async (req) => {
         }
       }
     } catch (e) {
+      // Failed run is not billed: release the whole hold (absorbed tokens
+      // are recorded in the log detail below, as before). Guarded by
+      // reservationSettled so a post-settle error (email/chain) can't
+      // refund a delivered, billed result.
+      if (reservation && !reservationSettled) {
+        try {
+          await settleReservationWith(supaAdmin, reservation, {
+            user_id: routine.user_id, reason: "routine",
+            team_id: routineTeamId, metadata: { routine_id: routine.id, failed: true },
+          }, 0);
+        } catch (relErr) {
+          console.error("run-routines: reserve release failed", (relErr as Error).message);
+        }
+      }
       await supaAdmin.from("user_routines").update({
         last_run_at: new Date().toISOString(),
         next_run_at: nextCronDate(routine.schedule).toISOString(),

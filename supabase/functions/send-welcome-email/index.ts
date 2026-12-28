@@ -56,6 +56,7 @@
 // Env vars required: RESEND_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
+import { dripStampCol, claimOutcome } from "../_shared/drip-claim.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
 // chat/index.ts v48's comment for the rationale.
@@ -360,13 +361,32 @@ serve(async (req) => {
       emailType = body.type || "welcome";
     }
 
-    if (!email && emailType !== "winback") return new Response(JSON.stringify({ error: "no email" }), { status: 400, headers: { ...CORS, "Content-Type": "application/json" } });
+    if (!email && !userId && emailType !== "winback") return new Response(JSON.stringify({ error: "no email" }), { status: 400, headers: { ...CORS, "Content-Type": "application/json" } });
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    // v7 (2026-12-28 draft): recipient is derived from user_id, never the
+    // caller. skipReason never checked the caller's email belonged to
+    // user_id, so any account holder could mail arbitrary addresses from
+    // hello@aethyro.com repeatedly (stamp was written after, never read).
+    // Now: derive address like winback, then atomically CLAIM the drip
+    // stamp before sending; already-claimed answers like a send.
+    let claimCol: string | null = null;
+    let claimTs = "";
+    if (emailType === "welcome" || emailType === "engagement" || emailType === "reengagement") {
+      if (!UUID_RE.test(String(userId || ""))) {
+        return new Response(JSON.stringify({ ok: true, type: emailType }), { headers: { ...CORS, "Content-Type": "application/json" } });
+      }
+      const { data: ownerRes, error: ownerErr } = await supabase.auth.admin.getUserById(userId);
+      if (ownerErr || !ownerRes?.user?.email) {
+        console.error("send-welcome-email: recipient lookup failed, sending nothing");
+        return new Response(JSON.stringify({ error: "temporarily unavailable" }), { status: 503, headers: { ...CORS, "Content-Type": "application/json" } });
+      }
+      email = ownerRes.user.email;
+    }
     // Farm-account guard (see v6 note). winback derives its own address below and
     // runs the same check there.
     if (emailType === "welcome" || emailType === "engagement" || emailType === "reengagement") {
@@ -392,13 +412,25 @@ serve(async (req) => {
       }
     }
 
+    claimCol = dripStampCol(emailType);
+    if (claimCol) {
+      await supabase.from("email_drip_state").upsert(
+        { user_id: userId }, { onConflict: "user_id", ignoreDuplicates: true });
+      claimTs = new Date().toISOString();
+      const { data: claimed, error: claimErr } = await supabase.from("email_drip_state")
+        .update({ [claimCol]: claimTs }).eq("user_id", userId).is(claimCol, null).select("user_id");
+      const outcome = claimOutcome(claimed, claimErr);
+      if (outcome === "failed") {
+        console.error("send-welcome-email: drip claim failed, sending nothing", claimErr?.message);
+        return new Response(JSON.stringify({ error: "temporarily unavailable" }), { status: 503, headers: { ...CORS, "Content-Type": "application/json" } });
+      }
+      if (outcome === "already_sent") {
+        return new Response(JSON.stringify({ ok: true, type: emailType }), { headers: { ...CORS, "Content-Type": "application/json" } });
+      }
+    }
+    try {
     if (emailType === "welcome") {
       await sendEmail(email, "Welcome to Aethyro — you have 100 free credits", welcomeHtml(email));
-      // Record drip state
-      await supabase.from("email_drip_state").upsert({
-        user_id: userId,
-        welcome_sent_at: new Date().toISOString(),
-      }, { onConflict: "user_id" });
     } else if (emailType === "engagement") {
       // Personalize with the user's earliest real conversation when it has
       // a usable title, so the day-2 nudge references what they actually
@@ -423,10 +455,6 @@ serve(async (req) => {
         console.error("send-welcome-email: engagement conversation lookup threw", lookupErr);
       }
       await sendEmail(email, "A few things Aethyro does really well", engagementHtml(engagementCtx));
-      await supabase.from("email_drip_state").upsert({
-        user_id: userId,
-        engagement_sent_at: new Date().toISOString(),
-      }, { onConflict: "user_id" });
     } else if (emailType === "reengagement") {
       // Only send if the user has genuinely sent zero real messages.
       // `messages` has no user_id column (see CLAUDE.md's schema gotchas) --
@@ -466,10 +494,6 @@ serve(async (req) => {
       }
       if (!hasMessages) {
         await sendEmail(email, "Your 100 Aethyro credits are still waiting", reengagementHtml());
-        await supabase.from("email_drip_state").upsert({
-          user_id: userId,
-          reengagement_sent_at: new Date().toISOString(),
-        }, { onConflict: "user_id" });
       }
     } else if (emailType === "winback") {
       // Never trust the caller's email for this type: derive it from user_id.
@@ -549,6 +573,15 @@ serve(async (req) => {
       });
     }
 
+    } catch (sendErr) {
+      // Release only our own claim so the cron can retry; a stamp someone
+      // else set (different ts) is untouched.
+      if (claimCol && claimTs) {
+        await supabase.from("email_drip_state")
+          .update({ [claimCol]: null }).eq("user_id", userId).eq(claimCol, claimTs);
+      }
+      throw sendErr;
+    }
     return new Response(JSON.stringify({ ok: true, type: emailType }), {
       headers: { ...CORS, "Content-Type": "application/json" },
     });
