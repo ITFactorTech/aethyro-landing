@@ -76,7 +76,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
 
   try {
-    const { pack } = await req.json();
+    const { pack, attempt_id } = await req.json();
     // Own-property check: a plain CREDIT_PACKS[pack] lookup let "__proto__"
     // through (it returns Object.prototype, which is truthy). A bot did send
     // that on 2026-11-04; Stripe rejected the empty line item, but the
@@ -124,7 +124,10 @@ serve(async (req) => {
           credit_pack: pack,
           credits: String(selected.credits),
         },
-      });
+        expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+      }, typeof attempt_id === "string" && /^[A-Za-z0-9-]{8,64}$/.test(attempt_id)
+        ? { idempotencyKey: `buy-credits:${user.id}:${pack}:${attempt_id}` }
+        : undefined);
 
       await logFunnelEvent({ userId: user.id, pack, outcome: "success", stripeSessionId: session.id });
 

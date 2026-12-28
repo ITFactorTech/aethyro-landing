@@ -74,21 +74,91 @@ async function grantCredits(opts: {
 }
 
 // Grant the credits a one-time pack Checkout session paid for.
+// P1 hardening (2026-12-28): never trust metadata.credits / amount alone.
+// The pack key must be allowlisted, metadata credits must equal the pack,
+// and amount_total must equal the pack price in cents. A 100%-promo /
+// no_payment_required session grants ONLY with explicit metadata
+// promo_grant=true (set server-side at session creation, never by client);
+// discounted-but-nonzero totals are manual-review, not silently granted.
 async function grantPackCredits(s: Stripe.Checkout.Session) {
   const userId = s.metadata?.supabase_user_id;
+  const packKey = s.metadata?.credit_pack ?? "";
+  const pack = Object.hasOwn(CREDIT_PACKS, packKey) ? CREDIT_PACKS[packKey] : undefined;
   const credits = parseInt(s.metadata?.credits ?? "0", 10);
-  if (!userId || !(credits > 0)) {
-    console.error("credit pack session missing user or credits", {
-      session: s.id,
-      has_user: !!userId,
-      credits: s.metadata?.credits,
+  const promoGrant = s.metadata?.promo_grant === "true" &&
+    s.payment_status === "no_payment_required" && (s.amount_total ?? 0) === 0;
+  if (!userId || !pack || credits !== pack.credits ||
+      !(s.amount_total === pack.cents || promoGrant)) {
+    console.error("credit pack session failed amount/pack verification (manual review needed)", {
+      session: s.id, has_user: !!userId, pack: packKey,
+      metadata_credits: s.metadata?.credits, amount_total: s.amount_total,
+      expected_cents: pack?.cents ?? null, payment_status: s.payment_status,
     });
     return;
   }
   await grantCredits({
-    userId, credits, stripeId: s.id,
-    metadata: { credit_pack: s.metadata?.credit_pack, amount_total: s.amount_total },
+    userId, credits: pack.credits, stripeId: s.id,
+    metadata: { credit_pack: packKey, amount_total: s.amount_total, promo_grant: promoGrant },
   });
+}
+
+// Revoke credits proportionally when a pack charge is refunded.
+// Idempotent: ledger row reason='refund', stripe_session_id =
+// `refund:<charge_id>:<cumulative_amount_refunded>` with a partial unique
+// index (migration 20261228000001) -- duplicate delivery raises 23505.
+// Partial refunds revoke incrementally toward round(credits*refunded/amount),
+// capped at the original grant; already-revoked rows are summed first.
+async function revokeCreditsForRefund(charge: Stripe.Charge) {
+  const refunded = charge.amount_refunded ?? 0;
+  if (!(refunded > 0) || !(charge.amount > 0)) return;
+  const piId = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
+  const candidateIds: string[] = piId ? [piId] : [];
+  if (piId) {
+    const sessions = await stripe.checkout.sessions.list({ payment_intent: piId, limit: 10 });
+    for (const s of sessions.data) candidateIds.push(s.id);
+  }
+  if (!candidateIds.length) {
+    console.error("refund with no payment_intent (manual review needed)", { charge: charge.id });
+    return;
+  }
+  const { data: purchases, error: lookupErr } = await supabase.from("credit_ledger")
+    .select("user_id, delta, stripe_session_id, team_id")
+    .eq("reason", "purchase").in("stripe_session_id", candidateIds);
+  if (lookupErr) throw new Error(`refund purchase lookup failed for ${charge.id}: ${lookupErr.message}`);
+  if (!purchases?.length) {
+    // Subscription / non-pack refund: nothing granted here, nothing to revoke.
+    console.log("refund has no pack purchase ledger row; no credits to revoke", { charge: charge.id });
+    return;
+  }
+  for (const purchase of purchases) {
+    const target = Math.min(purchase.delta, Math.round(purchase.delta * refunded / charge.amount));
+    const { data: prior, error: priorErr } = await supabase.from("credit_ledger")
+      .select("delta").eq("reason", "refund")
+      .eq("metadata->>original_stripe_id", purchase.stripe_session_id);
+    if (priorErr) throw new Error(`refund prior lookup failed for ${charge.id}: ${priorErr.message}`);
+    const already = (prior ?? []).reduce((sum, r) => sum + Math.abs(r.delta), 0);
+    const revoke = target - already;
+    if (!(revoke > 0)) continue;
+    const { error } = await supabase.from("credit_ledger").insert({
+      user_id: purchase.user_id,
+      delta: -revoke,
+      reason: "refund",
+      stripe_session_id: `refund:${charge.id}:${refunded}`,
+      team_id: purchase.team_id ?? null,
+      metadata: {
+        original_stripe_id: purchase.stripe_session_id,
+        charge_id: charge.id, amount_refunded: refunded, charge_amount: charge.amount,
+      },
+    });
+    if (!error || error.code === "23505") continue; // duplicate delivery
+    if (isPermanentDbError(error.code)) {
+      console.error("refund credit revocation permanently failed (manual review needed)", {
+        charge: charge.id, code: error.code, message: error.message,
+      });
+      continue;
+    }
+    throw new Error(`refund revocation failed for ${charge.id}: ${error.message}`);
+  }
 }
 
 serve(async (req) => {
@@ -130,7 +200,7 @@ serve(async (req) => {
         if (pi.metadata?.auto_topup !== "true") break;
         const userId = pi.metadata?.supabase_user_id;
         const packKey = pi.metadata?.credit_pack ?? "";
-        const pack = CREDIT_PACKS[packKey];
+        const pack = Object.hasOwn(CREDIT_PACKS, packKey) ? CREDIT_PACKS[packKey] : undefined;
         if (!userId || !pack || pi.amount_received !== pack.cents) {
           console.error("auto-topup PaymentIntent cannot be credited (manual review needed)", {
             payment_intent: pi.id, has_user: !!userId, pack: packKey, amount_received: pi.amount_received,
@@ -234,6 +304,15 @@ serve(async (req) => {
           }).eq("user_id", profile.id);
           if (updErr) console.error("subscriptions update failed", updErr.message);
         }
+        break;
+      }
+
+      // Refund/rollback: revoke pack credits proportionally, idempotently.
+      // Requires the endpoint subscribed to charge.refunded in Stripe
+      // Dashboard, and migration 20261228000001 (reason='refund' + unique
+      // index) applied BEFORE deploying this handler.
+      case "charge.refunded": {
+        await revokeCreditsForRefund(event.data.object as Stripe.Charge);
         break;
       }
 
