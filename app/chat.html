@@ -1145,13 +1145,8 @@ I often need help with: client quotes, contract review, business Instagram posts
       showToast('Payment received. Credits can take a moment to land — reload if they have not appeared.','ok');
       return;
     }
-    /* Arriving from the homepage "Sign up & buy" cards. We used to jump
-       straight to Stripe here, seconds after signup and before the buyer had
-       seen the product or their 100 free signup credits. 0 of the real
-       buyers sent that way between Oct 13 and Dec 13 2026 paid (none even
-       entered a card). Show the pack picker with their pack highlighted
-       instead: one click still reaches checkout, but they see what they
-       already have and can try Aethyro first. */
+    /* Arriving from the homepage "Sign up & buy" cards: show pack picker
+       with their pack highlighted instead of jumping straight to Stripe. */
     if(wanted && VALID_PACKS.indexOf(wanted)!==-1) openCreditModal('buy_param',wanted);
   }
 
@@ -3391,9 +3386,10 @@ I often need help with: client quotes, contract review, business Instagram posts
      yet whether they'll keep using the product. */
   var DEPLETED_SURFACES=['depleted_bar','depleted_inline'];
   var creditModalSurface='topbar';
-  function openCreditModal(surface,preselect){
+  function openCreditModal(surface,preselectPack){
     creditModalSurface=surface||'topbar';
-    track('buy_modal_open',{surface:creditModalSurface,pack:preselect||null});
+    var preselect=(preselectPack&&['starter','value','power','pro_7k'].indexOf(preselectPack)!==-1)?preselectPack:null;
+    track('buy_modal_open',{surface:creditModalSurface,pack:preselect||null,preselect_pack:preselect});
     var ctx=$('creditModalContext');
     var isDepleted=DEPLETED_SURFACES.indexOf(creditModalSurface)!==-1;
     if(preselect){
@@ -3409,8 +3405,10 @@ I often need help with: client quotes, contract review, business Instagram posts
       var p=btn.getAttribute('data-pack');
       btn.classList.toggle('recommended', preselect ? p===preselect : (isDepleted && p==='starter'));
       var tag=btn.querySelector('.rec-tag'); if(tag) tag.textContent=preselect?'Your pick':'Recommended';
+      btn.setAttribute('aria-pressed', preselect && p===preselect ? 'true' : 'false');
     });
     $('creditModal').classList.add('show');
+    if(preselect){ var sel=document.querySelector('.pack-btn[data-pack="'+preselect+'"]'); if(sel) sel.focus(); }
   }
   function closeCreditModal(){ $('creditModal').classList.remove('show'); }
   $('buyBtn').addEventListener('click',function(){ openCreditModal('topbar'); });
@@ -3424,6 +3422,20 @@ I often need help with: client quotes, contract review, business Instagram posts
      A raw Payment Link carries no user id, so the buyer would be charged and
      receive nothing. Navigate in-tab — Stripe returns to ?purchase=success. */
   var checkoutBusy=false;
+  /* Stable attempt_id per pack: reused across double-click, network-timeout
+     retry, and refresh (sessionStorage) so the server idempotency key
+     dedupes to one Stripe session. Rotates after 25 min (inside the 30m
+     session expiry) so a later, genuinely new purchase gets a fresh key. */
+  function checkoutAttemptId(pack){
+    var KEY='aethyro_checkout_attempt_'+pack, now=Date.now();
+    try{
+      var saved=JSON.parse(sessionStorage.getItem(KEY)||'null');
+      if(saved&&saved.id&&now-saved.ts<25*60*1000) return saved.id;
+    }catch(e){}
+    var id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(now)+'-'+Math.random().toString(16).slice(2);
+    try{ sessionStorage.setItem(KEY,JSON.stringify({id:id,ts:now})); }catch(e){}
+    return id;
+  }
   async function startCheckout(pack,surface){
     if(checkoutBusy) return;
     if(!session){ showToast('Sign in to buy credits','err'); return; }
@@ -3433,7 +3445,7 @@ I often need help with: client quotes, contract review, business Instagram posts
       var r=await fetch(window.AETHYRO_FN_URL+'/buy-credits',{
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
-        body:JSON.stringify({pack:pack})
+        body:JSON.stringify({pack:pack,attempt_id:checkoutAttemptId(pack)})
       });
       var d=await r.json();
       if(!r.ok||!d.url){ showToast(d.error||'Could not start checkout','err'); checkoutBusy=false; return; }
