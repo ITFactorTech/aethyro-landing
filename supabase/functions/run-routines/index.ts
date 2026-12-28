@@ -67,6 +67,7 @@ import {
   type ModelKey,
 } from "../_shared/failover.ts";
 import { hasPurchased } from "../_shared/freetier.ts";
+import { chargeCreditsWith } from "../_shared/billing.ts";
 import { runOpenAIToolLoop } from "../_shared/openai_tools.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
@@ -604,7 +605,7 @@ serve(async (req) => {
           (outputTokens / 1000) * rates.output,
         ),
       );
-      const { error: ledgerErr } = await supaAdmin.from("credit_ledger").insert({
+      await chargeCreditsWith(supaAdmin, {
         user_id: routine.user_id,
         delta:   -cost,
         reason:  "routine",
@@ -617,7 +618,6 @@ serve(async (req) => {
           output_tokens: outputTokens,
         },
       });
-      if (ledgerErr) console.error("routine credit_ledger insert failed", ledgerErr.message);
 
       // Advance routine schedule
       await supaAdmin.from("user_routines").update({

@@ -25,6 +25,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.24.3?target=deno";
+import { reserveCreditsWith, settleReservationWith } from "../_shared/billing.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
 // chat/index.ts v48's comment for the rationale. Doesn't affect this
@@ -302,6 +303,29 @@ serve(async (req) => {
     }
   }
 
+  // Reserve worst-case ceiling before the provider call (2026-12-28 draft):
+  // input estimated at chars/3 (conservative vs ~chars/4), output at the
+  // fixed MAX_TOKENS. Parallel calls can no longer jointly overdraw; a
+  // balance below the ceiling 402s instead of going negative.
+  const inputChars = messages.reduce((n, m) => n + m.content.length, 0) + 200;
+  const ceiling = Math.max(1, Math.ceil(
+    (inputChars / 3 / 1000) * rates.input + (MAX_TOKENS / 1000) * rates.output));
+  const reservation = await reserveCreditsWith(supaAdmin, {
+    user_id: keyRow.user_id, team_id: profile?.team_id ?? null,
+    amount: ceiling, reason: "api_usage",
+    metadata: { model: modelKey, requested_model: requestedModel, api_key_id: keyRow.id },
+  });
+  if (!reservation.ok) {
+    return reservation.insufficient
+      ? json({ error: "Insufficient credits", balance: reservation.balance ?? balance,
+               required_ceiling: ceiling }, 402)
+      : json({ error: "Billing temporarily unavailable" }, 503);
+  }
+  const releaseFull = () => settleReservationWith(supaAdmin, reservation, {
+    user_id: keyRow.user_id, team_id: profile?.team_id ?? null,
+    reason: "api_usage", metadata: { model: modelKey, api_key_id: keyRow.id },
+  }, 0);
+
   const streamRequested = body?.stream === true;
 
   async function bill(inputTokens: number, outputTokens: number): Promise<{ cost: number; newBalance: number | null }> {
@@ -309,14 +333,12 @@ serve(async (req) => {
       1,
       Math.ceil((inputTokens / 1000) * rates.input + (outputTokens / 1000) * rates.output),
     );
-    const { error: ledgerErr } = await supaAdmin.from("credit_ledger").insert({
+    await settleReservationWith(supaAdmin, reservation, {
       user_id: keyRow.user_id,
-      delta:   -cost,
       reason:  "api_usage",
       team_id: profile?.team_id ?? null,
       metadata: { model: modelKey, requested_model: requestedModel, input_tokens: inputTokens, output_tokens: outputTokens, api_key_id: keyRow.id },
-    });
-    if (ledgerErr) console.error("api-chat: credit_ledger insert failed", ledgerErr.message);
+    }, cost);
 
     // Non-critical analytics counters -- a lost update under concurrent
     // requests from the same key is an acceptable race here, unlike billing.
@@ -362,6 +384,7 @@ serve(async (req) => {
             credits_remaining: newBalance,
           });
         } catch (e) {
+          await releaseFull();
           console.error("api-chat: streaming Anthropic call failed", (e as Error).message);
           send({ type: "error", error: "Upstream model error" });
         } finally {
@@ -379,6 +402,7 @@ serve(async (req) => {
   try {
     msg = await anthropic.messages.create({ model, max_tokens: MAX_TOKENS, system: systemPrompt, messages });
   } catch (e) {
+    await releaseFull();
     console.error("api-chat: Anthropic call failed", (e as Error).message);
     return json({ error: "Upstream model error" }, 502);
   }
