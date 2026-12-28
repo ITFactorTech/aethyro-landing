@@ -3,6 +3,7 @@
 // and gets a fresh token back. Same CORS/auth shape as send-low-credit-email.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
+import { safeFirstName } from "../_shared/email-html.ts";
 
 const ALLOWED_ORIGINS = ["https://aethyro.com", "https://www.aethyro.com"];
 const PREVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+-aethyro-landing\.[a-z0-9-]+\.workers\.dev$/;
@@ -65,7 +66,7 @@ serve(async (req) => {
   }
 
   const { user_id, token } = body;
-  if (!user_id || !token) {
+  if (typeof user_id !== "string" || typeof token !== "string" || !token) {
     return new Response(JSON.stringify({ error: "user_id and token required" }), { status: 400 });
   }
 
@@ -75,10 +76,7 @@ serve(async (req) => {
   }
 
   const email = userData.user.email;
-  const firstName =
-    userData.user.user_metadata?.first_name ||
-    userData.user.user_metadata?.full_name?.split(" ")[0] ||
-    email.split("@")[0];
+  const firstName = safeFirstName(userData.user.user_metadata, email);
 
   const feedbackUrl = `${FEEDBACK_BASE}?t=${encodeURIComponent(token)}`;
 

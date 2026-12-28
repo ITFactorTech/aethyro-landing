@@ -19,6 +19,7 @@
 // browser), so this only tightens the OPTIONS preflight, not a real gap.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
+import { escapeHtml, safeFirstName, safeSubjectPart } from "../_shared/email-html.ts";
 
 const ALLOWED_ORIGINS = ["https://aethyro.com", "https://www.aethyro.com"];
 const PREVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+-aethyro-landing\.[a-z0-9-]+\.workers\.dev$/;
@@ -46,7 +47,8 @@ const supabase = createClient(
 );
 
 function emailHtml(firstName: string, routineName: string, resultText: string): string {
-  const preview = resultText.length > 600 ? resultText.slice(0, 600) + "…" : resultText;
+  const preview = escapeHtml(resultText.length > 600 ? resultText.slice(0, 600) + "…" : resultText);
+  routineName = escapeHtml(routineName);
   return `<!DOCTYPE html>
 <html>
 <body style="font-family:sans-serif;max-width:600px;margin:40px auto;color:#1a1a1a;line-height:1.6;background:#fff">
@@ -64,6 +66,7 @@ function emailHtml(firstName: string, routineName: string, resultText: string): 
 }
 
 function skippedEmailHtml(firstName: string, routineName: string): string {
+  routineName = escapeHtml(routineName);
   return `<!DOCTYPE html>
 <html>
 <body style="font-family:sans-serif;max-width:600px;margin:40px auto;color:#1a1a1a;line-height:1.6;background:#fff">
@@ -97,7 +100,8 @@ serve(async (req) => {
   }
 
   const { user_id, routine_name, result_text, skipped } = body;
-  if (!user_id || !routine_name || (!skipped && !result_text)) {
+  if (typeof user_id !== "string" || typeof routine_name !== "string" || !routine_name ||
+      (!skipped && typeof result_text !== "string")) {
     return new Response(JSON.stringify({ error: "user_id, routine_name, and (result_text or skipped) required" }), { status: 400 });
   }
 
@@ -107,10 +111,7 @@ serve(async (req) => {
   }
 
   const email = userData.user.email;
-  const firstName =
-    userData.user.user_metadata?.first_name ||
-    userData.user.user_metadata?.full_name?.split(" ")[0] ||
-    email.split("@")[0];
+  const firstName = safeFirstName(userData.user.user_metadata, email);
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -121,7 +122,7 @@ serve(async (req) => {
     body: JSON.stringify({
       from: FROM,
       to: email,
-      subject: skipped ? `Your "${routine_name}" didn't run — out of credits` : `Your "${routine_name}" is ready`,
+      subject: skipped ? `Your "${safeSubjectPart(routine_name)}" didn't run — out of credits` : `Your "${safeSubjectPart(routine_name)}" is ready`,
       html: skipped ? skippedEmailHtml(firstName, routine_name) : emailHtml(firstName, routine_name, result_text!),
     }),
   });

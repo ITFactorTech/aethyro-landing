@@ -82,13 +82,17 @@ export async function reserveCredits(
   rpc: RpcFn,
   row: { user_id: string; team_id?: string | null; amount: number;
          reason: string; metadata?: Record<string, unknown> },
-  opts: { newId?: () => string } = {},
+  // allowPartial: hold min(amount, balance) instead of requiring
+  // balance >= amount (chat, whose worst-case ceiling exceeds the free
+  // grant). Reservation.amount then = the server-returned actual hold.
+  opts: { newId?: () => string; allowPartial?: boolean } = {},
 ): Promise<Reservation> {
   const charge_id = (opts.newId ?? (() => crypto.randomUUID()))();
   const { data, error } = await rpc("reserve_credits", {
     p_user_id: row.user_id, p_team_id: row.team_id ?? null,
     p_amount: row.amount, p_reason: row.reason,
     p_charge_id: charge_id, p_metadata: row.metadata ?? {},
+    p_allow_partial: opts.allowPartial === true,
   });
   if (error || !data || typeof data !== "object") {
     console.error("BILLING_RESERVE_FAILED", JSON.stringify({
@@ -97,10 +101,11 @@ export async function reserveCredits(
     }));
     return { ok: false, charge_id, amount: row.amount };
   }
-  const d = data as { ok?: boolean; insufficient?: boolean; balance?: number };
+  const d = data as { ok?: boolean; insufficient?: boolean; balance?: number; reserved?: number };
   return { ok: d.ok === true, insufficient: d.insufficient === true,
            balance: typeof d.balance === "number" ? d.balance : undefined,
-           charge_id, amount: row.amount };
+           charge_id,
+           amount: typeof d.reserved === "number" ? d.reserved : row.amount };
 }
 
 // Settle a reservation against actual cost. actual=0 releases in full
@@ -130,8 +135,9 @@ type SupaLike = {
 export function reserveCreditsWith(
   supaAdmin: SupaLike,
   row: Parameters<typeof reserveCredits>[1],
+  opts: Parameters<typeof reserveCredits>[2] = {},
 ): Promise<Reservation> {
-  return reserveCredits((fn, args) => supaAdmin.rpc(fn, args), row);
+  return reserveCredits((fn, args) => supaAdmin.rpc(fn, args), row, opts);
 }
 export function settleReservationWith(
   supaAdmin: SupaLike,

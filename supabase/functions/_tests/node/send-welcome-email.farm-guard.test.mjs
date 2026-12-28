@@ -19,13 +19,20 @@ function builder(table) {
   const run = () => {
     log.push({ table, filters: q.filters, mode: q.mode });
     if (world.errors?.[table]) return { data: null, count: null, error: { message: `${table} boom` } };
-    if (q.mode === "upsert") { upserts.push({ table, row: q.row }); return { data: null, error: null }; }
+    if (q.mode === "upsert") { upserts.push({ table, row: q.row });
+      if (table === "email_drip_state" && !world.tables[table].some((r) => r.user_id === q.row.user_id))
+        world.tables[table].push({ user_id: q.row.user_id, welcome_sent_at: null, engagement_sent_at: null, reengagement_sent_at: null, winback_sent_at: null, ...q.row });
+      return { data: null, error: null }; }
+    if (q.mode === "update") { const r = rows(); for (const row of r) Object.assign(row, q.row);
+      upserts.push({ table, row: q.row }); return { data: r, error: null }; }
     const r = rows();
     return { data: q.opts?.head ? null : r, count: q.opts?.count ? r.length : null, error: null };
   };
   const b = {
     select(_c, opts) { q.opts = opts || null; return b; },
     eq(c, v) { q.filters.push([c, v]); return b; },
+    is(c, v) { q.filters.push([c, v]); return b; },
+    update(row) { q.mode = "update"; q.row = row; return b; },
     in(c, v) { q.inF = [c, v]; return b; },
     gte(c, v) { q.gte.push([c, v]); return b; },
     order() { return b; }, limit() { return b; },
@@ -62,7 +69,7 @@ const base = () => ({
     credit_ledger: [{ user_id: UID, reason: "signup_bonus", delta: 100 }],
     email_drip_state: [], conversations: [], messages: [], profiles: [{ id: UID, team_id: null }],
   },
-  balance: 100, errors: {}, users: {},
+  balance: 100, errors: {}, users: { [UID]: { id: UID, email: "real@gmail.com", created_at: new Date().toISOString() } },
 });
 async function call(body, patch = {}) {
   world = base();
@@ -78,23 +85,23 @@ const ok = (type) => ({ ok: true, type });
 await t("welcome, normal user: one mail, drip stamped", async () => {
   const r = await call({ type: "welcome", user_id: UID, email: "real@gmail.com" });
   assert.equal(r.status, 200); assert.equal(r.sends.length, 1);
-  assert.equal(r.upserts.length, 1); assert.ok(r.upserts[0].row.welcome_sent_at);
+  assert.ok(r.upserts.some((u) => u.row.welcome_sent_at)); assert.equal(r.sends[0].to, "real@gmail.com");
 });
 await t("welcome via the auth-trigger shape ({record}), blocked domain: nothing sent", async () => {
-  const r = await call({ type: "INSERT", record: { id: UID, email: "ay123456@fldubai.com" } });
+  const r = await call({ type: "INSERT", record: { id: UID, email: "ay123456@fldubai.com" } }, { users: { [UID]: { id: UID, email: "ay123456@fldubai.com" } } });
   assert.equal(r.status, 200); assert.equal(r.sends.length, 0); assert.equal(r.upserts.length, 0);
 });
 await t("welcome, blocked domain: body is identical to a real send (no blocklist oracle)", async () => {
   const sent = await call({ type: "welcome", user_id: UID, email: "real@gmail.com" });
-  const skipped = await call({ type: "welcome", user_id: UID, email: "x@fldubai.com" });
+  const skipped = await call({ type: "welcome", user_id: UID, email: "x@fldubai.com" }, { users: { [UID]: { id: UID, email: "x@fldubai.com" } } });
   assert.deepEqual(skipped.body, sent.body); assert.deepEqual(skipped.body, ok("welcome"));
 });
 await t("welcome, domain match is case-insensitive", async () => {
-  const r = await call({ type: "welcome", user_id: UID, email: "Bot@FLDUBAI.COM" });
+  const r = await call({ type: "welcome", user_id: UID, email: "Bot@FLDUBAI.COM" }, { users: { [UID]: { id: UID, email: "Bot@FLDUBAI.COM" } } });
   assert.equal(r.sends.length, 0);
 });
 await t("welcome, subdomain of a blocked domain is NOT matched (exact match, like the bonus rule)", async () => {
-  const r = await call({ type: "welcome", user_id: UID, email: "a@mail.fldubai.com" });
+  const r = await call({ type: "welcome", user_id: UID, email: "a@mail.fldubai.com" }, { users: { [UID]: { id: UID, email: "a@mail.fldubai.com" } } });
   assert.equal(r.sends.length, 1);
 });
 await t("welcome, account without a signup_bonus row: nothing sent", async () => {
@@ -120,7 +127,7 @@ await t("engagement, normal user with credits: sent and stamped", async () => {
   assert.equal(r.sends.length, 1); assert.ok(r.upserts.some((u) => u.row.engagement_sent_at));
 });
 await t("engagement, blocked domain: NOT sent but STAMPED, so the daily cron never re-selects it", async () => {
-  const r = await call({ type: "engagement", user_id: UID, email: "x@fldubai.com" });
+  const r = await call({ type: "engagement", user_id: UID, email: "x@fldubai.com" }, { users: { [UID]: { id: UID, email: "x@fldubai.com" } } });
   assert.equal(r.sends.length, 0); assert.deepEqual(r.body, ok("engagement"));
   const st = r.upserts.filter((u) => u.table === "email_drip_state");
   assert.equal(st.length, 1); assert.equal(st[0].row.user_id, UID); assert.ok(st[0].row.engagement_sent_at);
@@ -144,7 +151,7 @@ await t("reengagement, silent user with credits: sent and stamped", async () => 
   assert.equal(r.sends.length, 1); assert.ok(r.upserts.some((u) => u.row.reengagement_sent_at));
 });
 await t("reengagement, blocked domain or zero balance: not sent, stamped", async () => {
-  const a = await call({ type: "reengagement", user_id: UID, email: "x@fldubai.com" });
+  const a = await call({ type: "reengagement", user_id: UID, email: "x@fldubai.com" }, { users: { [UID]: { id: UID, email: "x@fldubai.com" } } });
   assert.equal(a.sends.length, 0); assert.ok(a.upserts.some((u) => u.row.reengagement_sent_at));
   const b = await call({ type: "reengagement", user_id: UID, email: "real@gmail.com" }, { balance: 0 });
   assert.equal(b.sends.length, 0); assert.ok(b.upserts.some((u) => u.row.reengagement_sent_at));
@@ -179,5 +186,14 @@ await t("winback, guard lookup fails: 503, nothing sent, not stamped", async () 
 await t("winback spoofing is still ignored: the body email is never the recipient", async () => {
   const r = await call({ type: "winback", user_id: UID, email: "attacker@evil.test" }, wbWorld("real@gmail.com"));
   assert.equal(r.sends.length, 1); assert.equal(r.sends[0].to, "real@gmail.com");
+});
+await t("welcome spoofing ignored: caller email is never the recipient", async () => {
+  const r = await call({ type: "welcome", user_id: UID, email: "victim@example.org" });
+  assert.equal(r.sends.length, 1); assert.equal(r.sends[0].to, "real@gmail.com");
+});
+await t("welcome already claimed: no second mail, same body", async () => {
+  const r = await call({ type: "welcome", user_id: UID, email: "real@gmail.com" },
+    { tables: { email_drip_state: [{ user_id: UID, welcome_sent_at: "2026-12-01T00:00:00Z" }] } });
+  assert.equal(r.status, 200); assert.equal(r.sends.length, 0); assert.deepEqual(r.body, ok("welcome"));
 });
 console.log(`all ${n} ok`);

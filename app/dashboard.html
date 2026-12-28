@@ -671,6 +671,7 @@
       renderSpendCap();
 
       // ── Team ──
+      function teamEsc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
       function teamMsg(text, kind){
         var el = $('teamMsg');
         el.textContent = text;
@@ -686,10 +687,16 @@
         if(!r.ok) throw new Error(d.error || 'Request failed');
         return d;
       }
-      function renderTeamOff(){
+      function renderTeamOff(data){
         var body = $('teamBody');
-        body.innerHTML =
-          '<label style="font-size:.78rem;color:var(--muted);display:block;margin-bottom:.4rem">Team name</label>'
+        var invites = (data && data.pending_invites) || [];
+        var inviteRows = invites.map(function(inv){
+          return '<div class="history-row"><div style="font-size:.83rem">Invite to <b>'+teamEsc(inv.team_name)+'</b> — joining shares one credit pool</div>'
+            +'<span><button class="ref-copy-btn" data-accept="'+teamEsc(inv.id)+'">Accept</button> '
+            +'<button class="ref-copy-btn" data-decline="'+teamEsc(inv.id)+'">Decline</button></span></div>';
+        }).join('');
+        body.innerHTML = inviteRows
+          +'<label style="font-size:.78rem;color:var(--muted);display:block;margin-bottom:.4rem">Team name</label>'
           +'<input type="text" id="teamNameInput" placeholder="e.g. Acme Inc" maxlength="60" style="background:var(--surface,#141414);color:var(--text,#f0f0f0);border:1px solid var(--border,#2a2a2a);border-radius:8px;padding:.5rem .7rem;font-size:.85rem;width:100%;max-width:280px"/>'
           +'<div style="margin-top:.75rem"><button class="btn" id="teamCreateBtn" style="width:auto;padding:.6rem 1.2rem;background:#ff4d00;color:#fff;font-weight:700;border-radius:8px;border:none;font-size:.85rem;cursor:pointer">Create a team →</button></div>'
           +'<p class="muted" style="font-size:.72rem;margin-top:.6rem;font-family:var(--mono)">// you become the owner; invite teammates by email once created</p>';
@@ -699,6 +706,16 @@
           try{ await callTeamManage('create', {name:name}); teamMsg('Team created.', 'ok'); await loadTeam(); }
           catch(e){ teamMsg(e.message, 'err'); btn.disabled=false; btn.textContent='Create a team →'; }
         };
+        body.querySelectorAll('[data-accept],[data-decline]').forEach(function(btn){
+          btn.onclick = async function(){
+            btn.disabled = true;
+            var accept = btn.hasAttribute('data-accept');
+            try{
+              await callTeamManage(accept ? 'accept' : 'decline', {invite_id: btn.getAttribute(accept ? 'data-accept' : 'data-decline')});
+              teamMsg(accept ? 'Joined team.' : 'Invite declined.', 'ok'); await loadTeam(); await refreshCredits();
+            }catch(e){ teamMsg(e.message, 'err'); btn.disabled=false; }
+          };
+        });
         $('teamPoolNote').style.display = 'none';
       }
       function renderTeamOn(data){
@@ -711,18 +728,20 @@
           var label = (m.email || m.id) + (m.isOwner ? ' (owner)' : '');
           var removeBtn = (team.isOwner && !m.isOwner)
             ? '<button class="ref-copy-btn" data-remove="'+m.id+'" style="font-size:.72rem">Remove</button>' : '';
-          return '<div class="history-row"><div style="font-size:.83rem">'+label+'</div>'+removeBtn+'</div>';
+          return '<div class="history-row"><div style="font-size:.83rem">'+teamEsc(label)+'</div>'+removeBtn+'</div>';
         }).join('');
 
         var inviteForm = team.isOwner
           ? '<div style="margin-top:1rem"><label style="font-size:.78rem;color:var(--muted);display:block;margin-bottom:.4rem">Invite by email</label>'
             +'<div style="display:flex;gap:.5rem;flex-wrap:wrap"><input type="email" id="teamInviteInput" placeholder="teammate@example.com" style="background:var(--surface,#141414);color:var(--text,#f0f0f0);border:1px solid var(--border,#2a2a2a);border-radius:8px;padding:.5rem .7rem;font-size:.85rem;flex:1;min-width:200px"/>'
             +'<button class="ref-copy-btn" id="teamInviteBtn">Invite</button></div>'
-            +'<p class="muted" style="font-size:.72rem;margin-top:.5rem;font-family:var(--mono)">// they must already have an Aethyro account and not be on another team</p></div>'
+            +'<p class="muted" style="font-size:.72rem;margin-top:.5rem;font-family:var(--mono)">// they must already have an Aethyro account, not be on another team, and accept the invite</p>'
+            +(((data.pending_invites||[]).length) ? '<p class="muted" style="font-size:.72rem;margin-top:.3rem;font-family:var(--mono)">// '+data.pending_invites.length+' invite(s) pending acceptance</p>' : '')
+            +'</div>'
           : '';
 
         body.innerHTML =
-          '<div style="font-weight:700;font-size:.95rem;margin-bottom:.5rem">'+team.name+'</div>'
+          '<div style="font-weight:700;font-size:.95rem;margin-bottom:.5rem">'+teamEsc(team.name)+'</div>'
           +rows
           +inviteForm
           +'<div style="margin-top:1rem"><button class="btn btn-ghost" id="teamLeaveBtn" style="width:auto;padding:.5rem 1rem">Leave team</button></div>';
@@ -731,7 +750,7 @@
           document.getElementById('teamInviteBtn').onclick = async function(){
             var btn = this; var email = document.getElementById('teamInviteInput').value;
             btn.disabled = true; btn.textContent = 'Inviting…';
-            try{ await callTeamManage('invite', {email:email}); teamMsg('Invited.', 'ok'); await loadTeam(); }
+            try{ await callTeamManage('invite', {email:email}); teamMsg('Invite sent — they join once they accept.', 'ok'); await loadTeam(); }
             catch(e){ teamMsg(e.message, 'err'); btn.disabled=false; btn.textContent='Invite'; }
           };
           body.querySelectorAll('[data-remove]').forEach(function(btn){
@@ -757,7 +776,7 @@
       async function loadTeam(){
         try{
           var data = await callTeamManage('list');
-          if(data.team) renderTeamOn(data); else renderTeamOff();
+          if(data.team) renderTeamOn(data); else renderTeamOff(data);
         }catch(e){
           $('teamBody').innerHTML = '<p class="muted" style="font-size:.78rem">Could not load team info.</p>';
         }

@@ -51,8 +51,9 @@ import {
   type ModelKey,
 } from "../_shared/failover.ts";
 import { hasPurchased } from "../_shared/freetier.ts";
-import { chargeCreditsWith } from "../_shared/billing.ts";
+import { reserveCreditsWith, settleReservationWith } from "../_shared/billing.ts";
 import { runOpenAIToolLoop } from "../_shared/openai_tools.ts";
+import { validateGoal } from "../_shared/task-limit.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
 // chat/index.ts v48's comment for the rationale.
@@ -482,11 +483,15 @@ serve(async (req) => {
     });
   }
 
-  const goal = (body.goal || "").trim();
-  if (!goal)
-    return new Response(JSON.stringify({ error: "goal required" }), {
-      status: 400, headers: { ...CORS, "Content-Type": "application/json" },
+  // Goal bound (2026-12-28 draft): cap BEFORE credit gate/reserve/provider
+  // — goal is re-sent on up to 26 calls and the reserve is partial, so an
+  // uncapped goal's real input cost could exceed settled credits.
+  const goalVerdict = validateGoal(body.goal);
+  if (!goalVerdict.ok)
+    return new Response(JSON.stringify({ error: goalVerdict.error }), {
+      status: goalVerdict.status, headers: { ...CORS, "Content-Type": "application/json" },
     });
+  const goal = body.goal.trim();
 
   let modelKey = ["haiku", "sonnet", "opus"].includes(body.model) ? body.model : "sonnet";
   const supaAdmin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -537,16 +542,55 @@ serve(async (req) => {
     }
   }
 
+  // Reserve/settle (2026-12-28 draft): hold credits BEFORE provider spend
+  // so parallel tasks (or task + chat/routine) can't jointly overdraw —
+  // each used to pass the MIN_CREDITS gate, then charge post-hoc. Partial
+  // hold = min(ceiling, balance): solo behavior unchanged (settle overage
+  // can still overdraw one task, as today); a parallel task finds the pool
+  // drained. Ceiling: planner + MAX_STEPS x STEP_MAX_TOOLS step rounds +
+  // synthesis; output caps incl. OpenAI reasoning; input est. goal re-sent
+  // per call + 8000-char tool-result cap per call, at executor rates.
+  // Fail closed: RPC error = 503 no spend; insufficient (drained since the
+  // balance read) = 402, same shape as the MIN_CREDITS gate, no task record.
+  const rates = CREDIT_RATES[modelKey] ?? CREDIT_RATES.haiku;
+  const providerCalls = 1 + MAX_STEPS * STEP_MAX_TOOLS + 1;
+  const ceilingOutput = 1500 + MAX_STEPS * STEP_MAX_TOOLS * STEP_MAX_TOK + 4000;
+  const ceiling = Math.max(MIN_CREDITS, Math.ceil(
+    ((goal.length / 3 * providerCalls + providerCalls * 8000 / 3) / 1000) * rates.input +
+    (ceilingOutput / 1000) * rates.output));
+  const reservation = await reserveCreditsWith(supaAdmin, {
+    user_id: user.id, team_id: taskProfile.team_id ?? null,
+    amount: ceiling, reason: "agent_task",
+    metadata: { model: modelKey, ceiling },
+  }, { allowPartial: true });
+  if (!reservation.ok && reservation.insufficient) {
+    return new Response(JSON.stringify({
+      error: `Insufficient credits — need at least ${MIN_CREDITS}, have ${reservation.balance ?? 0}`,
+    }), { status: 402, headers: { ...CORS, "Content-Type": "application/json" } });
+  }
+  if (!reservation.ok) {
+    console.error("run-agent-task: credit reserve unavailable");
+    return new Response(JSON.stringify({ error: "Billing temporarily unavailable. Please try again in a moment." }), {
+      status: 503, headers: { ...CORS, "Content-Type": "application/json" },
+    });
+  }
+
   // ── Create task record ─────────────────────────────────────────────────────────
   const { data: task, error: taskErr } = await supaAdmin
     .from("agent_tasks")
     .insert({ user_id: user.id, goal, status: "running" })
     .select("id")
     .single();
-  if (taskErr)
+  if (taskErr) {
+    // No spend happened: full-release the hold before returning.
+    await settleReservationWith(supaAdmin, reservation, {
+      user_id: user.id, team_id: taskProfile.team_id ?? null,
+      reason: "agent_task", metadata: { failed: true },
+    }, 0);
     return new Response(JSON.stringify({ error: taskErr.message }), {
       status: 500, headers: { ...CORS, "Content-Type": "application/json" },
     });
+  }
 
   const taskId: string = task.id;
   const anthropic = new Anthropic({ apiKey: ANTHROPIC_API_KEY });
@@ -749,15 +793,15 @@ serve(async (req) => {
   // regardless of taskFailed, so a task that died on every provider still cost the
   // 10-credit minimum. What the failed attempt consumed is absorbed and logged.
   const cost = taskFailed ? 0 : calcCredits(totalInput, totalOutput, modelKey);
-  if (cost > 0) {
-    await chargeCreditsWith(supaAdmin, {
-      user_id: user.id,
-      delta:   -cost,
-      reason:  "agent_task",
-      team_id: taskProfile?.team_id ?? null,
-      metadata: { providers: [...servedBy], input_tokens: totalInput, output_tokens: totalOutput },
-    });
-  } else {
+  // Settle the pre-spend hold against actual cost; cost=0 (failed task)
+  // full-releases, so a failed task stays unbilled as before.
+  await settleReservationWith(supaAdmin, reservation, {
+    user_id: user.id,
+    reason:  "agent_task",
+    team_id: taskProfile?.team_id ?? null,
+    metadata: { providers: [...servedBy], input_tokens: totalInput, output_tokens: totalOutput, task_id: taskId },
+  }, cost);
+  if (cost === 0) {
     console.error(`agent_task ${taskId} failed -- not billed (absorbed ${totalInput} in / ${totalOutput} out tokens)`);
   }
 

@@ -21,7 +21,8 @@ await t("every delta+reason ledger literal in functions is in enum", () => {
   const found = new Set();
   for (const d of dirs) {
     let src; try { src = read(`supabase/functions/${d.name}/index.ts`); } catch { continue; }
-    for (const m of src.matchAll(/delta:[^}]{0,200}?reason:\s*"([a-z_]+)"/gs)) found.add(m[1]);
+    // delta: = direct charge/grant; amount: = reserve hold (chat/api-chat)
+    for (const m of src.matchAll(/(?:delta|amount):[^}]{0,200}?reason:\s*"([a-z_]+)"/gs)) found.add(m[1]);
   }
   assert.ok(found.size >= 6, `found ${[...found]}`);
   for (const r of found) assert.ok(enumSet.has(r), `${r} not in enum`);
@@ -55,15 +56,12 @@ await t("always fail: ok=false attempts=3 (loud, not silent)", async () => {
   assert.deepEqual([r.ok, r.attempts], [false, 3]);
 });
 await t("spenders bill via billing.ts helpers, no direct usage insert", () => {
-  // api-chat moved to reserve/settle 2026-12-28 (reserve-settle.test.mjs);
-  // the other 3 still charge post-hoc via chargeCreditsWith.
-  for (const f of ["chat","run-agent-task","run-routines"]) {
+  // All four spenders on reserve/settle as of 2026-12-28 (agent-task last).
+  for (const f of ["api-chat","chat","run-routines","run-agent-task"]) {
     const src = read(`supabase/functions/${f}/index.ts`);
-    assert.match(src, /chargeCreditsWith\(supaAdmin/, f);
+    assert.match(src, /reserveCreditsWith\(supaAdmin/, f);
+    assert.doesNotMatch(src, /chargeCreditsWith/, f);
     assert.doesNotMatch(src, /from\("credit_ledger"\)\.insert/, f);
   }
-  const api = read("supabase/functions/api-chat/index.ts");
-  assert.match(api, /reserveCreditsWith\(supaAdmin/);
-  assert.doesNotMatch(api, /from\("credit_ledger"\)\.insert/);
 });
 console.log(`${n} tests passed`);
