@@ -258,6 +258,7 @@ import {
   FREE_TIER_LUNA_MODEL, FREE_TIER_ANTHROPIC_LAST_RESORT,
 } from "../_shared/llm.ts";
 import { hasPurchased } from "../_shared/freetier.ts";
+import { chargeCreditsWith } from "../_shared/billing.ts";
 
 // CORS is locked to aethyro.com + this project's Cloudflare preview
 // subdomains (<branch-or-commit>-aethyro-landing.<account>.workers.dev) —
@@ -1255,7 +1256,7 @@ serve(async (req) => {
           Math.ceil((inputTokens / 1000) * rates.input + (outputTokens / 1000) * rates.output)
         );
     if (cost > 0) {
-      await supaAdmin.from("credit_ledger").insert({
+      await chargeCreditsWith(supaAdmin, {
         user_id: user.id,
         delta: -cost,
         reason: "chat_usage",

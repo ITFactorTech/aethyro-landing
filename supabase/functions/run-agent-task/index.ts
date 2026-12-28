@@ -51,6 +51,7 @@ import {
   type ModelKey,
 } from "../_shared/failover.ts";
 import { hasPurchased } from "../_shared/freetier.ts";
+import { chargeCreditsWith } from "../_shared/billing.ts";
 import { runOpenAIToolLoop } from "../_shared/openai_tools.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
@@ -749,14 +750,13 @@ serve(async (req) => {
   // 10-credit minimum. What the failed attempt consumed is absorbed and logged.
   const cost = taskFailed ? 0 : calcCredits(totalInput, totalOutput, modelKey);
   if (cost > 0) {
-    const { error: ledgerErr } = await supaAdmin.from("credit_ledger").insert({
+    await chargeCreditsWith(supaAdmin, {
       user_id: user.id,
       delta:   -cost,
       reason:  "agent_task",
       team_id: taskProfile?.team_id ?? null,
       metadata: { providers: [...servedBy], input_tokens: totalInput, output_tokens: totalOutput },
     });
-    if (ledgerErr) console.error("agent_task credit_ledger insert failed", ledgerErr.message);
   } else {
     console.error(`agent_task ${taskId} failed -- not billed (absorbed ${totalInput} in / ${totalOutput} out tokens)`);
   }
