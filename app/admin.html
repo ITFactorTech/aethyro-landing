@@ -759,6 +759,7 @@ svg.sparkline { width: 100%; height: 100%; overflow: visible; }
       </div>
       <div class="section">
         <div class="section-header"><div class="section-title">Decided</div></div>
+        <div id="rev-truncated" style="display:none;color:var(--text-muted);font-size:13px;margin-bottom:8px"></div>
         <div class="chart-card" style="padding:0">
           <table class="users-table" id="rev-decided-table">
             <thead><tr><th>When</th><th>Who</th><th>Feedback</th><th>Share as</th><th>Status</th></tr></thead>
@@ -922,6 +923,16 @@ async function loadReviews() {
   const rows = data.rows || [];
   const counts = data.counts || {};
 
+  // Server caps rows (submitted queue first); say so instead of
+  // silently showing a partial decided history. Counts stay exact.
+  const truncEl = document.getElementById('rev-truncated');
+  if (data.truncated) {
+    truncEl.textContent = `Showing the first ${data.row_limit || rows.length} rows (awaiting-review first) — older decided rows are not listed. Counts above are exact.`;
+    truncEl.style.display = '';
+  } else {
+    truncEl.style.display = 'none';
+  }
+
   document.getElementById('rev-requested').textContent = fmt(counts.requested);
   document.getElementById('rev-submitted').textContent = fmt(counts.submitted);
   document.getElementById('rev-approved').textContent  = fmt(counts.approved);
@@ -958,11 +969,12 @@ async function loadReviews() {
 
 async function moderateReview(id, approve) {
   const row = document.getElementById('rev-row-' + id);
-  if (row) row.style.opacity = '0.5';
+  if (row && row.dataset.busy) return;
+  if (row) { row.dataset.busy = '1'; row.style.opacity = '0.5'; }
   const { error } = await sb.rpc('moderate_testimonial', { p_id: id, p_approve: approve });
   if (error) {
     alert('Could not update: ' + error.message);
-    if (row) row.style.opacity = '1';
+    if (row) { delete row.dataset.busy; row.style.opacity = '1'; }
     return;
   }
   loadReviews();

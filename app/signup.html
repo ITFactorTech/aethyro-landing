@@ -181,18 +181,29 @@
     return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('').toUpperCase();
   }
   async function isPasswordLeaked(password){
+    // Fail-open, but bounded: without a timeout a stalled HIBP hangs
+    // this await forever (signup button stuck / login redirect never
+    // fires) instead of failing open. Timer stays armed through the
+    // body read so a slow-drip response is bounded too.
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},3000):null;
     try{
       var hash=await sha1Hex(password);
       var prefix=hash.slice(0,5), suffix=hash.slice(5);
-      var res=await fetch('https://api.pwnedpasswords.com/range/'+prefix,{headers:{'Add-Padding':'true'}});
+      var opts={headers:{'Add-Padding':'true'}};
+      if(ctrl) opts.signal=ctrl.signal;
+      var res=await fetch('https://api.pwnedpasswords.com/range/'+prefix,opts);
       if(!res.ok) return false;
-      var lines=(await res.text()).split('\r\n');
+      var body=await res.text();
+      if(body.length>256*1024) return false;
+      var lines=body.split('\r\n');
       for(var i=0;i<lines.length;i++){
         var parts=lines[i].split(':');
         if(parts[0]===suffix && parseInt(parts[1],10)>0) return true;
       }
       return false;
     }catch(e){ return false; }
+    finally{ if(timer) clearTimeout(timer); }
   }
 
   form.addEventListener('submit', async function(e){

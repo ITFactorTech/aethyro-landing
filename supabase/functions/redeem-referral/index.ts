@@ -3,6 +3,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { chargeCreditsWith } from "../_shared/billing.ts";
+import { normalizeReferralCode } from "../_shared/referral-code.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -45,15 +46,19 @@ serve(async (req: Request) => {
   const { data: { user }, error: authErr } = await userClient.auth.getUser();
   if (authErr || !user) return json({ error: "Unauthorized" }, 401);
 
-  // Parse body
-  let code: string;
+  // Parse body. Shape-gate the code (8 uppercase hex, see
+  // _shared/referral-code.ts) but do not reject yet: the
+  // existing-event heal below needs no code, and a stranded-grant
+  // retry must heal even if the code it carries is garbled/missing.
+  let code: string | null;
   try {
     const body = await req.json();
-    code = (body.code ?? "").trim().toUpperCase();
+    code = normalizeReferralCode(
+      body && typeof body === "object" ? body.code : undefined,
+    );
   } catch {
     return json({ error: "Invalid JSON" }, 400);
   }
-  if (!code) return json({ error: "code is required" }, 400);
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
     auth: { persistSession: false },
@@ -100,6 +105,11 @@ serve(async (req: Request) => {
       409,
     );
   }
+
+  // Malformed code (non-string / not 8 uppercase hex) can never match
+  // a stored code — reject without a DB lookup. Valid-shape unknown
+  // codes still get the 404 below.
+  if (!code) return json({ error: "Invalid referral code" }, 400);
 
   // Enforce 72-hour account age window
   const ageMs = Date.now() - new Date(user.created_at).getTime();
