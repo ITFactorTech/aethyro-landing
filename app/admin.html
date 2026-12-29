@@ -363,9 +363,9 @@ svg.sparkline { width: 100%; height: 100%; overflow: visible; }
     <div class="modal-title">Adjust Credits</div>
     <div class="modal-sub" id="modal-email">—</div>
     <label class="modal-label">Amount <span style="font-weight:400;text-transform:none;letter-spacing:0">(+ to add, − to remove)</span></label>
-    <input class="modal-input mono" id="modal-amount" type="number" placeholder="e.g. 500 or -200">
+    <input class="modal-input mono" id="modal-amount" type="number" min="-100000" max="100000" step="1" placeholder="e.g. 500 or -200">
     <label class="modal-label">Reason</label>
-    <input class="modal-input" id="modal-reason" type="text" placeholder="e.g. beta bonus, refund, correction…">
+    <input class="modal-input" id="modal-reason" type="text" maxlength="500" placeholder="e.g. beta bonus, refund, correction…">
     <div class="modal-actions">
       <button class="modal-cancel" onclick="closeModal()">Cancel</button>
       <button class="modal-submit" id="modal-submit" onclick="submitAdjust()">Apply</button>
@@ -876,8 +876,10 @@ async function loadTeam() {
   const byDivision = data.by_division || [];
 
   document.getElementById('team-total').textContent    = fmt(total);
-  document.getElementById('team-merged').textContent   = fmt(missions.filter(m => m.outcome === 'merged').length);
-  document.getElementById('team-rejected').textContent = fmt(missions.filter(m => m.outcome === 'rejected' || m.outcome === 'closed').length);
+  // Full-table counts from by_division, not the 50-row missions slice
+  // (slice counts silently understated once total passed the limit).
+  document.getElementById('team-merged').textContent   = fmt(byDivision.reduce((s, d) => s + (d.merged || 0), 0));
+  document.getElementById('team-rejected').textContent = fmt(byDivision.reduce((s, d) => s + (d.rejected || 0), 0));
   document.getElementById('team-divisions').textContent = fmt(byDivision.length);
 
   divTbody.innerHTML = byDivision.length === 0
@@ -1228,6 +1230,12 @@ async function submitAdjust() {
   if (!amount || isNaN(amount)) {
     msgEl.style.color = 'var(--accent)';
     msgEl.textContent = 'Enter a non-zero amount.';
+    return;
+  }
+
+  if (Math.abs(amount) > 100000) {
+    msgEl.style.color = 'var(--accent)';
+    msgEl.textContent = 'Amount exceeds the 100,000-credit adjustment cap; split the correction.';
     return;
   }
 
