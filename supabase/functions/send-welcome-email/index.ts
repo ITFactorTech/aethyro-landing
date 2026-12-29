@@ -220,7 +220,7 @@ function engagementHtml(ctx?: { title?: string | null; conversationId?: string |
   </div>
   <h1 style="font-size:1.5rem;font-weight:800;margin:0 0 12px">A few things Aethyro does really well</h1>
   <p style="color:#a0a0a0;line-height:1.65;margin:0 0 24px">
-    You've got credits ready to use. Here are the use cases where Claude Opus 5 shines most:
+    You've got credits ready to use. Here are the use cases where Claude Opus 5.5 shines most:
   </p>
   <ul style="color:#a0a0a0;line-height:1.8;padding-left:1.4rem;margin:0 0 24px">
     <li><strong style="color:#f0f0f0">Long documents</strong> — paste an entire PDF, contract, or report and ask questions</li>

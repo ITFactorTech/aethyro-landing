@@ -26,6 +26,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import Anthropic from "https://esm.sh/@anthropic-ai/sdk@0.24.3?target=deno";
 import { reserveCreditsWith, settleReservationWith } from "../_shared/billing.ts";
+import { maybeTriggerLowCredit } from "../_shared/low-credit-trigger.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
 // chat/index.ts v48's comment for the rationale. Doesn't affect this
@@ -348,6 +349,10 @@ serve(async (req) => {
     }).eq("id", keyRow.id);
 
     const { data: newBalance } = await supaAdmin.rpc("get_credit_balance", { p_user_id: keyRow.user_id });
+    // Low-credit warning + auto-topup parity with web chat (2026-12-28):
+    // API spend previously drained silently to a bare 402. No-op above
+    // the threshold; failures never fail the billed response.
+    await maybeTriggerLowCredit(supaAdmin, SERVICE_ROLE_KEY, keyRow.user_id, newBalance);
     return { cost, newBalance: typeof newBalance === "number" ? newBalance : null };
   }
 

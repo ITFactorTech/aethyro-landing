@@ -1400,6 +1400,9 @@ serve(async (req) => {
     })));
 
     // Low-credit warning + auto-topup (fire-and-forget)
+    // The 1-day reads below are only a cheap invoke gate: send-low-credit-email
+    // owns the 7-day cooldown via an atomic pre-send claim (2026-12-28). Do NOT
+    // mark warned_at here — that burned the cooldown on skip/failure.
     try {
       if (typeof newBal === "number" && newBal > 0 && newBal <= LOW_CREDIT_THRESHOLD) {
         const { data: prof } = await supaAdmin.from("profiles")
@@ -1410,7 +1413,6 @@ serve(async (req) => {
             headers: { "X-Internal-Key": SERVICE_ROLE_KEY },
             body: { user_id: user.id, balance: newBal },
           });
-          await supaAdmin.from("profiles").update({ low_credit_warned_at: new Date().toISOString() }).eq("id", user.id);
         }
         // Independent of the email cooldown above — auto-topup-charge has
         // its own cooldown guard (see that function) and no-ops cleanly if
@@ -1437,7 +1439,6 @@ serve(async (req) => {
             headers: { "X-Internal-Key": SERVICE_ROLE_KEY },
             body: { user_id: user.id, balance: newBal, depleted: true },
           });
-          await supaAdmin.from("profiles").update({ credits_depleted_warned_at: new Date().toISOString() }).eq("id", user.id);
         }
       }
     } catch {}

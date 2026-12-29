@@ -20,6 +20,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { escapeHtml, safeFirstName, safeSubjectPart } from "../_shared/email-html.ts";
+import {
+  routineSkipClaimOutcome,
+  routineSkipCutoffIso,
+  routineSkipReleaseIso,
+} from "../_shared/routine-skip-claim.ts";
 
 const ALLOWED_ORIGINS = ["https://aethyro.com", "https://www.aethyro.com"];
 const PREVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+-aethyro-landing\.[a-z0-9-]+\.workers\.dev$/;
@@ -92,14 +97,14 @@ serve(async (req) => {
     return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401 });
   }
 
-  let body: { user_id?: string; routine_name?: string; result_text?: string; skipped?: boolean; reason?: string };
+  let body: { user_id?: string; routine_id?: string; routine_name?: string; result_text?: string; skipped?: boolean; reason?: string };
   try {
     body = await req.json();
   } catch {
     return new Response(JSON.stringify({ error: "invalid JSON" }), { status: 400 });
   }
 
-  const { user_id, routine_name, result_text, skipped } = body;
+  const { user_id, routine_id, routine_name, result_text, skipped } = body;
   if (typeof user_id !== "string" || typeof routine_name !== "string" || !routine_name ||
       (!skipped && typeof result_text !== "string")) {
     return new Response(JSON.stringify({ error: "user_id, routine_name, and (result_text or skipped) required" }), { status: 400 });
@@ -113,7 +118,39 @@ serve(async (req) => {
   const email = userData.user.email;
   const firstName = safeFirstName(userData.user.user_metadata, email);
 
-  const res = await fetch("https://api.resend.com/emails", {
+  // Skipped-mail cooldown claim (2026-12-28 draft): this branch had no
+  // dedup, so an hourly routine on an empty balance mailed every slot.
+  // Claim skipped_email_warned_at atomically BEFORE Resend (null or
+  // >24h old); the claim IS the mark, no post-send update to lose.
+  // Recipient resolved above first, so a 404 burns no claim. 0 rows =
+  // cooldown (incl. deleted/not-owned routine, fail-closed); claim
+  // error = 503, no mail. No routine_id (old caller) = legacy
+  // unclaimed send until run-routines deploys. Result mail unclaimed.
+  let claimTs: string | null = null;
+  if (skipped && typeof routine_id === "string" && routine_id) {
+    claimTs = new Date().toISOString();
+    const { data: claimed, error: claimErr } = await supabase
+      .from("user_routines")
+      .update({ skipped_email_warned_at: claimTs })
+      .eq("id", routine_id)
+      .eq("user_id", user_id)
+      .or(`skipped_email_warned_at.is.null,skipped_email_warned_at.lt.${routineSkipCutoffIso(Date.now())}`)
+      .select("id");
+    const outcome = routineSkipClaimOutcome(claimed, claimErr);
+    if (outcome === "failed") {
+      console.error("routine-skip cooldown claim failed", claimErr?.message);
+      return new Response(JSON.stringify({ error: "cooldown claim failed" }), { status: 503 });
+    }
+    if (outcome === "cooldown") {
+      return new Response(JSON.stringify({ skipped: true, reason: "cooldown" }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  let res: Response;
+  try {
+    res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${RESEND_KEY}`,
@@ -125,15 +162,29 @@ serve(async (req) => {
       subject: skipped ? `Your "${safeSubjectPart(routine_name)}" didn't run — out of credits` : `Your "${safeSubjectPart(routine_name)}" is ready`,
       html: skipped ? skippedEmailHtml(firstName, routine_name) : emailHtml(firstName, routine_name, result_text!),
     }),
-  });
+    });
+  } catch (sendErr) {
+    // Thrown fetch = unknown outcome (Resend may have accepted): keep
+    // the claim rather than risk a duplicate on the next slot.
+    console.error("Resend fetch threw", (sendErr as Error).message);
+    return new Response(JSON.stringify({ error: "send outcome unknown, claim kept" }), { status: 502 });
+  }
 
-  const resData = await res.json();
+  const resData = await res.json().catch(() => null);
   if (!res.ok) {
     console.error("Resend error", resData);
+    // Explicit non-ok = known not sent: release only our own claim so
+    // the next skipped slot retries instead of waiting out 24h.
+    if (claimTs) {
+      await supabase.from("user_routines")
+        .update({ skipped_email_warned_at: routineSkipReleaseIso(Date.now()) })
+        .eq("id", routine_id)
+        .eq("skipped_email_warned_at", claimTs);
+    }
     return new Response(JSON.stringify({ error: resData }), { status: 500 });
   }
 
-  return new Response(JSON.stringify({ sent: true, id: resData.id }), {
+  return new Response(JSON.stringify({ sent: true, id: resData?.id ?? null }), {
     headers: { "Content-Type": "application/json" },
   });
 });

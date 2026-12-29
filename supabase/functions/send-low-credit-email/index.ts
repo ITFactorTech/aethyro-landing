@@ -6,6 +6,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { safeFirstName } from "../_shared/email-html.ts";
+import {
+  lowCreditClaimOutcome,
+  lowCreditCutoffIso,
+  lowCreditReleaseIso,
+} from "../_shared/low-credit-claim.ts";
 
 const ALLOWED_ORIGINS = ["https://aethyro.com", "https://www.aethyro.com"];
 const PREVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+-aethyro-landing\.[a-z0-9-]+\.workers\.dev$/;
@@ -26,7 +31,6 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const FROM = "Robert at Aethyro <hello@aethyro.com>";
 const REPLY_TO = "leer4030@gmail.com";
 const BUY_URL = "https://aethyro.com/#pricing";
-const COOLDOWN_DAYS = 7;
 
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -82,24 +86,7 @@ serve(async (req) => {
   // cooldown they never actually triggered.
   const cooldownColumn = depleted ? "credits_depleted_warned_at" : "low_credit_warned_at";
 
-  // Check 7-day cooldown
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select(cooldownColumn)
-    .eq("id", user_id)
-    .single();
-
-  const warnedAt = (profile as Record<string, string | null> | null)?.[cooldownColumn];
-  if (warnedAt) {
-    const daysSince = (Date.now() - new Date(warnedAt).getTime()) / 86_400_000;
-    if (daysSince < COOLDOWN_DAYS) {
-      return new Response(JSON.stringify({ skipped: true, reason: "cooldown" }), {
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-  }
-
-  // Get user email from auth.users
+  // Get user email from auth.users first, so a 404 burns no claim.
   const { data: userData, error: userErr } = await supabase.auth.admin.getUserById(user_id);
   if (userErr || !userData?.user?.email) {
     return new Response(JSON.stringify({ error: "user not found" }), { status: 404 });
@@ -108,33 +95,65 @@ serve(async (req) => {
   const email = userData.user.email;
   const firstName = safeFirstName(userData.user.user_metadata, email);
 
-  // Send via Resend
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${RESEND_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: FROM,
-      reply_to: REPLY_TO,
-      to: email,
-      subject: depleted ? "Your Aethyro credits ran out" : `You have ${balance} Aethyro credits left`,
-      html: emailHtml(firstName, balance, !!depleted),
-    }),
-  });
-
-  const resData = await res.json();
-  if (!res.ok) {
-    console.error("Resend error", resData);
-    return new Response(JSON.stringify({ error: resData }), { status: 500 });
+  // Atomic cooldown claim BEFORE Resend (was check-then-send-then-mark:
+  // concurrent finalizes both mailed, a lost mark re-mailed, and a
+  // missing profile mailed every call). The claim stamp is the mark;
+  // there is no post-send update. 0 rows = inside 7-day cooldown or no
+  // profile row — fail closed either way.
+  const claimTs = new Date().toISOString();
+  const { data: claimed, error: claimErr } = await supabase
+    .from("profiles")
+    .update({ [cooldownColumn]: claimTs })
+    .eq("id", user_id)
+    .or(`${cooldownColumn}.is.null,${cooldownColumn}.lt.${lowCreditCutoffIso(Date.now())}`)
+    .select("id");
+  const outcome = lowCreditClaimOutcome(claimed, claimErr);
+  if (outcome === "failed") {
+    console.error("low-credit claim error", claimErr);
+    return new Response(JSON.stringify({ error: "cooldown claim failed" }), { status: 503 });
+  }
+  if (outcome === "cooldown") {
+    return new Response(JSON.stringify({ skipped: true, reason: "cooldown" }), {
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
-  // Mark warned
-  await supabase
-    .from("profiles")
-    .update({ [cooldownColumn]: new Date().toISOString() })
-    .eq("id", user_id);
+  // Send via Resend
+  let res: Response;
+  try {
+    res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${RESEND_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: FROM,
+        reply_to: REPLY_TO,
+        to: email,
+        subject: depleted ? "Your Aethyro credits ran out" : `You have ${balance} Aethyro credits left`,
+        html: emailHtml(firstName, balance, !!depleted),
+      }),
+    });
+  } catch (e) {
+    // Unknown whether Resend accepted it: keep the claim rather than
+    // risk a duplicate on the next trigger.
+    console.error("Resend fetch threw, claim kept", e);
+    return new Response(JSON.stringify({ error: "send outcome unknown, claim kept" }), { status: 502 });
+  }
+
+  const resData = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // Known not sent: release only our own claim so a later trigger
+    // retries instead of waiting out 7 days.
+    console.error("Resend error", resData);
+    await supabase
+      .from("profiles")
+      .update({ [cooldownColumn]: lowCreditReleaseIso(Date.now()) })
+      .eq("id", user_id)
+      .eq(cooldownColumn, claimTs);
+    return new Response(JSON.stringify({ error: resData }), { status: 500 });
+  }
 
   return new Response(JSON.stringify({ sent: true, id: resData.id }), {
     headers: { "Content-Type": "application/json" },
