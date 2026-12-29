@@ -6,6 +6,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { safeFirstName } from "../_shared/email-html.ts";
+import { resendTimeoutSignal } from "../_shared/resend.ts";
 import {
   lowCreditClaimOutcome,
   lowCreditCutoffIso,
@@ -134,6 +135,7 @@ serve(async (req) => {
         subject: depleted ? "Your Aethyro credits ran out" : `You have ${balance} Aethyro credits left`,
         html: emailHtml(firstName, balance, !!depleted),
       }),
+      signal: resendTimeoutSignal(),
     });
   } catch (e) {
     // Unknown whether Resend accepted it: keep the claim rather than
@@ -147,11 +149,12 @@ serve(async (req) => {
     // Known not sent: release only our own claim so a later trigger
     // retries instead of waiting out 7 days.
     console.error("Resend error", resData);
-    await supabase
+    const { error: relErr } = await supabase
       .from("profiles")
       .update({ [cooldownColumn]: lowCreditReleaseIso(Date.now()) })
       .eq("id", user_id)
       .eq(cooldownColumn, claimTs);
+    if (relErr) console.error("low-credit claim release failed (cooldown burned)", relErr.message);
     return new Response(JSON.stringify({ error: resData }), { status: 500 });
   }
 

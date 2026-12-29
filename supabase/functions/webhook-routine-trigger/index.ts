@@ -60,7 +60,16 @@ serve(async (req) => {
     .select("id, routine_id, last_triggered_at, trigger_count")
     .eq("token", token)
     .single();
-  if (hookErr || !hook)
+  // PGRST116 = zero rows: genuinely unknown token. Any other error is
+  // our outage -- log + 503 so the external caller retries instead of
+  // treating a valid token as dead (2026-12-29 draft).
+  if (hookErr && hookErr.code !== "PGRST116") {
+    console.error("webhook-routine-trigger: token lookup failed", hookErr.message);
+    return new Response(JSON.stringify({ error: "temporarily unavailable" }), {
+      status: 503, headers: { ...CORS, "Content-Type": "application/json" },
+    });
+  }
+  if (!hook)
     return new Response(JSON.stringify({ error: "invalid token" }), {
       status: 404, headers: { ...CORS, "Content-Type": "application/json" },
     });

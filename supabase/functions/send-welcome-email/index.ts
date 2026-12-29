@@ -57,6 +57,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { dripStampCol, claimOutcome } from "../_shared/drip-claim.ts";
+import { resendTimeoutSignal } from "../_shared/resend.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
 // chat/index.ts v48's comment for the rationale.
@@ -97,6 +98,7 @@ async function sendEmail(to: string, subject: string, html: string) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ from: FROM, to, subject, html }),
+      signal: resendTimeoutSignal(),
     });
     if (res.ok) return res.json();
     if (res.status === 429 && attempt < MAX_RESEND_RETRIES) {
@@ -414,8 +416,9 @@ serve(async (req) => {
 
     claimCol = dripStampCol(emailType);
     if (claimCol) {
-      await supabase.from("email_drip_state").upsert(
+      const { error: seedErr } = await supabase.from("email_drip_state").upsert(
         { user_id: userId }, { onConflict: "user_id", ignoreDuplicates: true });
+      if (seedErr) console.error("send-welcome-email: drip row seed failed", seedErr.message);
       claimTs = new Date().toISOString();
       const { data: claimed, error: claimErr } = await supabase.from("email_drip_state")
         .update({ [claimCol]: claimTs }).eq("user_id", userId).is(claimCol, null).select("user_id");
@@ -470,27 +473,19 @@ serve(async (req) => {
       // on an unexpected error rather than risk telling an active user
       // their credits are "still waiting".
       let hasMessages = true;
-      const { data: convos, error: convErr } = await supabase
-        .from("conversations")
-        .select("id")
-        .eq("user_id", userId);
-      if (convErr) {
-        console.error("send-welcome-email: conversation lookup failed", convErr.message);
+      // Existence only, via the messages->conversations FK inner join:
+      // selecting every conversation id first truncates at PostgREST
+      // max-rows for heavy users, hiding their messages and mailing an
+      // active user as if silent (and the .in() URL grows unbounded).
+      const { data: anyMsg, error: msgErr } = await supabase
+        .from("messages")
+        .select("id,conversations!inner(user_id)")
+        .eq("conversations.user_id", userId)
+        .limit(1);
+      if (msgErr) {
+        console.error("send-welcome-email: message lookup failed", msgErr.message);
       } else {
-        const convoIds = (convos || []).map((c: { id: string }) => c.id);
-        if (convoIds.length === 0) {
-          hasMessages = false;
-        } else {
-          const { count, error: countErr } = await supabase
-            .from("messages")
-            .select("id", { count: "exact", head: true })
-            .in("conversation_id", convoIds);
-          if (countErr) {
-            console.error("send-welcome-email: message count failed", countErr.message);
-          } else {
-            hasMessages = (count || 0) > 0;
-          }
-        }
+        hasMessages = (anyMsg || []).length > 0;
       }
       if (!hasMessages) {
         await sendEmail(email, "Your 100 Aethyro credits are still waiting", reengagementHtml());
@@ -524,28 +519,43 @@ serve(async (req) => {
       const signupMs = new Date(user.created_at).getTime();
       const ageDays = (Date.now() - signupMs) / 86400000;
 
-      const { data: drip } = await supabase.from("email_drip_state")
+      const { data: drip, error: dripErr } = await supabase.from("email_drip_state")
         .select("winback_sent_at").eq("user_id", userId).maybeSingle();
+      if (dripErr) {
+        // drip=null would read as never-won-back; fail closed like the guard.
+        console.error("send-welcome-email: winback drip lookup failed, sending nothing", dripErr.message);
+        return new Response(JSON.stringify({ error: "temporarily unavailable" }), { status: 503, headers: { ...CORS, "Content-Type": "application/json" } });
+      }
 
       // Eligibility, fail closed on any lookup error: 6-30 days old, not yet
       // won back, sent >=1 message, and no message on any later day.
       let eligible = !drip?.winback_sent_at && ageDays >= 6 && ageDays <= 30;
       let ctx: { title?: string | null; conversationId?: string | null; balance?: number | null } = {};
       if (eligible) {
-        const { data: convos, error: convErr } = await supabase
-          .from("conversations").select("id,title,updated_at")
-          .eq("user_id", userId).order("updated_at", { ascending: false });
-        const ids = (convos || []).map((c: { id: string }) => c.id);
-        if (convErr || ids.length === 0) {
+        // Bounded existence checks only: the old select-every-conversation
+        // + .in(ids) count truncated at PostgREST max-rows, so a heavy
+        // user's later-day return could be invisible and they'd still get
+        // winback. Inner join scopes messages to this user server-side.
+        const { data: anyConvo, error: convErr } = await supabase
+          .from("conversations").select("id")
+          .eq("user_id", userId).limit(1);
+        if (convErr) console.error("send-welcome-email: winback conversation lookup failed", convErr.message);
+        if (convErr || !anyConvo || anyConvo.length === 0) {
           eligible = false;
         } else {
           const returnedCutoff = new Date(signupMs + 86400000).toISOString();
-          const { count: later, error: laterErr } = await supabase.from("messages")
-            .select("id", { count: "exact", head: true })
-            .in("conversation_id", ids).eq("role", "user").gte("created_at", returnedCutoff);
-          if (laterErr || (later || 0) > 0) eligible = false;
-          const titled = (convos || []).find((c: { title: string | null }) => c.title);
-          if (titled) ctx = { title: titled.title, conversationId: titled.id };
+          const { data: later, error: laterErr } = await supabase.from("messages")
+            .select("id,conversations!inner(user_id)")
+            .eq("conversations.user_id", userId)
+            .eq("role", "user").gte("created_at", returnedCutoff).limit(1);
+          if (laterErr) console.error("send-welcome-email: winback later-message lookup failed", laterErr.message);
+          if (laterErr || (later || []).length > 0) eligible = false;
+          const { data: titledRows } = await supabase
+            .from("conversations").select("id,title")
+            .eq("user_id", userId).not("title", "is", null).neq("title", "")
+            .order("updated_at", { ascending: false }).limit(1);
+          const titled = titledRows?.[0];
+          if (titled?.title) ctx = { title: titled.title, conversationId: titled.id };
         }
       }
       if (eligible) {
@@ -554,8 +564,12 @@ serve(async (req) => {
         try {
           const { data: prof } = await supabase.from("profiles").select("team_id").eq("id", userId).maybeSingle();
           if (!prof?.team_id) {
-            const { data: rows, error: balErr } = await supabase.from("credit_ledger").select("delta").eq("user_id", userId);
-            if (!balErr) ctx.balance = (rows || []).reduce((t: number, r: { delta: number }) => t + r.delta, 0);
+            // Canonical RPC, not a JS sum over every ledger row: PostgREST
+            // max-rows would silently truncate that scan and misstate the
+            // balance, and the RPC's personal-row semantics match the
+            // engagement path above.
+            const { data: balance, error: balErr } = await supabase.rpc("get_credit_balance", { p_user_id: userId });
+            if (!balErr && typeof balance === "number") ctx.balance = balance;
           }
         } catch (_) { /* balance line is optional */ }
         await sendEmail(user.email!, "Pick up where you left off on Aethyro", winbackHtml(ctx));
@@ -563,10 +577,11 @@ serve(async (req) => {
       // Stamp either way so the daily cron never re-selects this user (the
       // drip-reengagement requery bug fixed 2026-10-27).
       if (!drip?.winback_sent_at) {
-        await supabase.from("email_drip_state").upsert({
+        const { error: stampErr } = await supabase.from("email_drip_state").upsert({
           user_id: userId,
           winback_sent_at: new Date().toISOString(),
         }, { onConflict: "user_id" });
+        if (stampErr) console.error("send-welcome-email: winback stamp failed (cron will re-select)", stampErr.message);
       }
       return new Response(JSON.stringify({ ok: true, type: emailType, sent: eligible }), {
         headers: { ...CORS, "Content-Type": "application/json" },
@@ -577,8 +592,9 @@ serve(async (req) => {
       // Release only our own claim so the cron can retry; a stamp someone
       // else set (different ts) is untouched.
       if (claimCol && claimTs) {
-        await supabase.from("email_drip_state")
+        const { error: relErr } = await supabase.from("email_drip_state")
           .update({ [claimCol]: null }).eq("user_id", userId).eq(claimCol, claimTs);
+        if (relErr) console.error("send-welcome-email: drip claim release failed", relErr.message);
       }
       throw sendErr;
     }
@@ -587,7 +603,7 @@ serve(async (req) => {
     });
   } catch (err) {
     console.error(err);
-    return new Response(JSON.stringify({ error: String(err) }), {
+    return new Response(JSON.stringify({ error: "internal error" }), {
       status: 500,
       headers: { ...CORS, "Content-Type": "application/json" },
     });

@@ -5,6 +5,14 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { encodeGithubRepo, encodeGithubPath, encodeNotionId, validateConnectorQuery, validateConnectorToken } from "../_shared/connector-path.ts";
+import {
+  CONNECTOR_CONNECT_MAX_PER_HOUR,
+  CONNECTOR_CONNECT_RATE_LIMIT_KEY_TYPE,
+  CONNECTOR_QUERY_MAX_PER_HOUR,
+  CONNECTOR_QUERY_RATE_LIMIT_KEY_TYPE,
+  connectorOverLimit,
+  connectorWindowStart,
+} from "../_shared/connector-limit.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
 // chat/index.ts v48's comment for the rationale.
@@ -40,7 +48,7 @@ async function githubRequest(token: string, path: string, method = "GET", body?:
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(10000),
   });
-  if (!resp.ok) throw new Error(`GitHub ${resp.status}: ${await resp.text()}`);
+  if (!resp.ok) throw new Error(`GitHub ${resp.status}: ${(await resp.text()).slice(0, 200)}`);
   return resp.json();
 }
 
@@ -57,7 +65,7 @@ async function notionRequest(token: string, path: string, method = "GET", body?:
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(10000),
   });
-  if (!resp.ok) throw new Error(`Notion ${resp.status}: ${await resp.text()}`);
+  if (!resp.ok) throw new Error(`Notion ${resp.status}: ${(await resp.text()).slice(0, 200)}`);
   return resp.json();
 }
 
@@ -108,6 +116,10 @@ serve(async (req) => {
     });
   const supaAdmin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   const { action, provider } = body;
+  // One allowlist for every provider-taking action: connect always
+  // checked, disconnect/query did not (junk provider "disconnected"
+  // nothing yet reported success; query hit the token RPC first).
+  const PROVIDERS = ["github", "notion"];
 
   const ok = (data: any) =>
     new Response(JSON.stringify(data), {
@@ -118,21 +130,54 @@ serve(async (req) => {
       status, headers: { ...CORS, "Content-Type": "application/json" },
     });
 
+  // Rate limit (2026-12-29 draft): connect 20/hr/user, query
+  // 120/hr/user, separate budgets via increment_rate_limit,
+  // counted before any upstream call. Fails CLOSED on RPC error
+  // (503): neither action is a purchase path and a legit caller
+  // can retry — see _shared/connector-limit.ts. Returns the
+  // blocking Response, or null to proceed.
+  const rateLimit = async (keyType: string, max: number, label: string) => {
+    const { data: rlCount, error: rlErr } = await supaAdmin.rpc("increment_rate_limit", {
+      p_key_type: keyType,
+      p_key_value: user.id,
+      p_window_start: connectorWindowStart(Date.now()),
+    });
+    if (rlErr) {
+      console.error(`connector-proxy: ${label} rate limit check failed`, rlErr.message);
+      return err("Temporarily unavailable", 503);
+    }
+    if (connectorOverLimit(rlCount, max)) {
+      return new Response(
+        JSON.stringify({ error: `Too many ${label} attempts, please try again later` }),
+        { status: 429, headers: { ...CORS, "Content-Type": "application/json", "Retry-After": "3600" } },
+      );
+    }
+    return null;
+  };
+
   // ── list_integrations: what the user has connected ─────────────────────────
   if (action === "list_integrations") {
-    const { data } = await supaAdmin
+    const { data, error: listErr } = await supaAdmin
       .from("user_integrations")
       .select("provider, scope, metadata, created_at")
       .eq("user_id", user.id);
+    // Fail loud: [] on error reads as "no token stored" while one is.
+    if (listErr) return err(listErr.message, 500);
     return ok({ integrations: data || [] });
   }
 
   // ── connect: store a token ─────────────────────────────────────────────────
   if (action === "connect") {
-    if (!provider || !["github", "notion"].includes(provider))
+    if (!PROVIDERS.includes(provider))
       return err("provider must be 'github' or 'notion'");
     const token = validateConnectorToken(body.token);
     if (!token) return err("token required");
+
+    // Counted before the upstream validation call so token
+    // guesses count against the cap.
+    const connectBlock = await rateLimit(
+      CONNECTOR_CONNECT_RATE_LIMIT_KEY_TYPE, CONNECTOR_CONNECT_MAX_PER_HOUR, "connect");
+    if (connectBlock) return connectBlock;
 
     // Validate token by making a test call
     let metadata: any = {};
@@ -164,18 +209,27 @@ serve(async (req) => {
 
   // ── disconnect: remove a token ────────────────────────────────────────────
   if (action === "disconnect") {
-    if (!provider) return err("provider required");
-    await supaAdmin
+    if (!PROVIDERS.includes(provider))
+      return err("provider must be 'github' or 'notion'");
+    const { error: delErr } = await supaAdmin
       .from("user_integrations")
       .delete()
       .eq("user_id", user.id)
       .eq("provider", provider);
+    // Fail loud: success here must mean the stored token is gone.
+    if (delErr) return err(delErr.message, 500);
     return ok({ disconnected: true, provider });
   }
 
   // ── query: proxy an API call ──────────────────────────────────────────────
   if (action === "query") {
-    if (!provider) return err("provider required");
+    if (!PROVIDERS.includes(provider))
+      return err("provider must be 'github' or 'notion'");
+
+    // Counted before the token-decrypt RPC and upstream call.
+    const queryBlock = await rateLimit(
+      CONNECTOR_QUERY_RATE_LIMIT_KEY_TYPE, CONNECTOR_QUERY_MAX_PER_HOUR, "query");
+    if (queryBlock) return queryBlock;
 
     // Decrypted server-side inside get_integration_token (pgp_sym_decrypt) --
     // the plaintext token only ever exists transiently in this function's
@@ -214,8 +268,14 @@ serve(async (req) => {
           const path = encodeGithubPath(body.path);
           if (!repo || !path) return err("repo must be owner/repo and path a repo-relative file path");
           const file = await githubRequest(token, `/repos/${repo}/contents/${path}`);
+          // Contents API: array for directories, no inline content
+          // (encoding "none") over 1MB — clean 422, not a 500 throw.
+          if (!file || Array.isArray(file) || typeof file.content !== "string" ||
+              file.content.length > 1_500_000)
+            return err("file has no inline content (directory, submodule, or over 1MB)", 422);
           const content = file.encoding === "base64"
-            ? atob(file.content.replace(/\n/g, ""))
+            ? new TextDecoder().decode(
+                Uint8Array.from(atob(file.content.replace(/\n/g, "")), (c) => c.charCodeAt(0)))
             : file.content;
           return ok({ path: file.path, content: content.slice(0, 20000), size: file.size });
         }
@@ -225,7 +285,7 @@ serve(async (req) => {
           const prs = await githubRequest(token, `/repos/${repo}/pulls?state=open&per_page=20`);
           return ok({ prs: prs.map((p: any) => ({ number: p.number, title: p.title, user: p.user?.login, created: p.created_at, url: p.html_url })) });
         }
-        return err(`Unknown GitHub operation: ${operation}`);
+        return err("Unknown GitHub operation");
       }
 
       // ── Notion operations ──────────────────────────────────────────────────
@@ -274,10 +334,10 @@ serve(async (req) => {
             }))
           });
         }
-        return err(`Unknown Notion operation: ${operation}`);
+        return err("Unknown Notion operation");
       }
 
-      return err(`Unknown provider: ${provider}`);
+      return err("Unknown provider"); // unreachable: allowlist gates
     } catch (e) {
       return err(`Query failed: ${(e as Error).message}`, 500);
     }

@@ -48,8 +48,14 @@ serve(async (req) => {
   const { data: profile, error: profErr } = await supabase.from("profiles")
     .select("stripe_customer_id, stripe_payment_method_id, auto_topup_enabled, auto_topup_pack, auto_topup_last_attempt_at, team_id, monthly_spend_cap_credits")
     .eq("id", userId).single();
-  if (profErr || !profile)
-    return new Response(JSON.stringify({ skipped: "profile lookup failed" }));
+  if (profErr || !profile) {
+    // Fail closed + loud (2026-12-29 draft): was a silent 200, so a
+    // transient DB failure skipped an opted-in charge invisibly and
+    // looked identical to "not configured". No charge on unverifiable
+    // state; the next threshold crossing retries.
+    console.error("auto-topup-charge: profile lookup failed, not charging", profErr?.message ?? "no profile row");
+    return new Response(JSON.stringify({ skipped: "profile lookup failed" }), { status: 503 });
+  }
 
   if (!profile.auto_topup_enabled || !profile.stripe_customer_id || !profile.stripe_payment_method_id)
     return new Response(JSON.stringify({ skipped: "not configured" }));
@@ -104,6 +110,24 @@ serve(async (req) => {
   if (claimOutcome !== "claimed")
     return new Response(JSON.stringify({ skipped: claimOutcome }));
 
+  // Guarded disable (shared by decline + terminal-PI paths): only
+  // disable the exact config this attempt charged — if the user
+  // already re-enabled with a new card while this charge was in
+  // flight, the old card's failure must not disable their new setup.
+  // last_attempt_at pins it to this claim. Error is checked: if the
+  // disable write itself fails, auto-topup stays enabled on a bad
+  // card and retries next cooldown — log that loudly instead of
+  // claiming "disabled".
+  const disableThisConfig = async (why: string) => {
+    const { error: disErr } = await supabase.from("profiles").update({ auto_topup_enabled: false })
+      .eq("id", userId)
+      .eq("auto_topup_enabled", true)
+      .eq("stripe_payment_method_id", profile.stripe_payment_method_id)
+      .eq("auto_topup_last_attempt_at", claimAt.toISOString());
+    if (disErr)
+      console.error(`auto-topup-charge: DISABLE WRITE FAILED after ${why}; will retry next cooldown`, disErr.message);
+  };
+
   try {
     // Stable idempotency key per claimed attempt: a retried/duplicated HTTP call
     // for the SAME attempt can never create a second PaymentIntent.
@@ -122,6 +146,15 @@ serve(async (req) => {
     }, { idempotencyKey: `autotopup:${userId}:${claimAt.toISOString()}` });
 
     if (pi.status !== "succeeded") {
+      // Was silent ok:false/200 (2026-12-29 draft). Off-session
+      // requires_action (SCA) / requires_payment_method can never
+      // complete without the user, so leaving auto-topup enabled
+      // re-attempts a fresh PI every cooldown forever — disable like
+      // a decline. processing/canceled: log only; if it later
+      // succeeds, stripe-webhook payment_intent.succeeded grants.
+      console.error("auto-topup-charge: PaymentIntent not succeeded", { payment_intent: pi.id, status: pi.status });
+      if (pi.status === "requires_action" || pi.status === "requires_payment_method")
+        await disableThisConfig(`terminal PI status ${pi.status}`);
       return new Response(JSON.stringify({ ok: false, status: pi.status }));
     }
 
@@ -152,16 +185,8 @@ serve(async (req) => {
     // disable auto-topup rather than retry-looping on every future
     // low-balance message. The existing low-credit email still fires
     // normally as a fallback so the user isn't left with no signal at all.
-    // Guarded (2026-12-28 draft): only disable the exact config this
-    // attempt charged — if the user already re-enabled with a new card
-    // while this charge was in flight, the old card's decline must not
-    // disable their new setup. last_attempt_at pins it to this claim.
-    await supabase.from("profiles").update({ auto_topup_enabled: false })
-      .eq("id", userId)
-      .eq("auto_topup_enabled", true)
-      .eq("stripe_payment_method_id", profile.stripe_payment_method_id)
-      .eq("auto_topup_last_attempt_at", claimAt.toISOString());
-    console.error("auto-topup charge failed, disabled", (e as Error).message);
+    await disableThisConfig("decline");
+    console.error("auto-topup charge failed, disable attempted", (e as Error).message);
     return new Response(JSON.stringify({ ok: false, error: (e as Error).message }));
   }
 });

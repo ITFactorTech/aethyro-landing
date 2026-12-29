@@ -51,7 +51,7 @@ await t("slow-drip body is bounded too (timer armed through read)", async () => 
 });
 await t("hook + both pages carry the bound, no bare HIBP fetch", () => {
   const hook = read("supabase/functions/check-leaked-password/index.ts");
-  assert.match(hook, /import \{ checkHibp \} from "\.\.\/_shared\/hibp\.ts"/);
+  assert.match(hook, /checkHibp,[\s\S]*?\} from "\.\.\/_shared\/hibp\.ts"/);
   assert.doesNotMatch(hook, /api\.pwnedpasswords\.com/);
   for (const page of ["app/signup.html", "app/login.html"]) {
     const src = read(page);

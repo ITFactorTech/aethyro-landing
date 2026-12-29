@@ -5,6 +5,15 @@
 export const TEAM_NAME_MAX = 60;
 export const INVITE_EMAIL_MAX = 254;
 export const INVITE_TTL_MS = 7 * 24 * 3600 * 1000;
+// team-manage list caps (2026-12-29 draft): fetch cap+1, slice, and
+// report truncation instead of letting PostgREST max-rows silently
+// truncate member/invite lists the dashboard states as exact counts.
+export const TEAM_LIST_MEMBERS_MAX = 200;
+export const TEAM_LIST_INVITES_MAX = 50;
+export function boundedList<T>(rows: T[] | null | undefined, max: number): { rows: T[]; truncated: boolean } {
+  const all = rows || [];
+  return { rows: all.slice(0, max), truncated: all.length > max };
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function isUuid(v: unknown): v is string {

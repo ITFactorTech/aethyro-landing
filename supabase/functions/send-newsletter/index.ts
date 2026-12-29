@@ -8,6 +8,11 @@
 // mailing the whole list twice. test_to sends stay unclaimed/repeatable.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { broadcastClaimOutcome, broadcastFailureAction } from "../_shared/broadcast-claim.ts";
+import {
+  cleanRecipients, MAX_NEWSLETTER_BODY_CHARS, parseNewsletterRequest, SIGNUP_PAGE_SIZE,
+  SUBSCRIBER_PAGE_SIZE,
+} from "../_shared/newsletter-request.ts";
+import { RESEND_BATCH_TIMEOUT_MS, resendTimeoutSignal } from "../_shared/resend.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const RESEND = Deno.env.get("RESEND_API_KEY")!;
@@ -50,29 +55,82 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.headers.get("x-admin-secret") !== ADMIN) return json({ error: "unauthorized" }, 401);
   try {
-    const { slug, test_to } = await req.json();
-    if (typeof slug !== "string" || !slug || (test_to !== undefined && typeof test_to !== "string"))
-      return json({ error: "slug required" }, 400);
-    const { data: issue } = await admin.from("newsletter_issues").select("slug,title,body,is_premium").eq("slug", slug).single();
+    // Bounded body, then validation before any DB/Resend call. A present
+    // test_to must be a valid email — "" used to be falsy and fall
+    // through to a full-list broadcast.
+    const rawBody = await req.text();
+    if (rawBody.length > MAX_NEWSLETTER_BODY_CHARS)
+      return json({ error: "request body too large" }, 413);
+    let parsedBody: unknown;
+    try { parsedBody = JSON.parse(rawBody); }
+    catch { return json({ error: "invalid JSON" }, 400); }
+    const parsed = parseNewsletterRequest(parsedBody);
+    if (!parsed.ok) return json({ error: parsed.error }, 400);
+    const { slug, testTo } = parsed;
+    const { data: issue, error: issueErr } = await admin.from("newsletter_issues")
+      .select("slug,title,body,is_premium").eq("slug", slug).maybeSingle();
+    if (issueErr) {
+      console.error("send-newsletter: issue load failed", issueErr.message);
+      return json({ sent: 0, error: "issue load failed" }, 503);
+    }
     if (!issue) return json({ error: "issue not found" }, 404);
 
-    let recipients: string[] = [];
-    if (test_to) recipients = [test_to];
+    // Recipient load fails loud (503, before any claim) instead of
+    // masquerading as "no recipients". Both lists are paged: an unpaged
+    // select/RPC silently truncates at PostgREST max-rows and the claim
+    // would then block the remainder forever.
+    let rawRecipients: unknown[] = [];
+    if (testTo) rawRecipients = [testTo];
     else if (issue.is_premium) {
-      const r = await admin.rpc("active_subscriber_emails");
-      recipients = (r.data ?? []).map((x: { email: string }) => x.email);
+      // Page the RPC like signups: unpaged, PostgREST max-rows silently
+      // truncates and the claim then blocks the remainder forever. Exact
+      // count per page turns a mid-load change or short collect into a
+      // loud 503 before any claim, never a silently incomplete list.
+      let expected: number | null = null;
+      for (let from = 0; ; from += SUBSCRIBER_PAGE_SIZE) {
+        const r = await admin.rpc("active_subscriber_emails", {}, { count: "exact" })
+          .order("email", { ascending: true })
+          .range(from, from + SUBSCRIBER_PAGE_SIZE - 1);
+        if (r.error) {
+          console.error("send-newsletter: subscriber load failed", r.error.message);
+          return json({ sent: 0, error: "recipient load failed" }, 503);
+        }
+        if (expected === null) expected = r.count ?? null;
+        else if (r.count !== expected) {
+          console.error("send-newsletter: subscriber total changed mid-load", expected, r.count);
+          return json({ sent: 0, error: "recipient load failed" }, 503);
+        }
+        const page = r.data ?? [];
+        rawRecipients.push(...page.map((x: { email: string }) => x.email));
+        if (page.length < SUBSCRIBER_PAGE_SIZE) break;
+      }
+      if (expected !== null && rawRecipients.length !== expected) {
+        console.error("send-newsletter: subscriber load incomplete", rawRecipients.length, expected);
+        return json({ sent: 0, error: "recipient load failed" }, 503);
+      }
     } else {
-      const r = await admin.from("newsletter_signups").select("email");
-      recipients = (r.data ?? []).map((x: { email: string }) => x.email);
+      for (let from = 0; ; from += SIGNUP_PAGE_SIZE) {
+        const r = await admin.from("newsletter_signups").select("email")
+          .order("email", { ascending: true })
+          .range(from, from + SIGNUP_PAGE_SIZE - 1);
+        if (r.error) {
+          console.error("send-newsletter: signup load failed", r.error.message);
+          return json({ sent: 0, error: "recipient load failed" }, 503);
+        }
+        const page = r.data ?? [];
+        rawRecipients.push(...page.map((x: { email: string }) => x.email));
+        if (page.length < SIGNUP_PAGE_SIZE) break;
+      }
     }
-    recipients = [...new Set(recipients.filter(Boolean))];
-    if (!recipients.length) return json({ sent: 0, note: "no recipients for this issue" });
+    const { recipients, dropped } = cleanRecipients(rawRecipients);
+    if (dropped) console.error(`send-newsletter: dropped ${dropped} invalid recipient row(s) for ${slug}`);
+    if (!recipients.length) return json({ sent: 0, dropped, note: "no recipients for this issue" });
 
     // Claim the broadcast before any Resend call (non-test only). Fail
     // closed: a claim error (e.g. migration not yet applied) blocks the
     // broadcast with 503 rather than risking a duplicate.
     let claimTs: string | null = null;
-    if (!test_to) {
+    if (!testTo) {
       claimTs = new Date().toISOString();
       const { data: claimed, error: claimErr } = await admin.from("newsletter_issues")
         .update({ broadcast_claimed_at: claimTs })
@@ -88,9 +146,10 @@ Deno.serve(async (req) => {
     }
     const releaseClaim = async () => {
       if (!claimTs) return;
-      await admin.from("newsletter_issues")
+      const { error: relErr } = await admin.from("newsletter_issues")
         .update({ broadcast_claimed_at: null })
         .eq("slug", slug).eq("broadcast_claimed_at", claimTs);
+      if (relErr) console.error("send-newsletter: broadcast claim release failed (broadcast blocked until manual clear)", relErr.message);
     };
 
     const html = htmlBody(issue);
@@ -101,6 +160,7 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
         body: JSON.stringify(chunk),
+        signal: resendTimeoutSignal(RESEND_BATCH_TIMEOUT_MS),
       });
       if (!res.ok) {
         // Release only if nothing landed (retryable); a partial send
@@ -123,8 +183,9 @@ Deno.serve(async (req) => {
         .eq("slug", slug).eq("broadcast_claimed_at", claimTs);
       if (stampErr) console.error("send-newsletter: sent stamp failed (claim still blocks re-send)", stampErr.message);
     }
-    return json({ sent, recipients: recipients.length, premium: issue.is_premium });
+    return json({ sent, recipients: recipients.length, dropped, premium: issue.is_premium });
   } catch (e) {
-    return json({ error: String((e as Error)?.message ?? e) }, 500);
+    console.error("send-newsletter: unhandled error (claim retained if held)", e);
+    return json({ error: "internal error" }, 500);
   }
 });

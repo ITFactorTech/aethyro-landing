@@ -46,7 +46,8 @@ await t("explicit Resend failure releases own claim; thrown keeps it", () => {
 await t("chat caller: invoke gate only, never marks warned_at", () => {
   const chat = read("supabase/functions/chat/index.ts");
   assert.doesNotMatch(chat, /update\(\{ (low_credit_warned_at|credits_depleted_warned_at):/);
-  assert.match(chat, /owns the 7-day cooldown via an atomic pre-send claim/);
-  assert.equal((chat.match(/functions\.invoke\("send-low-credit-email"/g) || []).length, 2);
+  assert.match(chat, /owns\n    \/\/ the 7-day cooldown via its atomic claim/);
+  assert.equal((chat.match(/await maybeTriggerLowCredit\(/g) || []).length, 1); // deduped 2026-12-29
+  assert.equal((chat.match(/functions\.invoke\("send-low-credit-email"/g) || []).length, 0);
 });
 console.log(`PASS ${n}/${n}`);

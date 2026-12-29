@@ -132,6 +132,23 @@
   var sb = window.AETHYRO && window.AETHYRO.supabase;
 
   /* ── helpers ── */
+  /* Copy that only claims success when it actually happened. */
+  function copyTextHonest(text){
+    function fallback(){
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      var ok=false;
+      try{ ok=document.execCommand('copy')===true; }catch(e){}
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){return true;},function(){return fallback();});
+    }
+    return Promise.resolve(fallback());
+  }
+
   function esc(s){ var d=document.createElement('div'); d.textContent=s==null?'':s; return d.innerHTML; }
   function when(t){ return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}); }
   function readTime(body){
@@ -331,13 +348,25 @@
     if(shareBtn){
       shareBtn.addEventListener('click', function(){
         var url=location.href;
-        if(navigator.share){
-          navigator.share({title:document.title,url:url}).catch(function(){});
-        } else {
-          navigator.clipboard.writeText(url).then(function(){
-            shareBtn.classList.add('copied'); shareBtn.textContent='✓ Copied';
-            setTimeout(function(){ shareBtn.classList.remove('copied'); shareBtn.textContent='Share'; },2200);
+        function copyFallback(){
+          copyTextHonest(url).then(function(ok){
+            if(ok){
+              shareBtn.classList.add('copied'); shareBtn.textContent='✓ Copied';
+              setTimeout(function(){ shareBtn.classList.remove('copied'); shareBtn.textContent='Share'; },2200);
+            } else {
+              window.prompt('Copy this link:', url);
+            }
           });
+        }
+        if(navigator.share){
+          /* User cancelling the share sheet (AbortError) is not a
+             failure; any other rejection falls back to copying
+             instead of silently doing nothing. */
+          navigator.share({title:document.title,url:url}).catch(function(err){
+            if(!err || err.name!=='AbortError') copyFallback();
+          });
+        } else {
+          copyFallback();
         }
       });
     }

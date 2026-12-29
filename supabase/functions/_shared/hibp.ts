@@ -58,3 +58,66 @@ export async function checkHibp(
     clearTimeout(timer);
   }
 }
+
+// Hook-request guards (2026-12-29 draft). check-leaked-password is
+// public (verify_jwt=false) and fails open with no signature header
+// by design, so its input shape is attacker-controlled: bound the
+// body and password before hashing/fetching, and bound outbound
+// HIBP calls globally (the caller IP is Supabase Auth egress,
+// shared by every signup — per-IP limiting would throttle legit
+// signups, a global cap only degrades to the existing fail-open).
+export const MAX_HOOK_BODY_CHARS = 16_384;
+export const MAX_PASSWORD_LEN = 1024;
+export const HIBP_HOOK_HOURLY_CAP = 600;
+
+export function isCheckablePassword(v: unknown): v is string {
+  return typeof v === "string" && v.length >= 1 && v.length <= MAX_PASSWORD_LEN;
+}
+
+export function isHexSignature(hex: string): boolean {
+  return hex.length >= 2 && hex.length % 2 === 0 && /^[0-9a-fA-F]+$/.test(hex);
+}
+
+function b64UrlJson(part: string): Record<string, unknown> | null {
+  try {
+    const bin = atob(part.replace(/-/g, "+").replace(/_/g, "/"));
+    const j = JSON.parse(bin);
+    return j && typeof j === "object" ? j : null;
+  } catch {
+    return null;
+  }
+}
+
+// Claims sanity for the hook JWT, checked only after the HMAC
+// verifies: alg pinned to HS256 (the only alg verifyJwt implements),
+// exp/nbf/iat enforced only when present and numeric so an unknown
+// Supabase claim shape cannot break legit hook calls — but a
+// captured token with an exp does expire.
+export function hookJwtClaimsValid(
+  headerB64: string,
+  payloadB64: string,
+  nowSec: number,
+): boolean {
+  const header = b64UrlJson(headerB64);
+  const payload = b64UrlJson(payloadB64);
+  if (!header || !payload) return false;
+  if (header.alg !== "HS256") return false;
+  const num = (v: unknown) => typeof v === "number" && Number.isFinite(v) ? v : null;
+  const exp = num(payload.exp);
+  if (exp !== null && exp <= nowSec) return false;
+  const nbf = num(payload.nbf);
+  if (nbf !== null && nbf > nowSec + 60) return false;
+  const iat = num(payload.iat);
+  if (iat !== null && iat > nowSec + 300) return false;
+  return true;
+}
+
+export function hibpWindowStart(nowMs: number): string {
+  const d = new Date(nowMs);
+  d.setUTCMinutes(0, 0, 0);
+  return d.toISOString();
+}
+
+export function hibpOverCap(count: unknown): boolean {
+  return typeof count === "number" && Number.isFinite(count) && count > HIBP_HOOK_HOURLY_CAP;
+}

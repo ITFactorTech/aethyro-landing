@@ -7,6 +7,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { safeFirstName } from "../_shared/email-html.ts";
+import { resendTimeoutSignal } from "../_shared/resend.ts";
 import {
   testimonialClaimCutoffIso,
   testimonialClaimOutcome,
@@ -130,6 +131,7 @@ serve(async (req) => {
         subject: "quick favor?",
         html: emailHtml(firstName, feedbackUrl),
       }),
+      signal: resendTimeoutSignal(),
     });
   } catch (e) {
     // Outcome unknown (mail may be out): keep the lease; expiry after
