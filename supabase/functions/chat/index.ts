@@ -260,6 +260,7 @@ import {
 import { hasPurchased } from "../_shared/freetier.ts";
 import { reserveCreditsWith, settleReservationWith } from "../_shared/billing.ts";
 import { validateChatBody } from "../_shared/chat-limit.ts";
+import { maybeTriggerLowCredit } from "../_shared/low-credit-trigger.ts";
 import { encodeGithubRepo, encodeGithubPath, encodeNotionId, validateConnectorQuery } from "../_shared/connector-path.ts";
 
 // CORS is locked to aethyro.com + this project's Cloudflare preview
@@ -294,7 +295,6 @@ const TITLE_MODEL         = "claude-haiku-4-5-20251001";
 const VOYAGE_MODEL        = "voyage-4-lite";
 const MAX_TOKENS          = 4096;
 const TITLE_TOKENS        = 80;
-const LOW_CREDIT_THRESHOLD = 30;
 // Credit-aware router cap: below this balance, model:"auto" stops
 // offering Opus and tops out at Sonnet -- never affects an explicit
 // model choice. Real data (2026-10-06): 82% of all billed messages were
@@ -713,7 +713,9 @@ serve(async (req) => {
     supaAdmin.from("profiles").select("workspace_context, memory, team_id, monthly_spend_cap_credits").eq("id", user.id).single(),
     // access_token is deliberately NOT selected: since 2026-10-09 it is a pgp-encrypted bytea,
     // readable only through get_integration_token() (see below).
-    supaAdmin.from("user_integrations").select("provider, metadata").eq("user_id", user.id),
+    // Only github/notion tools exist; unique(user_id,provider) caps this at 2.
+    supaAdmin.from("user_integrations").select("provider, metadata").eq("user_id", user.id)
+      .in("provider", ["github", "notion"]).limit(2),
     embedText(message),
   ]);
 
@@ -840,11 +842,12 @@ serve(async (req) => {
 
   // ── Semantic memory retrieval (vector similarity) ─────────────────────────
   if (queryEmbedding && VOYAGE_API_KEY) {
-    const { data: memHits } = await supaAdmin.rpc("match_memory_embeddings", {
+    const { data: memHits, error: memErr } = await supaAdmin.rpc("match_memory_embeddings", {
       p_user_id: user.id,
       p_embedding: queryEmbedding,
       p_limit: 5,
     });
+    if (memErr) console.error("chat: memory retrieval failed", memErr.message);
     if (memHits?.length) {
       const relevant = memHits.filter((h: any) => h.similarity > 0.65).slice(0, 4);
       if (relevant.length) {
@@ -857,11 +860,12 @@ serve(async (req) => {
     }
 
     // ── Document RAG retrieval ─────────────────────────────────────────────
-    const { data: docHits } = await supaAdmin.rpc("match_document_chunks", {
+    const { data: docHits, error: docErr } = await supaAdmin.rpc("match_document_chunks", {
       p_user_id: user.id,
       p_embedding: queryEmbedding,
       p_limit: 3,
     });
+    if (docErr) console.error("chat: document retrieval failed", docErr.message);
     if (docHits?.length) {
       const relevant = docHits.filter((h: any) => h.similarity > 0.60).slice(0, 3);
       if (relevant.length) {
@@ -882,6 +886,10 @@ serve(async (req) => {
   // connected an integration yet, so it went unnoticed). The only way to get the plaintext
   // is the service-role-only get_integration_token() RPC, as connector-proxy already does.
   // A lookup failure just means that connector's tools aren't offered this turn.
+  // Optional feature: a failed read degrades to no connector tools, but
+  // never silently — otherwise it reads as "not connected".
+  if (integrationsRes.error)
+    console.error("chat: integrations lookup failed, connector tools disabled this turn", integrationsRes.error.message);
   const integrations = (integrationsRes.data || []) as { provider: string; metadata: any }[];
   async function connectedIntegration(provider: string) {
     const row = integrations.find(i => i.provider === provider);
@@ -1325,7 +1333,8 @@ serve(async (req) => {
     let monthlySpend: number | undefined;
     const monthlyCap = profileRes.data?.monthly_spend_cap_credits;
     if (typeof monthlyCap === "number") {
-      const { data: spentNow } = await supaAdmin.rpc("get_monthly_spend", { p_user_id: user.id });
+      const { data: spentNow, error: spentErr } = await supaAdmin.rpc("get_monthly_spend", { p_user_id: user.id });
+      if (spentErr) console.error("chat: get_monthly_spend failed, monthlySpend omitted:", spentErr.message);
       if (typeof spentNow === "number") monthlySpend = spentNow;
     }
 
@@ -1340,7 +1349,9 @@ serve(async (req) => {
         // First line only, surrounding quotes stripped: a different model may
         // not follow "no quotes" as exactly as Haiku did.
         title = raw.split("\n")[0].replace(/^["'“”]+|["'“”]+$/g, "").trim();
-      } catch {}
+      } catch (e) {
+        console.error("chat: auto-title failed, title omitted:", e instanceof Error ? e.message : String(e));
+      }
     }
 
     // Signed generation receipt: a tamper-evident record of exactly what
@@ -1399,49 +1410,13 @@ serve(async (req) => {
       },
     })));
 
-    // Low-credit warning + auto-topup (fire-and-forget)
-    // The 1-day reads below are only a cheap invoke gate: send-low-credit-email
-    // owns the 7-day cooldown via an atomic pre-send claim (2026-12-28). Do NOT
-    // mark warned_at here — that burned the cooldown on skip/failure.
-    try {
-      if (typeof newBal === "number" && newBal > 0 && newBal <= LOW_CREDIT_THRESHOLD) {
-        const { data: prof } = await supaAdmin.from("profiles")
-          .select("low_credit_warned_at, auto_topup_enabled").eq("id", user.id).single();
-        const lastWarn = prof?.low_credit_warned_at ? new Date(prof.low_credit_warned_at) : null;
-        if (!lastWarn || lastWarn < new Date(Date.now() - 86_400_000)) {
-          await supaAdmin.functions.invoke("send-low-credit-email", {
-            headers: { "X-Internal-Key": SERVICE_ROLE_KEY },
-            body: { user_id: user.id, balance: newBal },
-          });
-        }
-        // Independent of the email cooldown above — auto-topup-charge has
-        // its own cooldown guard (see that function) and no-ops cleanly if
-        // the user hasn't actually completed setup (no saved payment method).
-        if (prof?.auto_topup_enabled) {
-          await supaAdmin.functions.invoke("auto-topup-charge", {
-            headers: { "X-Internal-Key": SERVICE_ROLE_KEY },
-            body: { user_id: user.id },
-          });
-        }
-      } else if (typeof newBal === "number" && newBal <= 0) {
-        // A single large reply (e.g. a long Opus response) can skip the
-        // 1-30 warning window above entirely and land the balance at 0 or
-        // negative in one shot -- found live 2026-10-05: a real account
-        // went 47 -> -34 credits in one message and got zero notification
-        // of any kind, ever, since low_credit_warned_at above never fires
-        // once newBal is <= 0. Own cooldown column so this never competes
-        // with the warning email's cooldown.
-        const { data: prof } = await supaAdmin.from("profiles")
-          .select("credits_depleted_warned_at").eq("id", user.id).single();
-        const lastWarn = prof?.credits_depleted_warned_at ? new Date(prof.credits_depleted_warned_at) : null;
-        if (!lastWarn || lastWarn < new Date(Date.now() - 86_400_000)) {
-          await supaAdmin.functions.invoke("send-low-credit-email", {
-            headers: { "X-Internal-Key": SERVICE_ROLE_KEY },
-            body: { user_id: user.id, balance: newBal, depleted: true },
-          });
-        }
-      }
-    } catch {}
+    // Low-credit warning + auto-topup: shared trigger (2026-12-29 dedup;
+    // was an inline copy that had drifted — depleted branch never fired
+    // auto-topup, invalid warned_at closed the gate forever). Awaited for
+    // isolate-freeze safety; helper swallows/logs failures so a warning
+    // problem can never fail a billed reply. send-low-credit-email owns
+    // the 7-day cooldown via its atomic claim; never mark warned_at here.
+    await maybeTriggerLowCredit(supaAdmin, SERVICE_ROLE_KEY, user.id, newBal);
 
     // Ongoing real-testimonial collection (fires at most once ever per
     // user): request_testimonial_if_eligible does the cheap "already
@@ -1456,13 +1431,17 @@ serve(async (req) => {
         p_user_id: user.id,
       });
       const row = Array.isArray(elig) ? elig[0] : elig;
+      if (eligErr) console.error("chat: request_testimonial_if_eligible failed:", eligErr.message);
       if (!eligErr && row?.should_send && row?.request_token) {
-        await supaAdmin.functions.invoke("send-testimonial-request", {
+        const { error: testimonialErr } = await supaAdmin.functions.invoke("send-testimonial-request", {
           headers: { "X-Internal-Key": SERVICE_ROLE_KEY },
           body: { user_id: user.id, token: row.request_token },
         });
+        if (testimonialErr) console.error("chat: send-testimonial-request invoke failed:", testimonialErr.message);
       }
-    } catch {}
+    } catch (e) {
+      console.error("chat: testimonial eligibility check threw:", e instanceof Error ? e.message : String(e));
+    }
 
     // Parallel fire-and-forget: JSONB memory extraction + vector memory storage.
     // Must be handed to EdgeRuntime.waitUntil() — without it, Supabase's edge
@@ -1486,15 +1465,18 @@ Return a JSON object with only NEW or UPDATED fields from: name, occupation, com
             const incoming = JSON.parse(match[0]) as Partial<UserMemory>;
             if (incoming && Object.keys(incoming).length) {
               const merged = mergeMemory(existingMemory, incoming);
-              await supaAdmin.from("profiles").update({ memory: merged }).eq("id", user.id);
+              const { error: memoryErr } = await supaAdmin.from("profiles").update({ memory: merged }).eq("id", user.id);
+              if (memoryErr) console.error("chat: profiles memory update failed, memory not saved:", memoryErr.message);
             }
           }
-        } catch {}
+        } catch (e) {
+          console.error("chat: memory extraction failed:", e instanceof Error ? e.message : String(e));
+        }
 
         // 2. Vector memory: embed + store both turns
         if (VOYAGE_API_KEY) {
           try {
-            await supaAdmin.functions.invoke("embed-content", {
+            const { error: embedUserErr } = await supaAdmin.functions.invoke("embed-content", {
               headers: { Authorization: `Bearer ${SERVICE_ROLE_KEY}` },
               body: {
                 type: "memory",
@@ -1504,7 +1486,8 @@ Return a JSON object with only NEW or UPDATED fields from: name, occupation, com
                 user_id: user.id,
               },
             });
-            await supaAdmin.functions.invoke("embed-content", {
+            if (embedUserErr) console.error("chat: embed-content (user memory) invoke failed:", embedUserErr.message);
+            const { error: embedAssistantErr } = await supaAdmin.functions.invoke("embed-content", {
               headers: { Authorization: `Bearer ${SERVICE_ROLE_KEY}` },
               body: {
                 type: "memory",
@@ -1514,7 +1497,10 @@ Return a JSON object with only NEW or UPDATED fields from: name, occupation, com
                 user_id: user.id,
               },
             });
-          } catch {}
+            if (embedAssistantErr) console.error("chat: embed-content (assistant memory) invoke failed:", embedAssistantErr.message);
+          } catch (e) {
+            console.error("chat: vector memory storage failed:", e instanceof Error ? e.message : String(e));
+          }
         }
       })();
       // @ts-ignore — EdgeRuntime is a Supabase/Deno Deploy Edge Functions global,

@@ -807,14 +807,16 @@ serve(async (req) => {
   }
 
   // ── Finalise task record ──────────────────────────────────────────────────────────
-  await supaAdmin.from("agent_tasks").update({
+  const { error: finaliseErr } = await supaAdmin.from("agent_tasks").update({
     status:       taskFailed ? "failed" : "completed",
     result:       finalResult.slice(0, 20000),
     credits_used: cost,
     updated_at:   new Date().toISOString(),
   }).eq("id", taskId);
+  if (finaliseErr) console.error(`run-agent-task: finalise update failed for task ${taskId} (billed ${cost})`, finaliseErr.message);
 
-  const { data: newBal } = await supaAdmin.rpc("get_credit_balance", { p_user_id: user.id });
+  const { data: newBal, error: newBalErr } = await supaAdmin.rpc("get_credit_balance", { p_user_id: user.id });
+  if (newBalErr) console.error("run-agent-task: post-billing balance lookup failed (low-credit check skipped)", newBalErr.message);
   // Low-credit/auto-topup parity with web chat (2026-12-28); only a
   // billed task counts as the drain that crossed the threshold.
   if (cost > 0) await maybeTriggerLowCredit(supaAdmin, SERVICE_ROLE_KEY, user.id, newBal);

@@ -23,6 +23,23 @@ function isPermanentDbError(code?: string | null): boolean {
   return !!code && (code === "23503" || code === "23514" || code === "23502" || code.startsWith("22"));
 }
 
+// Non-grant side effects (setup/subscription sync) used to log DB errors
+// and return 200, so one transient failure lost the state permanently
+// (2026-12-29). Same contract as grantCredits: permanent errors log for
+// manual review and return; transient errors THROW so Stripe re-delivers.
+// Every write guarded this way is idempotent under re-delivery
+// (same-value update, upsert on user_id, customers.update same PM).
+function throwIfTransient(label: string, error: { code?: string | null; message: string } | null) {
+  if (!error) return;
+  if (isPermanentDbError(error.code)) {
+    console.error(`${label} permanently failed (manual review needed)`, {
+      code: error.code, message: error.message,
+    });
+    return;
+  }
+  throw new Error(`${label} failed: ${error.message}`);
+}
+
 // Insert one purchase ledger row for money Stripe has actually settled.
 //
 // Safe to call more than once for the same Stripe id: credit_ledger has a
@@ -254,7 +271,7 @@ serve(async (req) => {
             auto_topup_enabled: true,
             auto_topup_pack: s.metadata?.auto_topup_pack ?? null,
           }).eq("id", userId);
-          if (autoErr) console.error("auto-topup profile update failed", autoErr.message);
+          throwIfTransient("auto-topup profile update", autoErr);
           break;
         }
 
@@ -263,7 +280,7 @@ serve(async (req) => {
         if (userId && s.customer) {
           const { error: profErr } = await supabase.from("profiles")
             .update({ stripe_customer_id: s.customer as string }).eq("id", userId);
-          if (profErr) console.error("profiles update failed", profErr.message);
+          throwIfTransient("profiles stripe_customer_id update", profErr);
 
           const { error: subErr } = await supabase.from("subscriptions").upsert({
             user_id: userId,
@@ -272,7 +289,7 @@ serve(async (req) => {
             status: "active",
             updated_at: new Date().toISOString(),
           }, { onConflict: "user_id" });
-          if (subErr) console.error("subscriptions upsert failed", subErr.message);
+          throwIfTransient("subscriptions upsert", subErr);
         }
         break;
       }
@@ -282,7 +299,11 @@ serve(async (req) => {
         const sub = event.data.object as Stripe.Subscription;
         const { data: profile, error: lookupErr } = await supabase.from("profiles")
           .select("id").eq("stripe_customer_id", sub.customer as string).single();
-        if (lookupErr) { console.error("profile lookup failed", lookupErr.message); break; }
+        // PGRST116 here is usually the out-of-order race (subscription
+        // event before checkout.session.completed stamps
+        // stripe_customer_id): throw so Stripe re-delivers and it heals,
+        // instead of log+200 losing the sync until the next event.
+        if (lookupErr) throw new Error(`profile lookup failed for subscription ${sub.id}: ${lookupErr.message}`);
         if (profile) {
           // Map Stripe statuses to our DB constraint values
           const statusMap: Record<string, string> = {
@@ -293,16 +314,33 @@ serve(async (req) => {
             cancelled: "canceled",  // Stripe sends both spellings
             incomplete_expired: "expired",
             unpaid: "past_due",
+            // Fail closed (2026-12-29): incomplete = first payment not
+            // completed, paused = billing paused; neither is active
+            // access. DB constraint has no incomplete/paused value.
+            incomplete: "past_due",
+            paused: "past_due",
           };
-          const dbStatus = statusMap[sub.status] ?? "active";
-          const { error: updErr } = await supabase.from("subscriptions").update({
+          if (!Object.hasOwn(statusMap, sub.status)) {
+            console.error("unknown Stripe subscription status, failing closed to past_due", {
+              subscription: sub.id, status: sub.status,
+            });
+          }
+          const dbStatus = statusMap[sub.status] ?? "past_due";
+          const { data: updRows, error: updErr } = await supabase.from("subscriptions").update({
             stripe_subscription_id: sub.id,
             stripe_price_id: sub.items?.data?.[0]?.price?.id ?? null,
             status: dbStatus,
             current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
             updated_at: new Date().toISOString(),
-          }).eq("user_id", profile.id);
-          if (updErr) console.error("subscriptions update failed", updErr.message);
+          }).eq("user_id", profile.id).select("user_id");
+          throwIfTransient("subscriptions update", updErr);
+          // 0 rows = checkout upsert has not landed yet (out-of-order
+          // delivery); supabase-js reports no error. Throw to retry
+          // rather than silently dropping the status sync; do not
+          // upsert here, the plan is only known at checkout.
+          if (!updRows?.length) {
+            throw new Error(`subscriptions row missing for user ${profile.id} (subscription ${sub.id}); retrying`);
+          }
         }
         break;
       }
@@ -318,11 +356,16 @@ serve(async (req) => {
 
       case "customer.subscription.deleted": {
         const sub = event.data.object as Stripe.Subscription;
-        const { error: delErr } = await supabase.from("subscriptions").update({
+        const { data: delRows, error: delErr } = await supabase.from("subscriptions").update({
           status: "canceled",  // one 'l' — matches DB check constraint
           updated_at: new Date().toISOString(),
-        }).eq("stripe_subscription_id", sub.id);
-        if (delErr) console.error("subscriptions cancel update failed", delErr.message);
+        }).eq("stripe_subscription_id", sub.id).select("user_id");
+        throwIfTransient("subscriptions cancel update", delErr);
+        // 0 rows: no local row ever granted access for this subscription,
+        // so there is nothing to cancel; log only, do not retry forever.
+        if (!delErr && !delRows?.length) {
+          console.log("subscription.deleted matched no local row; nothing to cancel", { subscription: sub.id });
+        }
         break;
       }
     }

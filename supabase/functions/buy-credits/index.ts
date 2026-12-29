@@ -27,6 +27,11 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14?target=deno";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { CREDIT_PACKS } from "../_shared/packs.ts";
+import {
+  CHECKOUT_RATE_LIMIT_KEY_TYPE,
+  checkoutOverLimit,
+  checkoutWindowStart,
+} from "../_shared/checkout-limit.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2024-04-10" });
 const supabase = createClient(
@@ -59,13 +64,17 @@ async function logFunnelEvent(fields: {
   errorMessage?: string;
 }) {
   try {
-    await supabase.from("purchase_funnel_events").insert({
+    // supabase-js returns { error }, it does not throw (2026-12-29
+    // draft): the old try/catch alone silently lost every funnel
+    // insert failure — the exact diagnostic this logging exists for.
+    const { error } = await supabase.from("purchase_funnel_events").insert({
       user_id: fields.userId,
       pack: fields.pack,
       outcome: fields.outcome,
       stripe_session_id: fields.stripeSessionId ?? null,
       error_message: fields.errorMessage ?? null,
     });
+    if (error) console.error("buy-credits: funnel log insert failed", error.message);
   } catch (_e) {
     // swallow -- diagnostic logging must never break a real purchase
   }
@@ -91,6 +100,28 @@ serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser(token);
     if (!user)
       return new Response(JSON.stringify({ error: "not authenticated" }), { status: 401, headers: CORS });
+
+    // Session-creation rate limit (2026-12-28 draft): 20/hour/user
+    // shared with setup-auto-topup, counted after pack+auth validation
+    // and before any Stripe call or funnel log, so spam mints neither
+    // sessions nor funnel rows. Fails OPEN on RPC error (abuse bound,
+    // not a correctness gate; never block a paying customer on a
+    // counter outage) -- see _shared/checkout-limit.ts.
+    {
+      const { data: rlCount, error: rlErr } = await supabase.rpc("increment_rate_limit", {
+        p_key_type: CHECKOUT_RATE_LIMIT_KEY_TYPE,
+        p_key_value: user.id,
+        p_window_start: checkoutWindowStart(Date.now()),
+      });
+      if (rlErr) {
+        console.error("buy-credits: rate limit check failed (failing open)", rlErr.message);
+      } else if (checkoutOverLimit(rlCount)) {
+        return new Response(
+          JSON.stringify({ error: "Too many checkout attempts, please try again later" }),
+          { status: 429, headers: { ...CORS, "Content-Type": "application/json", "Retry-After": "3600" } },
+        );
+      }
+    }
 
     // From here on we have a real signed-in user attempting a real pack --
     // this is the actual purchase funnel moment worth logging.

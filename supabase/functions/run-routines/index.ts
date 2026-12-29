@@ -71,6 +71,7 @@ import { reserveCreditsWith, settleReservationWith, type Reservation } from "../
 import { runOpenAIToolLoop } from "../_shared/openai_tools.ts";
 import { validateRoutinePrompt } from "../_shared/task-limit.ts";
 import { maybeTriggerLowCredit } from "../_shared/low-credit-trigger.ts";
+import { ROUTINE_SCAN_COLUMNS, ROUTINE_SCAN_LIMIT } from "../_shared/routine-scan.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
 // chat/index.ts v48's comment for the rationale.
@@ -419,23 +420,43 @@ serve(async (req) => {
 
   // Fetch due routines
   // When running a specific routine on demand, skip the schedule filter.
+  // The due scan is bounded oldest-first (see _shared/routine-scan.ts):
+  // unordered+unlimited, PostgREST max-rows truncates arbitrarily and the
+  // serial loop below can outlive the wall clock after claims have
+  // already advanced next_run_at. Remainder stays due for the next tick.
   let query = supaAdmin
     .from("user_routines")
-    .select("*")
+    .select(ROUTINE_SCAN_COLUMNS)
     .eq("enabled", true);
 
   if (!singleRoutineId) {
-    query = query.or(`next_run_at.is.null,next_run_at.lte.${new Date().toISOString()}`);
+    query = query
+      .or(`next_run_at.is.null,next_run_at.lte.${new Date().toISOString()}`)
+      .order("next_run_at", { ascending: true, nullsFirst: true })
+      .order("created_at", { ascending: true })
+      .limit(ROUTINE_SCAN_LIMIT);
   }
 
   if (userFilter)      query = query.eq("user_id", userFilter);
   if (singleRoutineId) query = query.eq("id", singleRoutineId);
 
   const { data: routines, error } = await query;
-  if (error || !routines?.length) {
+  if (error) {
+    // Fail loud: nothing is claimed yet, so every due routine stays due
+    // for the next tick. Returning {ran:0} here made a DB failure
+    // indistinguishable from "nothing due" to cron/monitoring.
+    console.error("run-routines: due scan failed", error.message);
+    return new Response(JSON.stringify({ error: "routine scan failed" }), {
+      status: 503, headers: { ...CORS, "Content-Type": "application/json" },
+    });
+  }
+  if (!routines?.length) {
     return new Response(JSON.stringify({ ran: 0 }), {
       headers: { ...CORS, "Content-Type": "application/json" },
     });
+  }
+  if (!singleRoutineId && routines.length === ROUTINE_SCAN_LIMIT) {
+    console.warn("run-routines: scan page full, due backlog deferred to next tick");
   }
 
   const anthropic = new Anthropic({ apiKey: ANTHROPIC_API_KEY });
@@ -526,11 +547,12 @@ serve(async (req) => {
         }
         const spent = spentSoFar;
         if (spent >= routineProfile.monthly_spend_cap_credits) {
-          await supaAdmin.from("user_routines").update({
+          const { error: capUpdErr } = await supaAdmin.from("user_routines").update({
             last_run_at:  new Date().toISOString(),
             next_run_at:  nextCronDate(routine.schedule).toISOString(),
             last_result:  `⚠️ Skipped — monthly spend cap reached (${spent} of ${routineProfile.monthly_spend_cap_credits} credits this month).`,
           }).eq("id", routine.id);
+          if (capUpdErr) console.error("run-routines: user_routines update failed (monthly-cap skip)", routine.id, capUpdErr.message);
           const { error: capLogErr } = await supaAdmin.from("routine_run_log").insert({
             routine_id: routine.id,
             user_id:    routine.user_id,
@@ -547,11 +569,12 @@ serve(async (req) => {
       // skips like no-credits (schedule already claimed, no spend).
       const promptVerdict = validateRoutinePrompt(routine.prompt, chainContext);
       if (!promptVerdict.ok) {
-        await supaAdmin.from("user_routines").update({
+        const { error: promptUpdErr } = await supaAdmin.from("user_routines").update({
           last_run_at:  new Date().toISOString(),
           next_run_at:  nextCronDate(routine.schedule).toISOString(),
           last_result:  `⚠️ Skipped — ${promptVerdict.error}. Shorten the routine prompt and run again.`,
         }).eq("id", routine.id);
+        if (promptUpdErr) console.error("run-routines: user_routines update failed (prompt skip)", routine.id, promptUpdErr.message);
         const { error: logErr } = await supaAdmin.from("routine_run_log").insert({
           routine_id: routine.id,
           user_id:    routine.user_id,
@@ -598,11 +621,12 @@ serve(async (req) => {
         }
       }
       if (balance <= 0) {
-        await supaAdmin.from("user_routines").update({
+        const { error: noCredUpdErr } = await supaAdmin.from("user_routines").update({
           last_run_at:  new Date().toISOString(),
           next_run_at:  nextCronDate(routine.schedule).toISOString(),
           last_result:  "⚠️ Skipped — no credits.",
         }).eq("id", routine.id);
+        if (noCredUpdErr) console.error("run-routines: user_routines update failed (no-credits skip)", routine.id, noCredUpdErr.message);
         const { error: logErr } = await supaAdmin.from("routine_run_log").insert({
           routine_id: routine.id,
           user_id:    routine.user_id,
@@ -615,10 +639,11 @@ serve(async (req) => {
         // skip with no notification of any kind.
         if (routine.email_on_result) {
           try {
-            await supaAdmin.functions.invoke("send-routine-result-email", {
+            const { error: skipEmailErr } = await supaAdmin.functions.invoke("send-routine-result-email", {
               headers: { "X-Internal-Key": SERVICE_ROLE_KEY },
               body: { user_id: routine.user_id, routine_id: routine.id, routine_name: routine.name, skipped: true, reason: "no_credits" },
             });
+            if (skipEmailErr) console.error("run-routines: skip-notification invoke failed", skipEmailErr.message);
           } catch (emailErr) {
             console.error("run-routines: skip-notification invoke failed", (emailErr as Error).message);
           }
@@ -687,15 +712,17 @@ serve(async (req) => {
       // routine that drains into the warning window warns/rescues now,
       // not at the next skipped slot. Balance re-read is authoritative
       // under parallel spenders; trigger no-ops above the threshold.
-      const { data: newBal } = await supaAdmin.rpc("get_credit_balance", { p_user_id: routine.user_id });
+      const { data: newBal, error: newBalErr } = await supaAdmin.rpc("get_credit_balance", { p_user_id: routine.user_id });
+      if (newBalErr) console.error("run-routines: get_credit_balance failed, low-credit check skipped", routine.id, newBalErr.message);
       await maybeTriggerLowCredit(supaAdmin, SERVICE_ROLE_KEY, routine.user_id, newBal);
 
       // Advance routine schedule
-      await supaAdmin.from("user_routines").update({
+      const { error: doneUpdErr } = await supaAdmin.from("user_routines").update({
         last_run_at: new Date().toISOString(),
         next_run_at: nextCronDate(routine.schedule).toISOString(),
         last_result: resultText.slice(0, 10000),
       }).eq("id", routine.id);
+      if (doneUpdErr) console.error("run-routines: user_routines update failed (completed)", routine.id, doneUpdErr.message);
 
       const { error: logErr } = await supaAdmin.from("routine_run_log").insert({
         routine_id: routine.id,
@@ -714,10 +741,11 @@ serve(async (req) => {
       // success on an email failure.
       if (routine.email_on_result) {
         try {
-          await supaAdmin.functions.invoke("send-routine-result-email", {
+          const { error: resultEmailErr } = await supaAdmin.functions.invoke("send-routine-result-email", {
             headers: { "X-Internal-Key": SERVICE_ROLE_KEY },
             body: { user_id: routine.user_id, routine_name: routine.name, result_text: resultText },
           });
+          if (resultEmailErr) console.error("run-routines: send-routine-result-email invoke failed", resultEmailErr.message);
         } catch (emailErr) {
           console.error("run-routines: send-routine-result-email invoke failed", (emailErr as Error).message);
         }
@@ -734,7 +762,7 @@ serve(async (req) => {
       // cycle at write time, not a long legitimate chain.
       if (routine.next_routine_id && chainDepth < MAX_CHAIN_DEPTH - 1) {
         try {
-          await supaAdmin.functions.invoke("run-routines", {
+          const { error: chainInvokeErr } = await supaAdmin.functions.invoke("run-routines", {
             headers: { Authorization: `Bearer ${SERVICE_ROLE_KEY}` },
             body: {
               routine_id: routine.next_routine_id,
@@ -742,6 +770,7 @@ serve(async (req) => {
               chain_depth: chainDepth + 1,
             },
           });
+          if (chainInvokeErr) console.error("run-routines: chained step invoke failed", routine.next_routine_id, chainInvokeErr.message);
         } catch (chainErr) {
           console.error("run-routines: chained step invoke failed", (chainErr as Error).message);
         }
@@ -761,11 +790,12 @@ serve(async (req) => {
           console.error("run-routines: reserve release failed", (relErr as Error).message);
         }
       }
-      await supaAdmin.from("user_routines").update({
+      const { error: errUpdErr } = await supaAdmin.from("user_routines").update({
         last_run_at: new Date().toISOString(),
         next_run_at: nextCronDate(routine.schedule).toISOString(),
         last_result: `Error: ${(e as Error).message}`,
       }).eq("id", routine.id);
+      if (errUpdErr) console.error("run-routines: user_routines update failed (error path)", routine.id, errUpdErr.message);
       const { error: logErr } = await supaAdmin.from("routine_run_log").insert({
         routine_id: routine.id,
         user_id:    routine.user_id,

@@ -20,6 +20,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { escapeHtml, safeFirstName, safeSubjectPart } from "../_shared/email-html.ts";
+import { resendTimeoutSignal } from "../_shared/resend.ts";
 import {
   routineSkipClaimOutcome,
   routineSkipCutoffIso,
@@ -162,6 +163,7 @@ serve(async (req) => {
       subject: skipped ? `Your "${safeSubjectPart(routine_name)}" didn't run — out of credits` : `Your "${safeSubjectPart(routine_name)}" is ready`,
       html: skipped ? skippedEmailHtml(firstName, routine_name) : emailHtml(firstName, routine_name, result_text!),
     }),
+    signal: resendTimeoutSignal(),
     });
   } catch (sendErr) {
     // Thrown fetch = unknown outcome (Resend may have accepted): keep
@@ -176,10 +178,11 @@ serve(async (req) => {
     // Explicit non-ok = known not sent: release only our own claim so
     // the next skipped slot retries instead of waiting out 24h.
     if (claimTs) {
-      await supabase.from("user_routines")
+      const { error: relErr } = await supabase.from("user_routines")
         .update({ skipped_email_warned_at: routineSkipReleaseIso(Date.now()) })
         .eq("id", routine_id)
         .eq("skipped_email_warned_at", claimTs);
+      if (relErr) console.error("routine-skip claim release failed (cooldown burned)", relErr.message);
     }
     return new Response(JSON.stringify({ error: resData }), { status: 500 });
   }

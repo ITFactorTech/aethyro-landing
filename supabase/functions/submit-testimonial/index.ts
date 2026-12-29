@@ -52,7 +52,16 @@ serve(async (req) => {
     }
     const { data, error } = await supaAdmin.rpc("check_testimonial_token", { p_token: token });
     const row = Array.isArray(data) ? data[0] : data;
-    if (error || !row) {
+    // RPC error is our outage, not a dead link: log + 503 so the page
+    // can retry instead of telling the user their link is invalid
+    // (2026-12-29 draft). valid:false is only for a real invalid row.
+    if (error) {
+      console.error("submit-testimonial: token check RPC failed", error.message);
+      return new Response(JSON.stringify({ error: "temporarily unavailable" }), {
+        status: 503, headers: { ...CORS, "Content-Type": "application/json" },
+      });
+    }
+    if (!row) {
       return new Response(JSON.stringify({ valid: false }), {
         headers: { ...CORS, "Content-Type": "application/json" },
       });

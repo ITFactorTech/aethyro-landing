@@ -11,13 +11,17 @@ const UID = "11111111-1111-4111-8111-111111111111";
 let world, log, upserts, sends;
 
 function builder(table) {
-  const q = { filters: [], opts: null, mode: "select", row: null, inF: null, gte: [] };
+  const q = { filters: [], opts: null, mode: "select", row: null, inF: null, gte: [], neqF: [], notNull: [], cols: null, lim: null };
   const rows = () => (world.tables[table] || []).filter((r) =>
-    q.filters.every(([c, v]) => r[c] === v) &&
+    q.filters.every(([c, v]) => c === "conversations.user_id"
+      ? (world.tables.conversations || []).some((cv) => cv.id === r.conversation_id && cv.user_id === v)
+      : r[c] === v) &&
+    q.neqF.every(([c, v]) => r[c] !== v) &&
+    q.notNull.every((c) => r[c] !== null && r[c] !== undefined) &&
     (!q.inF || q.inF[1].includes(r[q.inF[0]])) &&
     q.gte.every(([c, v]) => r[c] >= v));
   const run = () => {
-    log.push({ table, filters: q.filters, mode: q.mode });
+    log.push({ table, filters: q.filters, mode: q.mode, inF: q.inF, cols: q.cols });
     if (world.errors?.[table]) return { data: null, count: null, error: { message: `${table} boom` } };
     if (q.mode === "upsert") { upserts.push({ table, row: q.row });
       if (table === "email_drip_state" && !world.tables[table].some((r) => r.user_id === q.row.user_id))
@@ -25,17 +29,19 @@ function builder(table) {
       return { data: null, error: null }; }
     if (q.mode === "update") { const r = rows(); for (const row of r) Object.assign(row, q.row);
       upserts.push({ table, row: q.row }); return { data: r, error: null }; }
-    const r = rows();
+    const r = q.lim ? rows().slice(0, q.lim) : rows();
     return { data: q.opts?.head ? null : r, count: q.opts?.count ? r.length : null, error: null };
   };
   const b = {
-    select(_c, opts) { q.opts = opts || null; return b; },
+    select(c, opts) { q.cols = c; q.opts = opts || null; return b; },
     eq(c, v) { q.filters.push([c, v]); return b; },
     is(c, v) { q.filters.push([c, v]); return b; },
     update(row) { q.mode = "update"; q.row = row; return b; },
     in(c, v) { q.inF = [c, v]; return b; },
     gte(c, v) { q.gte.push([c, v]); return b; },
-    order() { return b; }, limit() { return b; },
+    order() { return b; }, limit(n) { q.lim = n; return b; },
+    neq(c, v) { q.neqF.push([c, v]); return b; },
+    not(c, _op, _v) { q.notNull.push(c); return b; },
     upsert(row) { q.mode = "upsert"; q.row = row; return b; },
     maybeSingle() { const r = run(); return Promise.resolve(r.error ? r : { data: r.data?.[0] ?? null, error: null }); },
     then(res, rej) { return Promise.resolve(run()).then(res, rej); },
@@ -195,5 +201,58 @@ await t("welcome already claimed: no second mail, same body", async () => {
   const r = await call({ type: "welcome", user_id: UID, email: "real@gmail.com" },
     { tables: { email_drip_state: [{ user_id: UID, welcome_sent_at: "2026-12-01T00:00:00Z" }] } });
   assert.equal(r.status, 200); assert.equal(r.sends.length, 0); assert.deepEqual(r.body, ok("welcome"));
+});
+await t("winback balance comes from get_credit_balance RPC, not a ledger-row JS sum", async () => {
+  // Ledger rows sum to 100; RPC says 777. Email must claim 777 — the old
+  // unbounded select+sum truncated at PostgREST max-rows and misstated it.
+  const w = wbWorld(); w.balance = 777;
+  const r = await call({ type: "winback", user_id: UID }, w);
+  assert.equal(r.sends.length, 1);
+  assert.match(r.sends[0].html, /777 credits/);
+  assert.doesNotMatch(r.sends[0].html, /100 credits/);
+  assert.ok(r.log.some((e) => e.rpc === "get_credit_balance" && e.args.p_user_id === UID));
+});
+await t("winback balance RPC fails: line omitted, mail still sent and stamped", async () => {
+  const w = wbWorld(); w.errors = { rpc: true };
+  const r = await call({ type: "winback", user_id: UID }, w);
+  assert.equal(r.sends.length, 1); assert.equal(r.body.sent, true);
+  assert.doesNotMatch(r.sends[0].html, /credits<\/strong>/);
+  assert.ok(r.upserts.some((u) => u.row.winback_sent_at));
+});
+await t("winback team member: balance line omitted, no balance RPC call", async () => {
+  const w = wbWorld(); w.tables.profiles = [{ id: UID, team_id: "team-1" }];
+  const r = await call({ type: "winback", user_id: UID }, w);
+  assert.equal(r.sends.length, 1);
+  assert.doesNotMatch(r.sends[0].html, /credits<\/strong>/);
+  assert.ok(!r.log.some((e) => e.rpc === "get_credit_balance"));
+});
+
+await t("reengagement, user with a message in any conversation: not sent, no id-list query", async () => {
+  const r = await call({ type: "reengagement", user_id: UID, email: "real@gmail.com" },
+    { balance: 100, tables: { conversations: [{ id: "c9", user_id: UID, title: "x" }], messages: [{ conversation_id: "c9", role: "user", created_at: created }] } });
+  assert.equal(r.sends.length, 0);
+  assert.ok(!r.log.some((e) => e.inF), "no .in() id list");
+  assert.ok(r.log.some((e) => e.table === "messages" && String(e.cols).includes("conversations!inner")));
+});
+await t("reengagement, message lookup fails: fail closed, not sent", async () => {
+  const r = await call({ type: "reengagement", user_id: UID, email: "real@gmail.com" },
+    { balance: 100, errors: { messages: true } });
+  assert.equal(r.sends.length, 0);
+});
+await t("winback, later-day user message: ineligible, not sent, no id-list query", async () => {
+  const w = wbWorld();
+  w.tables.messages.push({ conversation_id: "c1", role: "user", created_at: new Date(Date.now() - 5 * day).toISOString() });
+  const r = await call({ type: "winback", user_id: UID }, w);
+  assert.equal(r.sends.length, 0); assert.equal(r.body.sent, false);
+  assert.ok(!r.log.some((e) => e.inF), "no .in() id list");
+});
+await t("winback, titled context skips empty titles, still sent", async () => {
+  const w = wbWorld();
+  w.tables.conversations = [
+    { id: "c2", user_id: UID, title: "", updated_at: created },
+    { id: "c1", user_id: UID, title: "Sourdough", updated_at: created },
+  ];
+  const r = await call({ type: "winback", user_id: UID }, w);
+  assert.equal(r.sends.length, 1); assert.match(r.sends[0].html, /Sourdough/);
 });
 console.log(`all ${n} ok`);

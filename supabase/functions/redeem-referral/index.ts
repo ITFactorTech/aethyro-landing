@@ -4,6 +4,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { chargeCreditsWith } from "../_shared/billing.ts";
 import { normalizeReferralCode } from "../_shared/referral-code.ts";
+import { referralOverLimit, referralWindowStart } from "../_shared/referral-limit.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -136,13 +137,44 @@ serve(async (req: Request) => {
     }
   }
 
+  // Attempt rate limit (2026-12-28 draft): 10/hour/user via the shared
+  // increment_rate_limit counter, counted BEFORE lookup so unknown and
+  // self-referral guesses count too. After the heal above, so a
+  // stranded-grant retry is never rate-limited. Fails CLOSED on RPC
+  // error (unlike chat's fail-open): this endpoint mints credits, and
+  // a legit user can simply retry.
+  {
+    const { data: rlCount, error: rlErr } = await admin.rpc("increment_rate_limit", {
+      p_key_type: "referral_redeem",
+      p_key_value: user.id,
+      p_window_start: referralWindowStart(Date.now()),
+    });
+    if (rlErr) {
+      console.error("redeem-referral: rate limit check failed", rlErr.message);
+      return json({ error: "Temporarily unavailable" }, 503);
+    }
+    if (referralOverLimit(rlCount)) {
+      return new Response(
+        JSON.stringify({ error: "Too many referral attempts, please try again later" }),
+        { status: 429, headers: { "Content-Type": "application/json", "Retry-After": "3600", ...CORS } },
+      );
+    }
+  }
+
   // Look up the referral code
   const { data: codeRow, error: codeErr } = await admin
     .from("referral_codes")
     .select("user_id")
     .eq("code", code)
     .single();
-  if (codeErr || !codeRow) return json({ error: "Invalid referral code" }, 404);
+  // PGRST116 = zero rows: genuinely unknown code. Any other error is
+  // our outage, not the user's code -- log + 503 so they retry instead
+  // of being told a valid code is invalid (2026-12-29 draft).
+  if (codeErr && codeErr.code !== "PGRST116") {
+    console.error("redeem-referral: code lookup failed", codeErr.message);
+    return json({ error: "Temporarily unavailable" }, 503);
+  }
+  if (!codeRow) return json({ error: "Invalid referral code" }, 404);
 
   const referrerId = codeRow.user_id;
 
@@ -157,11 +189,12 @@ serve(async (req: Request) => {
     .insert({ referrer_user_id: referrerId, referee_user_id: user.id });
   if (eventErr) {
     if (eventErr.code === "23505") {
-      const { data: winner } = await admin
+      const { data: winner, error: winnerErr } = await admin
         .from("referral_events")
         .select("referrer_user_id")
         .eq("referee_user_id", user.id)
         .maybeSingle();
+      if (winnerErr) console.error("redeem-referral: race-winner lookup failed", winnerErr.message);
       const healed = winner ? await grantBoth(winner.referrer_user_id) : false;
       return json({ error: "Referral already redeemed", credits_applied: healed }, 409);
     }

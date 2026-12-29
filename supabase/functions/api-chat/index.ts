@@ -158,7 +158,9 @@ serve(async (req) => {
 
   const authHeader = req.headers.get("Authorization") || "";
   const apiKey = authHeader.replace(/^Bearer\s+/i, "").trim() || req.headers.get("X-API-Key") || "";
-  if (!apiKey || !apiKey.startsWith("ak_live_")) {
+  // Exact issued shape (ak_live_ + 48 hex from gen_random_bytes(24)):
+  // malformed keys never reach the DB hash lookup (2026-12-29 draft).
+  if (!/^ak_live_[0-9a-f]{48}$/.test(apiKey)) {
     return json({ error: "Missing or malformed API key. Pass it as: Authorization: Bearer ak_live_..." }, 401);
   }
 
@@ -234,6 +236,17 @@ serve(async (req) => {
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
 
+  // Strict validation (2026-12-29 draft): never silently substitute a
+  // billed model or ignore a documented field. All 400s land before
+  // embedding/reserve/provider spend.
+  if (body && typeof body === "object" && "message" in body && "messages" in body) {
+    return json({ error: "Pass either \"message\" or \"messages\", not both" }, 400);
+  }
+  if (body && typeof body === "object" && "stream" in body && typeof body.stream !== "boolean") {
+    return json({ error: "\"stream\" must be a boolean" }, 400);
+  }
+  const streamRequested = body?.stream === true;
+
   let messages: { role: string; content: string }[];
   if (Array.isArray(body?.messages)) {
     messages = body.messages;
@@ -258,16 +271,21 @@ serve(async (req) => {
     return json({ error: "The last message must have role \"user\"" }, 400);
   }
 
-  const requestedModel = typeof body?.model === "string" ? body.model : "sonnet";
+  // Absent model defaults to sonnet (documented); a present-but-unknown
+  // model is a 400, never silently billed as sonnet.
+  if (body && typeof body === "object" && "model" in body &&
+      body.model !== "haiku" && body.model !== "sonnet" &&
+      body.model !== "opus" && body.model !== "auto") {
+    return json({ error: "\"model\" must be one of: haiku, sonnet, opus, auto" }, 400);
+  }
+  const requestedModel: string = typeof body?.model === "string" ? body.model : "sonnet";
   let modelKey: "haiku" | "sonnet" | "opus";
   if (requestedModel === "auto") {
     const lastUserMessage = messages[messages.length - 1].content;
     const embedding = await embedText(lastUserMessage);
     modelKey = await classifyModelFromEmbedding(supaAdmin, embedding, lastUserMessage);
-  } else if (requestedModel === "haiku" || requestedModel === "sonnet" || requestedModel === "opus") {
-    modelKey = requestedModel;
   } else {
-    modelKey = "sonnet";
+    modelKey = requestedModel as "haiku" | "sonnet" | "opus";
   }
   const model = MODEL_MAP[modelKey];
   const rates = CREDIT_RATES[modelKey];
@@ -327,8 +345,6 @@ serve(async (req) => {
     reason: "api_usage", metadata: { model: modelKey, api_key_id: keyRow.id },
   }, 0);
 
-  const streamRequested = body?.stream === true;
-
   async function bill(inputTokens: number, outputTokens: number): Promise<{ cost: number; newBalance: number | null }> {
     const cost = Math.max(
       1,
@@ -343,12 +359,14 @@ serve(async (req) => {
 
     // Non-critical analytics counters -- a lost update under concurrent
     // requests from the same key is an acceptable race here, unlike billing.
-    await supaAdmin.from("api_keys").update({
+    const { error: counterErr } = await supaAdmin.from("api_keys").update({
       last_used_at: new Date().toISOString(),
       request_count: (keyRow.request_count || 0) + 1,
     }).eq("id", keyRow.id);
+    if (counterErr) console.error("api-chat: api_keys counter update failed", counterErr.message);
 
-    const { data: newBalance } = await supaAdmin.rpc("get_credit_balance", { p_user_id: keyRow.user_id });
+    const { data: newBalance, error: newBalErr } = await supaAdmin.rpc("get_credit_balance", { p_user_id: keyRow.user_id });
+    if (newBalErr) console.error("api-chat: post-billing balance lookup failed (low-credit check skipped)", newBalErr.message);
     // Low-credit warning + auto-topup parity with web chat (2026-12-28):
     // API spend previously drained silently to a bare 402. No-op above
     // the threshold; failures never fail the billed response.

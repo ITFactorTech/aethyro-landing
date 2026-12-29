@@ -1,4 +1,12 @@
-// embed-content v4 (2026-12-28 draft) — server-side size caps before any
+// embed-content v6 (2026-12-29 draft) — silent-error sweep: Voyage
+// failures logged, vectors placed by index + dimension-checked,
+// has_embeddings honest, cleanup/chunk_count writes checked, raw DB
+// messages logged not returned, search degradation flagged.
+// v5 (2026-12-29 draft) — per-type hourly rate limits
+// (memory 240 / search 120 / document 20 per user) counted after
+// validation, before any Voyage spend or DB write; RPC error fails
+// closed. See _shared/embed-limit.ts.
+// v4 (2026-12-28 draft) — server-side size caps before any
 // Voyage spend or DB write (see _shared/embed-limit.ts); batched embeds;
 // no orphan document row on chunk-insert failure. Caps are draft policy.
 // v3 — CORS locked to aethyro.com (+ preview subdomains); was
@@ -8,7 +16,10 @@
 // Called fire-and-forget from chat (memory) and from the frontend (doc upload).
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
-import { validateEmbedBody, embedBatches } from "../_shared/embed-limit.ts";
+import {
+  validateEmbedBody, embedBatches, clampSearchLimit,
+  EMBED_RATE_LIMITS, embedWindowStart, embedOverLimit,
+} from "../_shared/embed-limit.ts";
 
 const ALLOWED_ORIGINS = ["https://aethyro.com", "https://www.aethyro.com"];
 const PREVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+-aethyro-landing\.[a-z0-9-]+\.workers\.dev$/;
@@ -46,11 +57,24 @@ async function embedBatch(texts: string[]): Promise<(number[] | null)[]> {
       body: JSON.stringify({ model: VOYAGE_MODEL, input: texts }),
       signal: AbortSignal.timeout(15000),
     });
-    if (!resp.ok) return texts.map(() => null);
+    if (!resp.ok) {
+      console.error(`embed-content: Voyage embeddings HTTP ${resp.status} for batch of ${texts.length}`);
+      return texts.map(() => null);
+    }
     const data = await resp.json();
-    const vecs = data.data?.map((d: any) => d.embedding) ?? [];
-    return texts.map((_, i) => vecs[i] ?? null);
-  } catch {
+    // Place by the API's index field, not array position: a reordered
+    // response must not attach vectors to the wrong chunks. Drop
+    // wrong-dimension vectors rather than failing the pgvector insert.
+    const vecs: (number[] | null)[] = texts.map(() => null);
+    (data.data ?? []).forEach((d: any, pos: number) => {
+      const i = Number.isInteger(d?.index) ? d.index : pos;
+      if (i < 0 || i >= texts.length) return;
+      if (Array.isArray(d.embedding) && d.embedding.length === 1024) vecs[i] = d.embedding;
+      else console.error(`embed-content: Voyage vector ${i} bad dimension ${d.embedding?.length ?? "none"}, dropped`);
+    });
+    return vecs;
+  } catch (e) {
+    console.error("embed-content: Voyage embeddings request failed:", (e as Error)?.message ?? e);
     return texts.map(() => null);
   }
 }
@@ -151,6 +175,26 @@ async function handleRequest(
   if (!verdict.ok) return err(verdict.error, verdict.status);
   const type: string = body.type; // 'memory' | 'document' | 'search'
 
+  // Rate limit: counted after validation, before any Voyage call
+  // or DB write, keyed by userId on both the JWT and service-role
+  // paths. Fails CLOSED on RPC error (503) — see embed-limit.ts.
+  const budget = EMBED_RATE_LIMITS[type as keyof typeof EMBED_RATE_LIMITS];
+  const { data: rlCount, error: rlErr } = await supaAdmin.rpc("increment_rate_limit", {
+    p_key_type: budget.keyType,
+    p_key_value: userId,
+    p_window_start: embedWindowStart(Date.now()),
+  });
+  if (rlErr) {
+    console.error(`embed-content: ${type} rate limit check failed`, rlErr.message);
+    return err("Temporarily unavailable", 503);
+  }
+  if (embedOverLimit(rlCount, budget.maxPerHour)) {
+    return new Response(
+      JSON.stringify({ error: `Too many ${type} requests, please try again later` }),
+      { status: 429, headers: { ...CORS, "Content-Type": "application/json", "Retry-After": "3600" } },
+    );
+  }
+
   // ── Memory: embed a conversation turn ─────────────────────────────────────
   if (type === "memory") {
     const { role, content, conversation_id } = body;
@@ -166,7 +210,7 @@ async function handleRequest(
       content: content.slice(0, 4000),
       embedding,
     });
-    if (error) return err(error.message, 500);
+    if (error) { console.error("embed-content memory: insert failed", error.message); return err("internal error", 500); }
     return ok({ stored: true, has_embedding: !!embedding });
   }
 
@@ -188,7 +232,7 @@ async function handleRequest(
       })
       .select("id")
       .single();
-    if (docErr) return err(docErr.message, 500);
+    if (docErr) { console.error("embed-content document: record insert failed", docErr.message); return err("internal error", 500); }
 
     const embeddings = await embed(chunks);
 
@@ -205,42 +249,50 @@ async function handleRequest(
       .insert(rows);
     if (chunkErr) {
       // No orphan document row advertising chunks that never landed.
-      await supaAdmin.from("user_documents").delete().eq("id", doc.id);
-      return err(chunkErr.message, 500);
+      const { error: delErr } = await supaAdmin.from("user_documents").delete().eq("id", doc.id);
+      if (delErr) console.error("embed-content document: orphan cleanup delete failed", delErr.message);
+      console.error("embed-content document: chunk insert failed", chunkErr.message);
+      return err("internal error", 500);
     }
 
-    // Update chunk count on document
-    await supaAdmin
+    // Update chunk count on document (checked: an unchecked failure
+    // leaves the doc list showing 0 chunks for a stored document).
+    const { error: countErr } = await supaAdmin
       .from("user_documents")
       .update({ chunk_count: chunks.length })
       .eq("id", doc.id);
+    if (countErr) console.error("embed-content document: chunk_count update failed", countErr.message);
 
-    return ok({ document_id: doc.id, chunks: chunks.length, has_embeddings: !!embeddings });
+    // embeddings is a non-null array even when every batch failed;
+    // report what actually landed, not the container.
+    const embeddedChunks = embeddings?.filter(Boolean).length ?? 0;
+    return ok({ document_id: doc.id, chunks: chunks.length, has_embeddings: embeddedChunks > 0, embedded_chunks: embeddedChunks });
   }
 
   // ── Semantic search: retrieve top-k similar chunks ────────────────────────
   if (type === "search") {
-    const { query, source, limit: k = 5 } = body;
+    const { query, source, limit: k } = body;
     if (!query) return err("query required");
 
     const vecs = await embed([query]);
-    if (!vecs) return ok({ results: [] });
+    // No key, or the provider batch failed ([null]): empty results,
+    // no RPC with a null embedding.
+    if (!vecs?.[0]) return ok({ results: [], degraded: true });
 
-    let data: any, error: any;
-    if (source === "documents") {
-      ({ data, error } = await supaAdmin.rpc("match_document_chunks", {
-        p_user_id: userId,
-        p_embedding: vecs[0],
-        p_limit: Math.min(k, 10),
-      }));
-    } else {
-      ({ data, error } = await supaAdmin.rpc("match_memory_embeddings", {
-        p_user_id: userId,
-        p_embedding: vecs[0],
-        p_limit: Math.min(k, 10),
-      }));
+    const rpc = source === "documents"
+      ? "match_document_chunks"
+      : "match_memory_embeddings";
+    const { data, error } = await supaAdmin.rpc(rpc, {
+      p_user_id: userId,
+      p_embedding: vecs[0],
+      p_limit: clampSearchLimit(k),
+    });
+    if (error) {
+      // Search degrades to empty, but a real RPC breakage must not
+      // be indistinguishable from "no matches" in the logs.
+      console.error(`embed-content search ${rpc} failed:`, error.message);
+      return ok({ results: [], degraded: true });
     }
-    if (error) return ok({ results: [] });
     return ok({ results: data || [] });
   }
 

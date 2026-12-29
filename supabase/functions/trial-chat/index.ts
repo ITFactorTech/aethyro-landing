@@ -97,7 +97,10 @@ serve(async (req) => {
     p_day: today,
   });
   if (rpcErr) {
-    return new Response(JSON.stringify({ error: `rate limit check failed: ${rpcErr.message}` }), { status: 500, headers: CORS });
+    // Log the detail, return generic: this caller is unauthenticated
+    // (2026-12-29 draft).
+    console.error("trial-chat: per-IP usage increment failed", rpcErr.message);
+    return new Response(JSON.stringify({ error: "temporarily unavailable" }), { status: 500, headers: CORS });
   }
 
   if ((newCount as number) > DAILY_LIMIT_PER_IP) {
@@ -116,7 +119,8 @@ serve(async (req) => {
     p_day: today,
   });
   if (globalErr) {
-    return new Response(JSON.stringify({ error: `rate limit check failed: ${globalErr.message}` }), { status: 500, headers: CORS });
+    console.error("trial-chat: global usage increment failed", globalErr.message);
+    return new Response(JSON.stringify({ error: "temporarily unavailable" }), { status: 500, headers: CORS });
   }
   if ((globalCount as number) > DAILY_LIMIT_GLOBAL) {
     return new Response(

@@ -13,6 +13,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { claimOutcome } from "../_shared/drip-claim.ts";
+import { resendTimeoutSignal } from "../_shared/resend.ts";
 
 const RESEND_KEY = Deno.env.get("RESEND_API_KEY")!;
 const FROM = "Robert at Aethyro <hello@aethyro.com>";
@@ -275,12 +276,15 @@ serve(async (req) => {
         subject: template.subject(ctx),
         html: template.html(ctx),
       }),
+      signal: resendTimeoutSignal(),
     });
 
     const data = await res.json();
-    if (!res.ok) { await releaseClaim(); return reply(CORS, 500, { error: data }); }
+    if (!res.ok) { console.error("send-onboarding-email: Resend error", data); await releaseClaim(); return reply(CORS, 500, { error: data }); }
     return reply(CORS, 200, { sent: true, id: data.id });
   } catch (err) {
-    return reply(CORS, 500, { error: (err as Error).message });
+    // Includes Resend fetch throw: outcome unknown, claim kept on purpose.
+    console.error("send-onboarding-email: unhandled error", err);
+    return reply(CORS, 500, { error: "internal error" });
   }
 });

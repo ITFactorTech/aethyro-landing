@@ -88,7 +88,7 @@ await t("profile/invoke failure swallowed, never throws into billed response", a
   };
   await maybeTriggerLowCredit(boom, "k", "u1", 5); // must resolve
 });
-await t("wiring: all three silent spenders trigger; chat unchanged at 2 invokes", () => {
+await t("wiring: all four spenders trigger via shared helper (chat deduped 2026-12-29)", () => {
   const api = read("supabase/functions/api-chat/index.ts");
   assert.equal((api.match(/maybeTriggerLowCredit\(supaAdmin, SERVICE_ROLE_KEY, keyRow\.user_id, newBalance\)/g) || []).length, 1); // in bill(): stream+non-stream
   const task = read("supabase/functions/run-agent-task/index.ts");
@@ -96,7 +96,8 @@ await t("wiring: all three silent spenders trigger; chat unchanged at 2 invokes"
   const routines = read("supabase/functions/run-routines/index.ts");
   assert.equal((routines.match(/maybeTriggerLowCredit\(supaAdmin, SERVICE_ROLE_KEY, routine\.user_id,/g) || []).length, 2); // completed + skipped
   const chat = read("supabase/functions/chat/index.ts");
-  assert.equal((chat.match(/functions\.invoke\("send-low-credit-email"/g) || []).length, 2);
+  assert.equal((chat.match(/await maybeTriggerLowCredit\(supaAdmin, SERVICE_ROLE_KEY, user\.id, newBal\)/g) || []).length, 1);
+  assert.equal((chat.match(/functions\.invoke\("send-low-credit-email"/g) || []).length, 0);
   assert.doesNotMatch(read("supabase/functions/_shared/low-credit-trigger.ts"),
     /update\(\{ (low_credit_warned_at|credits_depleted_warned_at):/); // never burns claim
 });

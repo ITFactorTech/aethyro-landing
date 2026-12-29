@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const root = new URL("../../../../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
 let n = 0; const t = async (name, fn) => { await fn(); n++; console.log(`ok ${n} - ${name}`); };
-const { validateEmbedBody, embedBatches, EMBED_CAPS } =
+const { validateEmbedBody, embedBatches, clampSearchLimit, EMBED_CAPS } =
   await import(new URL("supabase/functions/_shared/embed-limit.ts", root).href);
 
 await t("in-cap traffic unchanged (chat memory 2000, search, doc)", () => {
@@ -45,5 +45,36 @@ await t("wiring: validator before embed/DB, empty-doc + orphan guards", () => {
   assert.ok(src.indexOf("no embeddable content") < src.indexOf('from("user_documents")\n      .insert'));
   assert.match(src, /from\("user_documents"\)\.delete\(\)\.eq\("id", doc\.id\)/);
   assert.match(src, /embedBatches\(texts\)/);
+});
+await t("search limit clamp: NaN/string/null cannot reach LIMIT NULL", () => {
+  // The bypass: Math.min("abc", 10) is NaN -> JSON null -> LIMIT NULL
+  // (unbounded). Every junk shape must land on the default instead.
+  for (const k of ["abc", "8", NaN, Infinity, -Infinity, null, undefined,
+                   true, {}, [], [8]])
+    assert.equal(clampSearchLimit(k), 5, JSON.stringify(k));
+  assert.equal(clampSearchLimit(8), 8);        // frontend caller unchanged
+  assert.equal(clampSearchLimit(10), 10);
+  assert.equal(clampSearchLimit(11), 10);
+  assert.equal(clampSearchLimit(1e9), 10);
+  assert.equal(clampSearchLimit(1), 1);
+  assert.equal(clampSearchLimit(0), 1);
+  assert.equal(clampSearchLimit(-5), 1);       // was a swallowed RPC error
+  assert.equal(clampSearchLimit(3.7), 3);      // was an int-param error
+  assert.equal(clampSearchLimit(0.5), 1);
+});
+await t("search source gate: junk source 400s, real shapes pass", () => {
+  for (const source of ["document", "MEMORY", 42, null, {}]) {
+    const v = validateEmbedBody({ type: "search", query: "q", source });
+    assert.equal(v.ok, false, JSON.stringify(source)); assert.equal(v.status, 400);
+  }
+  for (const source of [undefined, "memory", "documents"])
+    assert.equal(validateEmbedBody({ type: "search", query: "q", source }).ok, true);
+});
+await t("wiring: clamp both RPCs, null-vec guard, RPC error logged", () => {
+  const src = read("supabase/functions/embed-content/index.ts");
+  assert.ok(!src.includes("Math.min(k"), "raw Math.min(k bound is gone");
+  assert.match(src, /p_limit: clampSearchLimit\(k\)/);
+  assert.match(src, /if \(!vecs\?\.\[0\]\) return ok\(\{ results: \[\], degraded: true \}\)/);
+  assert.match(src, /console\.error\(`embed-content search/);
 });
 console.log(`embed-limit ${n}/${n} PASS`);

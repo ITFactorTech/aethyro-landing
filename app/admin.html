@@ -1058,8 +1058,8 @@ function renderSection(section, s) {
       : users.map((u, i) => `
           <tr>
             <td class="num" style="color:var(--text-muted)">${i + 1}</td>
-            <td class="user-email">${u.email || '—'}</td>
-            <td class="num" style="color:var(--text-muted)">${u.joined || '—'}</td>
+            <td class="user-email">${escapeHtml(u.email || '—')}</td>
+            <td class="num" style="color:var(--text-muted)">${escapeHtml(u.joined || '—')}</td>
             <td class="num">${fmt(u.messages)}</td>
             <td><span class="badge badge-orange">${fmt(u.consumed)}</span></td>
             <td class="num">${fmt(u.balance)}</td>
@@ -1089,11 +1089,20 @@ function renderSection(section, s) {
 }
 
 async function loadStats() {
-  const { data, error } = await sb.rpc('get_admin_stats');
-  if (error) {
+  let data, error;
+  try { ({ data, error } = await sb.rpc('get_admin_stats')); }
+  catch (e) { error = e; }
+  if (error || !data) {
+    const msg = (error && error.message) || 'Failed to load stats.';
     document.getElementById('loading-screen').hidden = true;
+    if (statsCache) {
+      // Transient refresh failure: keep the working dashboard, flag
+      // the numbers as stale instead of nuking it or passing as fresh.
+      document.getElementById('last-updated').textContent = 'Refresh failed (' + msg + ') — showing last loaded stats, may be stale';
+      return;
+    }
     document.getElementById('error-screen').hidden = false;
-    document.getElementById('error-msg').textContent = error.message || 'Failed to load stats.';
+    document.getElementById('error-msg').textContent = msg;
     return;
   }
   statsCache = data;
@@ -1123,14 +1132,18 @@ async function loadUsers() {
   tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--text-muted)">Loading…</td></tr>';
   document.getElementById('user-pagination').innerHTML = '';
 
-  const { data, error } = await sb.rpc('get_admin_users', {
-    p_page:   userPage,
-    p_limit:  25,
-    p_search: userSearch || null
-  });
+  let data, error;
+  try {
+    ({ data, error } = await sb.rpc('get_admin_users', {
+      p_page:   userPage,
+      p_limit:  25,
+      p_search: userSearch || null
+    }));
+  } catch (e) { error = e; }
 
-  if (error) {
-    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--accent)">${error.message}</td></tr>`;
+  if (error || !data) {
+    const msg = (error && error.message) || 'Failed to load users.';
+    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--accent)">${escapeHtml(msg)}</td></tr>`;
     return;
   }
 
@@ -1160,15 +1173,15 @@ async function loadUsers() {
       const bal = fmt(u.credits_balance);
       return `<tr>
         <td class="num" style="color:var(--text-dim)">${rowNum}</td>
-        <td class="user-email">${u.email || '—'}</td>
-        <td class="num" style="color:var(--text-muted);font-size:12px">${u.joined || '—'}</td>
+        <td class="user-email">${escapeHtml(u.email || '—')}</td>
+        <td class="num" style="color:var(--text-muted);font-size:12px">${escapeHtml(u.joined || '—')}</td>
         <td>${provBadge}</td>
         <td class="num">${fmt(u.messages)}</td>
         <td class="num">${fmt(u.conversations)}</td>
         <td><span class="badge badge-orange">${fmt(u.credits_consumed)}</span></td>
         <td class="num">${fmt(u.credits_balance)}</td>
         <td>${paidBadge}</td>
-        <td class="num" style="color:var(--text-muted);font-size:12px">${u.last_active || '—'}</td>
+        <td class="num" style="color:var(--text-muted);font-size:12px">${escapeHtml(u.last_active || '—')}</td>
         <td><button class="adj-btn" onclick="openModal('${eid}','${email}','${bal}')">+ Credits</button></td>
       </tr>`;
     }).join('');
@@ -1239,30 +1252,48 @@ async function submitAdjust() {
     return;
   }
 
+  if (btn.disabled) return;
   btn.disabled = true; btn.textContent = 'Applying…'; msgEl.textContent = '';
 
-  const { data, error } = await sb.rpc('admin_adjust_credits', {
-    p_user_id: currentAdjustId,
-    p_amount:  amount,
-    p_reason:  reason || 'manual adjustment'
-  });
+  let data, error, threw = false;
+  try {
+    ({ data, error } = await sb.rpc('admin_adjust_credits', {
+      p_user_id: currentAdjustId,
+      p_amount:  amount,
+      p_reason:  reason || 'manual adjustment'
+    }));
+  } catch (e) { error = e; threw = true; }
 
   if (error) {
     msgEl.style.color = 'var(--accent)';
-    msgEl.textContent = error.message;
+    // A returned error means not applied; a throw means unknown —
+    // the adjustment may have landed, so retrying could double it.
+    msgEl.textContent = threw
+      ? `Request failed (${error.message || error}) — adjustment may or may not have applied. Check the balance before retrying.`
+      : error.message;
     btn.disabled = false; btn.textContent = 'Apply';
     return;
   }
 
   msgEl.style.color = 'var(--green)';
-  msgEl.textContent = `Done! New balance: ${fmt(data.new_balance)}`;
+  msgEl.textContent = data && data.new_balance != null
+    ? `Done! New balance: ${fmt(data.new_balance)}`
+    : 'Done! Reloading list to confirm the new balance…';
   btn.textContent = 'Applied ✓';
   setTimeout(() => { closeModal(); loadUsers(); }, 1100);
 }
 
 // ── Auth + init ───────────────────────────────────────────────────────────────
 async function init() {
-  const { data: { session } } = await sb.auth.getSession();
+  const { data: { session }, error: sessionError } = await sb.auth.getSession();
+  if (sessionError) {
+    // A failed check is not proof of being signed out — redirecting to
+    // login would loop; surface it instead.
+    document.getElementById('loading-screen').hidden = true;
+    document.getElementById('error-screen').hidden = false;
+    document.getElementById('error-msg').textContent = `Could not verify your session (${sessionError.message}). Reload to retry.`;
+    return;
+  }
   if (!session) {
     window.location.href = './login.html?next=admin';
     return;
@@ -1278,7 +1309,11 @@ async function init() {
   await loadStats();
 }
 
-init();
+init().catch(err => {
+  document.getElementById('loading-screen').hidden = true;
+  document.getElementById('error-screen').hidden = false;
+  document.getElementById('error-msg').textContent = `Failed to load admin (${(err && err.message) || err}). Reload to retry.`;
+});
 </script>
 </body>
 </html>

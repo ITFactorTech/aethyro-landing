@@ -25,7 +25,7 @@ await t("atomic claim precedes Resend, test path unclaimed, 409/503", () => {
   const claimAt = src.indexOf(".update({ broadcast_claimed_at: claimTs })");
   assert.ok(claimAt > 0);
   assert.ok(src.indexOf("https://api.resend.com/emails/batch") > claimAt);
-  assert.match(src, /if \(!test_to\) \{\n\s+claimTs = new Date\(\)\.toISOString\(\);/);
+  assert.match(src, /if \(!testTo\) \{\n\s+claimTs = new Date\(\)\.toISOString\(\);/);
   assert.match(src, /\.eq\("slug", slug\)\.is\("broadcast_claimed_at", null\)/);
   assert.match(src, /already broadcast or in progress" \}, 409\)/);
   assert.match(src, /broadcast claim failed" \}, 503\)/);
@@ -37,7 +37,7 @@ await t("release only own claim and only on zero-sent failure", () => {
 });
 await t("success stamps sent_at+recipients, shape unchanged", () => {
   assert.match(src, /broadcast_sent_at: new Date\(\)\.toISOString\(\), broadcast_recipients: recipients\.length/);
-  assert.match(src, /return json\(\{ sent, recipients: recipients\.length, premium: issue\.is_premium \}\);/);
+  assert.match(src, /return json\(\{ sent, recipients: recipients\.length, dropped, premium: issue\.is_premium \}\);/);
 });
 await t("migration adds claim columns, no backfill", () => {
   const mig = read("supabase/migrations/20261228000007_newsletter_broadcast_claim.sql");

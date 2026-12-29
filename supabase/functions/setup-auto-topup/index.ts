@@ -10,6 +10,11 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14?target=deno";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { CREDIT_PACKS } from "../_shared/packs.ts";
+import {
+  CHECKOUT_RATE_LIMIT_KEY_TYPE,
+  checkoutOverLimit,
+  checkoutWindowStart,
+} from "../_shared/checkout-limit.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2024-04-10" });
 const supabase = createClient(
@@ -50,6 +55,28 @@ serve(async (req) => {
     if (!user)
       return new Response(JSON.stringify({ error: "not authenticated" }), { status: 401, headers: CORS });
 
+    // Session-creation rate limit (2026-12-28 draft): 20/hour/user
+    // shared with buy-credits, counted after pack+auth validation
+    // and before any Stripe call, so spam mints no sessions. Fails
+    // OPEN on RPC error (abuse bound,
+    // not a correctness gate; never block a paying customer on a
+    // counter outage) -- see _shared/checkout-limit.ts.
+    {
+      const { data: rlCount, error: rlErr } = await supabase.rpc("increment_rate_limit", {
+        p_key_type: CHECKOUT_RATE_LIMIT_KEY_TYPE,
+        p_key_value: user.id,
+        p_window_start: checkoutWindowStart(Date.now()),
+      });
+      if (rlErr) {
+        console.error("setup-auto-topup: rate limit check failed (failing open)", rlErr.message);
+      } else if (checkoutOverLimit(rlCount)) {
+        return new Response(
+          JSON.stringify({ error: "Too many checkout attempts, please try again later" }),
+          { status: 429, headers: { ...CORS, "Content-Type": "application/json", "Retry-After": "3600" } },
+        );
+      }
+    }
+
     const { data: profile, error: profileErr } = await supabase
       .from("profiles").select("stripe_customer_id").eq("id", user.id).single();
     if (profileErr) throw new Error(`profile lookup failed: ${profileErr.message}`);
@@ -83,6 +110,9 @@ serve(async (req) => {
       headers: { ...CORS, "Content-Type": "application/json" },
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: (err as Error).message }), { status: 500, headers: CORS });
+    // Log the Stripe/DB detail, return generic: dashboard displays
+    // d.error verbatim (2026-12-29 draft).
+    console.error("setup-auto-topup: setup failed", (err as Error).message);
+    return new Response(JSON.stringify({ error: "Could not start auto-topup setup, please try again" }), { status: 500, headers: CORS });
   }
 });

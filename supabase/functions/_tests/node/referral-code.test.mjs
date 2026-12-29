@@ -30,8 +30,10 @@ await t("edge: heal before shape rejection, rejection before age/lookup", () => 
   const lookup = src.indexOf('.from("referral_codes")');
   assert.ok(heal > -1 && reject > heal, "heal precedes shape rejection");
   assert.ok(age > reject && lookup > reject, "rejection precedes age + lookup");
-  // Valid-shape unknown code keeps its distinct 404.
-  assert.match(src, /if \(codeErr \|\| !codeRow\) return json\(\{ error: "Invalid referral code" \}, 404\)/);
+  // Valid-shape unknown code keeps its distinct 404; a non-PGRST116
+  // lookup error is a 503 outage, not an invalid code (2026-12-29).
+  assert.match(src, /if \(!codeRow\) return json\(\{ error: "Invalid referral code" \}, 404\)/);
+  assert.match(src, /codeErr\.code !== "PGRST116"/);
 });
 await t("client: ?ref= capture stores only well-shaped codes", () => {
   const src = read("index.html");
