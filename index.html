@@ -2360,7 +2360,11 @@ patterns are well established.</div>
 /* Capture referral code from ?ref= and persist for post-signup redemption */
 (function(){
   var ref=new URLSearchParams(location.search).get('ref');
-  if(ref) try{ localStorage.setItem('aethyro_ref',ref.trim().toUpperCase()); }catch(e){}
+  /* Only store well-shaped codes (8 uppercase hex): a junk ?ref= must
+     not overwrite a legit stored code, which chat.html deletes before
+     redeeming. Server re-validates in redeem-referral. */
+  if(ref){ ref=ref.trim().toUpperCase();
+    if(/^[0-9A-F]{8}$/.test(ref)) try{ localStorage.setItem('aethyro_ref',ref); }catch(e){} }
 })();
 </script>
 </body>

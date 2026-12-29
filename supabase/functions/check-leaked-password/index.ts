@@ -8,6 +8,8 @@
 // is the primary defense. This hook provides defense-in-depth for future
 // hook types or plan upgrades that do expose the password.
 
+import { checkHibp } from "../_shared/hibp.ts";
+
 const HOOK_SECRET = Deno.env.get("HOOK_SECRET");
 
 // Verify HMAC-SHA256 — Supabase sends "sha256=<hex>" in x-supabase-signature.
@@ -59,37 +61,10 @@ async function isAuthorized(req: Request, body: string): Promise<boolean> {
   return true;
 }
 
-// SHA-1 via Web Crypto (Deno native, no node:crypto).
-async function sha1Hex(text: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(buf))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("")
-    .toUpperCase();
-}
-
 interface HookPayload {
   type: "BEFORE_USER_CREATED";
   event: { user: { email: string } };
   password?: string;
-}
-
-async function checkHibp(password: string): Promise<boolean> {
-  const sha1 = await sha1Hex(password);
-  const prefix = sha1.slice(0, 5);
-  const suffix = sha1.slice(5);
-  const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
-    headers: { "Add-Padding": "true" },
-  });
-  if (!res.ok) {
-    console.warn(`HIBP ${res.status}; allowing signup`);
-    return false;
-  }
-  for (const line of (await res.text()).split("\r\n")) {
-    const [s, c] = line.split(":");
-    if (s === suffix && parseInt(c, 10) > 0) return true;
-  }
-  return false;
 }
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
