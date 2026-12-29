@@ -9,11 +9,14 @@
 // top of that DB-level guarantee.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
+import {
+  isTestimonialToken,
+  MAX_CONTENT_LEN,
+  parseSubmitBody,
+} from "../_shared/testimonial-token.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const MAX_CONTENT_LEN = 1000;
-const MAX_NAME_LEN = 80;
 
 const ALLOWED_ORIGINS = ["https://aethyro.com", "https://www.aethyro.com"];
 const PREVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+-aethyro-landing\.[a-z0-9-]+\.workers\.dev$/;
@@ -42,6 +45,11 @@ serve(async (req) => {
         status: 400, headers: { ...CORS, "Content-Type": "application/json" },
       });
     }
+    if (!isTestimonialToken(token)) {
+      return new Response(JSON.stringify({ valid: false }), {
+        headers: { ...CORS, "Content-Type": "application/json" },
+      });
+    }
     const { data, error } = await supaAdmin.rpc("check_testimonial_token", { p_token: token });
     const row = Array.isArray(data) ? data[0] : data;
     if (error || !row) {
@@ -60,30 +68,25 @@ serve(async (req) => {
     });
   }
 
-  let body: { token?: string; content?: string; display_name?: string; consent?: boolean };
+  let rawBody: unknown;
   try {
-    body = await req.json();
+    rawBody = await req.json();
   } catch {
     return new Response(JSON.stringify({ error: "invalid JSON" }), {
       status: 400, headers: { ...CORS, "Content-Type": "application/json" },
     });
   }
 
-  const token = (body.token || "").trim();
-  const content = (body.content || "").trim();
-  const displayName = (body.display_name || "").trim().slice(0, MAX_NAME_LEN);
-  const consent = body.consent === true;
-
-  if (!token || !content) {
-    return new Response(JSON.stringify({ error: "token and content required" }), {
+  // Type-guarded parse: non-string fields used to throw on .trim().
+  const parsed = parseSubmitBody(rawBody);
+  if (!parsed) {
+    return new Response(JSON.stringify({
+      error: `valid token and content (${MAX_CONTENT_LEN} characters or fewer) required`,
+    }), {
       status: 400, headers: { ...CORS, "Content-Type": "application/json" },
     });
   }
-  if (content.length > MAX_CONTENT_LEN) {
-    return new Response(JSON.stringify({ error: `content must be ${MAX_CONTENT_LEN} characters or fewer` }), {
-      status: 400, headers: { ...CORS, "Content-Type": "application/json" },
-    });
-  }
+  const { token, content, displayName, consent } = parsed;
 
   const { data, error } = await supaAdmin.rpc("submit_testimonial_response", {
     p_token: token,

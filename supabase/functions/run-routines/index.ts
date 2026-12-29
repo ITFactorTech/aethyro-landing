@@ -70,6 +70,7 @@ import { hasPurchased } from "../_shared/freetier.ts";
 import { reserveCreditsWith, settleReservationWith, type Reservation } from "../_shared/billing.ts";
 import { runOpenAIToolLoop } from "../_shared/openai_tools.ts";
 import { validateRoutinePrompt } from "../_shared/task-limit.ts";
+import { maybeTriggerLowCredit } from "../_shared/low-credit-trigger.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
 // chat/index.ts v48's comment for the rationale.
@@ -616,12 +617,17 @@ serve(async (req) => {
           try {
             await supaAdmin.functions.invoke("send-routine-result-email", {
               headers: { "X-Internal-Key": SERVICE_ROLE_KEY },
-              body: { user_id: routine.user_id, routine_name: routine.name, skipped: true, reason: "no_credits" },
+              body: { user_id: routine.user_id, routine_id: routine.id, routine_name: routine.name, skipped: true, reason: "no_credits" },
             });
           } catch (emailErr) {
             console.error("run-routines: skip-notification invoke failed", (emailErr as Error).message);
           }
         }
+        // Depleted warning + auto-topup rescue parity (2026-12-28):
+        // independent of email_on_result; own 7d claim, and a successful
+        // auto-topup un-skips the next slot. May coincide once with the
+        // opt-in skipped mail above (separate cooldowns).
+        await maybeTriggerLowCredit(supaAdmin, SERVICE_ROLE_KEY, routine.user_id, balance);
         results.push({ id: routine.id, name: routine.name, status: "skipped_no_credits" });
         continue;
       }
@@ -676,6 +682,13 @@ serve(async (req) => {
         },
       }, cost);
       reservationSettled = true;
+
+      // Low-credit/auto-topup parity with web chat (2026-12-28): a
+      // routine that drains into the warning window warns/rescues now,
+      // not at the next skipped slot. Balance re-read is authoritative
+      // under parallel spenders; trigger no-ops above the threshold.
+      const { data: newBal } = await supaAdmin.rpc("get_credit_balance", { p_user_id: routine.user_id });
+      await maybeTriggerLowCredit(supaAdmin, SERVICE_ROLE_KEY, routine.user_id, newBal);
 
       // Advance routine schedule
       await supaAdmin.from("user_routines").update({

@@ -16,6 +16,11 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14?target=deno";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2?target=deno";
 import { CREDIT_PACKS } from "../_shared/packs.ts";
+import {
+  AUTO_TOPUP_COOLDOWN_MS,
+  autoTopupClaimOutcome,
+  autoTopupCutoffIso,
+} from "../_shared/auto-topup-claim.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2024-04-10" });
 const supabase = createClient(
@@ -24,9 +29,9 @@ const supabase = createClient(
 );
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-// Guards against two near-simultaneous chat requests both crossing the
-// threshold and firing this before the first attempt's DB write lands.
-const COOLDOWN_MS = 60 * 60 * 1000;
+// Cooldown/claim helpers: ../_shared/auto-topup-claim.ts. Guards against
+// two near-simultaneous chat requests both crossing the threshold and
+// firing this before the first attempt's DB write lands.
 
 serve(async (req) => {
   if (req.headers.get("X-Internal-Key") !== SERVICE_ROLE_KEY)
@@ -69,27 +74,35 @@ serve(async (req) => {
     return new Response(JSON.stringify({ skipped: "invalid pack" }));
 
   const lastAttempt = profile.auto_topup_last_attempt_at ? new Date(profile.auto_topup_last_attempt_at) : null;
-  if (lastAttempt && lastAttempt.getTime() > Date.now() - COOLDOWN_MS)
+  if (lastAttempt && lastAttempt.getTime() > Date.now() - AUTO_TOPUP_COOLDOWN_MS)
     return new Response(JSON.stringify({ skipped: "cooldown" }));
 
   // Atomically CLAIM the attempt BEFORE charging (2026-11-06): one conditional
   // UPDATE whose WHERE re-checks the cooldown, so two near-simultaneous
   // invocations can't both pass the read above and both charge (the read-then-
   // write that used to be here was not atomic, and its write error was ignored).
-  // Fail closed: no recorded claim -> no charge.
+  // The WHERE also re-validates the consent/config snapshot (2026-12-28
+  // draft): a disable, card swap, or pack change landing between the read
+  // above and this claim matches zero rows and stops the charge instead of
+  // charging through on stale values. Fail closed: no claim -> no charge.
   const claimAt = new Date();
-  const cutoffIso = new Date(claimAt.getTime() - COOLDOWN_MS).toISOString();
+  const cutoffIso = autoTopupCutoffIso(claimAt.getTime());
   const { data: claimed, error: claimErr } = await supabase.from("profiles")
     .update({ auto_topup_last_attempt_at: claimAt.toISOString() })
     .eq("id", userId)
+    .eq("auto_topup_enabled", true)
+    .eq("stripe_customer_id", profile.stripe_customer_id)
+    .eq("stripe_payment_method_id", profile.stripe_payment_method_id)
+    .eq("auto_topup_pack", profile.auto_topup_pack)
     .or(`auto_topup_last_attempt_at.is.null,auto_topup_last_attempt_at.lt.${cutoffIso}`)
     .select("id");
-  if (claimErr) {
-    console.error("auto-topup-charge: attempt claim failed, not charging", claimErr.message);
+  const claimOutcome = autoTopupClaimOutcome(claimed, claimErr);
+  if (claimOutcome === "failed") {
+    console.error("auto-topup-charge: attempt claim failed, not charging", claimErr?.message);
     return new Response(JSON.stringify({ skipped: "attempt claim failed" }), { status: 503 });
   }
-  if (!claimed || claimed.length === 0)
-    return new Response(JSON.stringify({ skipped: "cooldown" }));
+  if (claimOutcome !== "claimed")
+    return new Response(JSON.stringify({ skipped: claimOutcome }));
 
   try {
     // Stable idempotency key per claimed attempt: a retried/duplicated HTTP call
@@ -139,7 +152,15 @@ serve(async (req) => {
     // disable auto-topup rather than retry-looping on every future
     // low-balance message. The existing low-credit email still fires
     // normally as a fallback so the user isn't left with no signal at all.
-    await supabase.from("profiles").update({ auto_topup_enabled: false }).eq("id", userId);
+    // Guarded (2026-12-28 draft): only disable the exact config this
+    // attempt charged — if the user already re-enabled with a new card
+    // while this charge was in flight, the old card's decline must not
+    // disable their new setup. last_attempt_at pins it to this claim.
+    await supabase.from("profiles").update({ auto_topup_enabled: false })
+      .eq("id", userId)
+      .eq("auto_topup_enabled", true)
+      .eq("stripe_payment_method_id", profile.stripe_payment_method_id)
+      .eq("auto_topup_last_attempt_at", claimAt.toISOString());
     console.error("auto-topup charge failed, disabled", (e as Error).message);
     return new Response(JSON.stringify({ ok: false, error: (e as Error).message }));
   }

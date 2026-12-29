@@ -54,6 +54,7 @@ import { hasPurchased } from "../_shared/freetier.ts";
 import { reserveCreditsWith, settleReservationWith } from "../_shared/billing.ts";
 import { runOpenAIToolLoop } from "../_shared/openai_tools.ts";
 import { validateGoal } from "../_shared/task-limit.ts";
+import { maybeTriggerLowCredit } from "../_shared/low-credit-trigger.ts";
 
 // CORS locked to aethyro.com (+ preview subdomains); was a bare "*". See
 // chat/index.ts v48's comment for the rationale.
@@ -814,6 +815,9 @@ serve(async (req) => {
   }).eq("id", taskId);
 
   const { data: newBal } = await supaAdmin.rpc("get_credit_balance", { p_user_id: user.id });
+  // Low-credit/auto-topup parity with web chat (2026-12-28); only a
+  // billed task counts as the drain that crossed the threshold.
+  if (cost > 0) await maybeTriggerLowCredit(supaAdmin, SERVICE_ROLE_KEY, user.id, newBal);
 
   return new Response(JSON.stringify({
     task_id:      taskId,
