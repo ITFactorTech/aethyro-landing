@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-29T21:07:00-05:00",
- "note": "Local draft rendering of all 34 pilot-tier capability records (cap1-cap29 + compose1-compose5). Excluded non-capability records: capture-audit, custody-rehearsal, multidecider, specificity, ledger-audit. Not public, not promotion-tier, no capability claim beyond each record. Public Proof Card wording/launch requires Terry tap.",
+ "generated": "2026-12-30T11:14:54-05:00",
+ "note": "Local draft rendering of all 46 pilot-tier capability records (cap1-cap41 + compose1-compose5), matching the 46 pilot entries in arena-skill-registry.json. Excluded non-capability records: capture-audit, custody-rehearsal, multidecider, specificity, ledger-audit, ledger-checkpoint. Promo1 (promotion-tier) has its own separate card and is not rendered here. Not public, not promotion-tier, no capability claim beyond each record. Public Proof Card wording/launch requires Terry tap.",
  "cards": [
   {
    "cap": 1,
@@ -1999,6 +1999,850 @@
     },
     "live_write": false,
     "card_hash": "2dffb177d5585c13082635f5b8bdc841cdc081e29a53a9722adc3b6852c2a530"
+   }
+  },
+  {
+   "cap": 30,
+   "model": {
+    "card_version": 1,
+    "capability_id": "arena.cap30.data_structures",
+    "valid": true,
+    "problems": [],
+    "tier": "pilot",
+    "tier_label": "PILOT TIER — not promotion-tier, not a public claim",
+    "claim_allowed": true,
+    "outcome": "acquisition",
+    "baseline": {
+     "determination": "baseline_lacked",
+     "counts": {
+      "n": 400,
+      "fully_completed": 0,
+      "correct_pass": 0,
+      "wrong_pass": 0,
+      "abstained": 400
+     },
+     "system": "arena-cap29@416b3efa",
+     "seed_hash": "d2f331192f49cef94ad5b32e0b7dafb1cdc8933ba4989027813dfb23440174fb"
+    },
+    "candidate": {
+     "determination": "candidate_acquired",
+     "counts": {
+      "n": 400,
+      "fully_completed": 400,
+      "correct_pass": 400,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "seed_hash": "4e806b39c0d9d586d491c2cf5b817d35407e77f88c42848e6363693dbb21cb5d",
+     "transfer": {
+      "form": "T1",
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "58feadde8cd07855c6583670a4e7125a0a1fc90e58c9a7ac957fd037d7ef2002",
+      "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+     },
+     "retention_immediate": {
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "ff0c03a0b6794045c5277849fe635b8761627e144d97e4be0e6c7697f3e9cebe",
+      "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+     }
+    },
+    "retention_status": "pending",
+    "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+    "promotion_state": "none",
+    "mechanism": "app/arena-cap30.js@sha256:7a332ffa25461b0ee21ce6a61d10b1fff7df5ddab352442346921d658c961fb4",
+    "threshold_ref": "prereg-2026-12-29-arena-cap30-data-structures#tcap",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim",
+    "disclosures": [],
+    "negative_control_rejected": true,
+    "ledger": {
+     "events": 4,
+     "head_hash": "d988d3e7e4a27c22c31f2c7f64fffad7f5ef4bc1e86238bd65356f8c59f08d84",
+     "chain_ok": true,
+     "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+    },
+    "live_write": false,
+    "card_hash": "992f477957dbedbb3c2b31f566d538c91f742253e2afcacf940dabd73f0a8a80"
+   }
+  },
+  {
+   "cap": 31,
+   "model": {
+    "card_version": 1,
+    "capability_id": "arena.cap31.boolean_circuits",
+    "valid": true,
+    "problems": [],
+    "tier": "pilot",
+    "tier_label": "PILOT TIER — not promotion-tier, not a public claim",
+    "claim_allowed": true,
+    "outcome": "acquisition",
+    "baseline": {
+     "determination": "baseline_lacked",
+     "counts": {
+      "n": 400,
+      "fully_completed": 0,
+      "correct_pass": 0,
+      "wrong_pass": 0,
+      "abstained": 400
+     },
+     "system": "arena-cap30@7a332ffa",
+     "seed_hash": "6f1cc94588794a45fc1625cac1897f3bbff601015ca94a724f3bc54c173f4852"
+    },
+    "candidate": {
+     "determination": "candidate_acquired",
+     "counts": {
+      "n": 400,
+      "fully_completed": 400,
+      "correct_pass": 400,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "seed_hash": "8c6ca54961c945cae834818905c1982b0ebc6376a43c06c9b6dfc9e4b3677cc6",
+     "transfer": {
+      "form": "T1",
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "d0d2cbddfee15501fd167e3b9c58a8484648429deb151537eebe1ce070f98368",
+      "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+     },
+     "retention_immediate": {
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "729fcebaf63f86ce3cf742a6096dcc31ae2b336c0b3e69a8f742633535ba15ca",
+      "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+     }
+    },
+    "retention_status": "pending",
+    "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+    "promotion_state": "none",
+    "mechanism": "app/arena-cap31.js@sha256:93c4b0832e25ef1c22e8040ce5d2adc0e8675b48fc0081d6b0946ff194c9522c",
+    "threshold_ref": "prereg-2026-12-29-arena-cap31-boolean-circuits#tcap",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim",
+    "disclosures": [],
+    "negative_control_rejected": true,
+    "ledger": {
+     "events": 4,
+     "head_hash": "a63810932a9d2ee5c92d89f0723f5a7b6fdbbc0d917ef62768ae33b6769cb5aa",
+     "chain_ok": true,
+     "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+    },
+    "live_write": false,
+    "card_hash": "e2fc09cd2e690e89284932b7b6a75d5e68ffcf69893e9ff64e92ae76184780d1"
+   }
+  },
+  {
+   "cap": 32,
+   "model": {
+    "card_version": 1,
+    "capability_id": "arena.cap32.binary_arithmetic",
+    "valid": true,
+    "problems": [],
+    "tier": "pilot",
+    "tier_label": "PILOT TIER — not promotion-tier, not a public claim",
+    "claim_allowed": true,
+    "outcome": "acquisition",
+    "baseline": {
+     "determination": "baseline_lacked",
+     "counts": {
+      "n": 400,
+      "fully_completed": 0,
+      "correct_pass": 0,
+      "wrong_pass": 0,
+      "abstained": 400
+     },
+     "system": "arena-cap31@93c4b083",
+     "seed_hash": "75330858f34a8afc897f660ef7448e9d8e8a993975a4ef69e05ca5906330324b"
+    },
+    "candidate": {
+     "determination": "candidate_acquired",
+     "counts": {
+      "n": 400,
+      "fully_completed": 400,
+      "correct_pass": 400,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "seed_hash": "5ea4d37d92d59793e3311415c2753d045872eb73d7b15ec5994550fb36f8d385",
+     "transfer": {
+      "form": "T1",
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "db7aff791375a7f3da14f2888be48b4f4aee432c6f7c90bd15008f314856e638",
+      "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+     },
+     "retention_immediate": {
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "3eb634062803e1fd16c654263f03c43c01bd94d39636df15c6a2f3a2ed7ab8da",
+      "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+     }
+    },
+    "retention_status": "pending",
+    "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+    "promotion_state": "none",
+    "mechanism": "app/arena-cap32.js@sha256:d507d8fa757056bafb22c76c0b60d50438b09a96f85176a6c20b5d83d0f9debb",
+    "threshold_ref": "prereg-2026-12-29-arena-cap32-binary-arithmetic#tcap",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim",
+    "disclosures": [],
+    "negative_control_rejected": true,
+    "ledger": {
+     "events": 4,
+     "head_hash": "01d413681e5e106c2e299f1074f079eb22d6eac30bd86dea5e6b1fabe529e506",
+     "chain_ok": true,
+     "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+    },
+    "live_write": false,
+    "card_hash": "f9d2518a417ffcef37905b9e35147b27c7a534b8c3e4ff65729f0e5aeb3986df"
+   }
+  },
+  {
+   "cap": 33,
+   "model": {
+    "card_version": 1,
+    "capability_id": "arena.cap33.finite_fields",
+    "valid": true,
+    "problems": [],
+    "tier": "pilot",
+    "tier_label": "PILOT TIER — not promotion-tier, not a public claim",
+    "claim_allowed": true,
+    "outcome": "acquisition",
+    "baseline": {
+     "determination": "baseline_lacked",
+     "counts": {
+      "n": 400,
+      "fully_completed": 0,
+      "correct_pass": 0,
+      "wrong_pass": 0,
+      "abstained": 400
+     },
+     "system": "arena-cap32@d507d8fa",
+     "seed_hash": "8d58dd919da79d0dff277fe90c8a0881e77565e1f428905da9c0219049819528"
+    },
+    "candidate": {
+     "determination": "candidate_acquired",
+     "counts": {
+      "n": 400,
+      "fully_completed": 400,
+      "correct_pass": 400,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "seed_hash": "6aa30da993846261e4eabdf058f800c6547bfab59d81834a6a67d609c7de0d85",
+     "transfer": {
+      "form": "T1",
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "30871f8136a664a68e3c9f1f9c850d8b41f4c46a5309a0c62e306fa7094fd44e",
+      "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+     },
+     "retention_immediate": {
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "0c5c998e1bc8b5dfedbd8d62322d787cb4c973f8c7a8b892138a73defc4beed8",
+      "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+     }
+    },
+    "retention_status": "pending",
+    "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+    "promotion_state": "none",
+    "mechanism": "app/arena-cap33.js@sha256:8898c6ff6c8d1243eef2948870053b2f79da40553e74b075caa4df0fae3725a2",
+    "threshold_ref": "prereg-2026-12-29-arena-cap33-finite-fields#tcap",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim",
+    "disclosures": [],
+    "negative_control_rejected": true,
+    "ledger": {
+     "events": 4,
+     "head_hash": "afaac10655904ed0902704908d8c9b0bc037e72be39b9137df23e54b2965b71b",
+     "chain_ok": true,
+     "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+    },
+    "live_write": false,
+    "card_hash": "c1cd29e79e5bd4e4e59209b9076e0ef70a8b6c624be95e312b8e05eebf600ea0"
+   }
+  },
+  {
+   "cap": 34,
+   "model": {
+    "card_version": 1,
+    "capability_id": "arena.cap34.cryptography_arithmetic",
+    "valid": true,
+    "problems": [],
+    "tier": "pilot",
+    "tier_label": "PILOT TIER — not promotion-tier, not a public claim",
+    "claim_allowed": true,
+    "outcome": "acquisition",
+    "baseline": {
+     "determination": "baseline_lacked",
+     "counts": {
+      "n": 400,
+      "fully_completed": 0,
+      "correct_pass": 0,
+      "wrong_pass": 0,
+      "abstained": 400
+     },
+     "system": "arena-cap33@8898c6ff",
+     "seed_hash": "5a93035898a7d3e7b0d0666cbe585218e2644c72e96521413d5d3e04cdb0efce"
+    },
+    "candidate": {
+     "determination": "candidate_acquired",
+     "counts": {
+      "n": 400,
+      "fully_completed": 400,
+      "correct_pass": 400,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "seed_hash": "d1823284bd1c37a864aa4eb0801109e73151b0c9c572e6944970665fa96f78da",
+     "transfer": {
+      "form": "T1",
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "376e6476ee54ef0c9d87feaf042861a5de8698f163b90495bca551f52d5fb78d",
+      "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+     },
+     "retention_immediate": {
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "d7b2318d940c58e2f17efd6ba055de68b3d428398265b38411425da7dae18829",
+      "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+     }
+    },
+    "retention_status": "pending",
+    "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+    "promotion_state": "none",
+    "mechanism": "app/arena-cap34.js@sha256:bc2f223cdbaa2c964a64b71d13ae9325a4da9bb3823a57eddffa91607ca0de7d",
+    "threshold_ref": "prereg-2026-12-29-arena-cap34-cryptography-arithmetic#tcap",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim",
+    "disclosures": [],
+    "negative_control_rejected": true,
+    "ledger": {
+     "events": 4,
+     "head_hash": "62a5f91c24ab2b660268c1733ce97b2e74ce4039d3c580a4417dcb8c2490acf1",
+     "chain_ok": true,
+     "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+    },
+    "live_write": false,
+    "card_hash": "6cd4c9f60313f744fe0cb950434843e8ff7a089214a8e080bafd2d29e999c09e"
+   }
+  },
+  {
+   "cap": 35,
+   "model": {
+    "card_version": 1,
+    "capability_id": "arena.cap35.coding_theory",
+    "valid": true,
+    "problems": [],
+    "tier": "pilot",
+    "tier_label": "PILOT TIER — not promotion-tier, not a public claim",
+    "claim_allowed": true,
+    "outcome": "acquisition",
+    "baseline": {
+     "determination": "baseline_lacked",
+     "counts": {
+      "n": 400,
+      "fully_completed": 0,
+      "correct_pass": 0,
+      "wrong_pass": 0,
+      "abstained": 400
+     },
+     "system": "arena-cap34@bc2f223c",
+     "seed_hash": "3570f53ec394e69a9d074e975e167a0fd9498582cf0d2d40e8515b02eaa16e1d"
+    },
+    "candidate": {
+     "determination": "candidate_acquired",
+     "counts": {
+      "n": 400,
+      "fully_completed": 400,
+      "correct_pass": 400,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "seed_hash": "fa5e4fa212ee9c7d01b60556013aeb61f06a70026c1757df297e93787bc32a93",
+     "transfer": {
+      "form": "T1",
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "b1642afea6b2abb3d81b31594ab6bd0e1905c281faf967b1a421046325192071",
+      "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+     },
+     "retention_immediate": {
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "5e26811b0f032c2943a129d1ca11b3526c570af35707a750ea200165f5d38566",
+      "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+     }
+    },
+    "retention_status": "pending",
+    "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+    "promotion_state": "none",
+    "mechanism": "app/arena-cap35.js@sha256:34dc7e9ff07c47461906a9d5e5cb3c11ac1a0cec6a7b6b18fdad1ad7b37c60fd",
+    "threshold_ref": "prereg-2026-12-29-arena-cap35-coding-theory#tcap",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim",
+    "disclosures": [],
+    "negative_control_rejected": true,
+    "ledger": {
+     "events": 4,
+     "head_hash": "b6ee76e2b0dc2d16af3542c7e9480e9a874314c424d74901416de9a815ffbd3a",
+     "chain_ok": true,
+     "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+    },
+    "live_write": false,
+    "card_hash": "e1dbe4227f9784bd09c45a1a6b0c19c9906074d0869a9fd4ecfb91eda860ee90"
+   }
+  },
+  {
+   "cap": 36,
+   "model": {
+    "card_version": 1,
+    "capability_id": "arena.cap36.information_theory",
+    "valid": true,
+    "problems": [],
+    "tier": "pilot",
+    "tier_label": "PILOT TIER — not promotion-tier, not a public claim",
+    "claim_allowed": true,
+    "outcome": "acquisition",
+    "baseline": {
+     "determination": "baseline_lacked",
+     "counts": {
+      "n": 400,
+      "fully_completed": 0,
+      "correct_pass": 0,
+      "wrong_pass": 0,
+      "abstained": 400
+     },
+     "system": "arena-cap35@34dc7e9f",
+     "seed_hash": "1e38da068a7eb16db9957e0939bfa5467d13771403fea37b2c47275d5564788b"
+    },
+    "candidate": {
+     "determination": "candidate_acquired",
+     "counts": {
+      "n": 400,
+      "fully_completed": 400,
+      "correct_pass": 400,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "seed_hash": "c8bf43c600758e687bd15a328a571d4df6ba4d349f1d1cc8438e86c8c74d0a3e",
+     "transfer": {
+      "form": "T1",
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "6df33878e84e78900c2982570770b3614e31fc6c06fddf01d0d928f3123518df",
+      "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+     },
+     "retention_immediate": {
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "06e6065a18fb93074d8cd6f91cf338724e01339dd8993eaaeeae452e6c8fde0c",
+      "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+     }
+    },
+    "retention_status": "pending",
+    "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+    "promotion_state": "none",
+    "mechanism": "app/arena-cap36.js@sha256:09106f2e809830a9fb0baebd9f507055be0cadee5e2e044c8dabb459a4a9399d",
+    "threshold_ref": "prereg-2026-12-29-arena-cap36-information-theory#tcap",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim",
+    "disclosures": [],
+    "negative_control_rejected": true,
+    "ledger": {
+     "events": 4,
+     "head_hash": "5acc454fe8f47c12f668853dc48e1fb996193186c6a5842578fb4b41b0990ea7",
+     "chain_ok": true,
+     "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+    },
+    "live_write": false,
+    "card_hash": "6febd13215ea40de35c7fe9093b5e95ff4ce06330ef1af39554092d8b26b3a76"
+   }
+  },
+  {
+   "cap": 37,
+   "model": {
+    "card_version": 1,
+    "capability_id": "arena.cap37.probability_distributions",
+    "valid": true,
+    "problems": [],
+    "tier": "pilot",
+    "tier_label": "PILOT TIER — not promotion-tier, not a public claim",
+    "claim_allowed": true,
+    "outcome": "acquisition",
+    "baseline": {
+     "determination": "baseline_lacked",
+     "counts": {
+      "n": 400,
+      "fully_completed": 0,
+      "correct_pass": 0,
+      "wrong_pass": 0,
+      "abstained": 400
+     },
+     "system": "arena-cap36@09106f2e",
+     "seed_hash": "eb722319ffa4f441f91854dab526e9044753311a87cfc19223b749cd8e14a754"
+    },
+    "candidate": {
+     "determination": "candidate_acquired",
+     "counts": {
+      "n": 400,
+      "fully_completed": 400,
+      "correct_pass": 400,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "seed_hash": "88e16161462d04fa4d0c3ff84fdaca9d5c28d161db36696f82f7a3f889bb38fd",
+     "transfer": {
+      "form": "T1",
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "767e89646230e32713fc2b002b1d5324ed6fd14ad2523747f5dcba0c1bc1e40d",
+      "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+     },
+     "retention_immediate": {
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "562e6b100d37762fc58a5461dd9f08473cc21a6ea3a3751ceac94bb45fbfc38d",
+      "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+     }
+    },
+    "retention_status": "pending",
+    "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+    "promotion_state": "none",
+    "mechanism": "app/arena-cap37.js@sha256:e82dc3425766a1bb200e3d8130abd4e9acf67cbdfb6437b39aad47a5bb6f890b",
+    "threshold_ref": "prereg-2026-12-29-arena-cap37-probability-distributions#tcap",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim",
+    "disclosures": [],
+    "negative_control_rejected": true,
+    "ledger": {
+     "events": 4,
+     "head_hash": "a1091f06f891eebd121b2753caacb11e5a3241c6c905efe5eb1802d2c71bb310",
+     "chain_ok": true,
+     "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+    },
+    "live_write": false,
+    "card_hash": "e0bdd7f0a362d14402243014cc0f669da0f37d9c17395335f19e405cf7d9a32b"
+   }
+  },
+  {
+   "cap": 38,
+   "model": {
+    "card_version": 1,
+    "capability_id": "arena.cap38.bayesian_inference",
+    "valid": true,
+    "problems": [],
+    "tier": "pilot",
+    "tier_label": "PILOT TIER — not promotion-tier, not a public claim",
+    "claim_allowed": true,
+    "outcome": "acquisition",
+    "baseline": {
+     "determination": "baseline_lacked",
+     "counts": {
+      "n": 400,
+      "fully_completed": 0,
+      "correct_pass": 0,
+      "wrong_pass": 0,
+      "abstained": 400
+     },
+     "system": "arena-cap37@e82dc342",
+     "seed_hash": "c1f6cf8d1d83bf18738fff2537256d852fbbc689acdee840c06d566a8654c516"
+    },
+    "candidate": {
+     "determination": "candidate_acquired",
+     "counts": {
+      "n": 400,
+      "fully_completed": 400,
+      "correct_pass": 400,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "seed_hash": "2b5855431b1c2c284a4c27ddd7a7dee943e0b0f3de85e218317cb7d05588ffaf",
+     "transfer": {
+      "form": "T1",
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "8e7fefc1d5e7ad6f9f96779d8c5073b29c234abacf86488b6d11ede5f10df974",
+      "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+     },
+     "retention_immediate": {
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "daee1dfa3482e3429de983d4e37819bf77103b3119effee949ac9c0df5b8d45c",
+      "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+     }
+    },
+    "retention_status": "pending",
+    "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+    "promotion_state": "none",
+    "mechanism": "app/arena-cap38.js@sha256:921f7f6f79462c7c8217959e446e4ef2ae660f6cfa903b26894dc90639256be1",
+    "threshold_ref": "prereg-2026-12-29-arena-cap38-bayesian-inference#tcap",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim",
+    "disclosures": [
+     {
+      "kind": "iteration1_fail",
+      "detail": {
+       "candidate_n": 400,
+       "fully_completed": 386,
+       "wrong_pass": 0,
+       "abstained": 14,
+       "transfer_n": 200,
+       "transfer_fully_completed": 194,
+       "retention_n": 200,
+       "retention_fully_completed": 194,
+       "determination": "inconclusive",
+       "cause": "generator odds list included denominator 1, rendering integer prior odds outside preregistered scope lock; candidate correctly abstained; generator odds denominator >=2, candidate unchanged, bars unchanged, sets burned, budget ceilings raised pre-iteration-2"
+      }
+     }
+    ],
+    "negative_control_rejected": true,
+    "ledger": {
+     "events": 4,
+     "head_hash": "e834af7025c0b680ff916101902765a072b637f6592d66fdf4227bc76ba69b8f",
+     "chain_ok": true,
+     "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+    },
+    "live_write": false,
+    "card_hash": "38d3c9a06f8904d148b27d676a346273fe8c78e55f79198576170ab2c66ee072"
+   }
+  },
+  {
+   "cap": 39,
+   "model": {
+    "card_version": 1,
+    "capability_id": "arena.cap39.markov_chains",
+    "valid": true,
+    "problems": [],
+    "tier": "pilot",
+    "tier_label": "PILOT TIER — not promotion-tier, not a public claim",
+    "claim_allowed": true,
+    "outcome": "acquisition",
+    "baseline": {
+     "determination": "baseline_lacked",
+     "counts": {
+      "n": 400,
+      "fully_completed": 0,
+      "correct_pass": 0,
+      "wrong_pass": 0,
+      "abstained": 400
+     },
+     "system": "arena-cap38@921f7f6f",
+     "seed_hash": "6c332b94f43b03a1e1a12a0b75dda6e92d4e8f8d26555401c144acdba5301464"
+    },
+    "candidate": {
+     "determination": "candidate_acquired",
+     "counts": {
+      "n": 400,
+      "fully_completed": 400,
+      "correct_pass": 400,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "seed_hash": "234eb5c375119be794d4b86690575d5a0f35719aa27aec968122842179e2c025",
+     "transfer": {
+      "form": "T1",
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "b44e52c1ab530184835065f40c6e176eedc1669e20dc603c6e1d025af5cf6d0e",
+      "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+     },
+     "retention_immediate": {
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "87de632a915e00c440be1b6da95a77d611b3d7bc69c67325d36a5ae1bf3be61c",
+      "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+     }
+    },
+    "retention_status": "pending",
+    "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+    "promotion_state": "none",
+    "mechanism": "app/arena-cap39.js@sha256:347a6bc2e188d06ccaf537af25e6928f6824d6de10a4a074a4f2ac8cdd9690b0",
+    "threshold_ref": "prereg-2026-12-29-arena-cap39-markov-chains#tcap",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim",
+    "disclosures": [],
+    "negative_control_rejected": true,
+    "ledger": {
+     "events": 4,
+     "head_hash": "5b674f554b3ae1cc7f13f6f694826b4fdfa60c0225444abc4df76406329d2b45",
+     "chain_ok": true,
+     "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+    },
+    "live_write": false,
+    "card_hash": "6b5d3f6b4b265e2089fb445926ed45105d3876b92f6b7119601e264ed4bc781d"
+   }
+  },
+  {
+   "cap": 40,
+   "model": {
+    "card_version": 1,
+    "capability_id": "arena.cap40.game_theory",
+    "valid": true,
+    "problems": [],
+    "tier": "pilot",
+    "tier_label": "PILOT TIER — not promotion-tier, not a public claim",
+    "claim_allowed": true,
+    "outcome": "acquisition",
+    "baseline": {
+     "determination": "baseline_lacked",
+     "counts": {
+      "n": 400,
+      "fully_completed": 0,
+      "correct_pass": 0,
+      "wrong_pass": 0,
+      "abstained": 400
+     },
+     "system": "arena-cap39@347a6bc2",
+     "seed_hash": "d6d79fadc8f86de04a939f583b88e9bb44df38f7ed9493d247fd22393ddbb3cc"
+    },
+    "candidate": {
+     "determination": "candidate_acquired",
+     "counts": {
+      "n": 400,
+      "fully_completed": 400,
+      "correct_pass": 400,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "seed_hash": "8963e81feb8b322b0cfcb39d1ecce9c223d032697fc5cc6e316b063985498113",
+     "transfer": {
+      "form": "T1",
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "7b015f71715bf66389ea800f77e467aa14cb90e1c60d368c9b7851adaa14de58",
+      "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+     },
+     "retention_immediate": {
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "5bd47da4745edff7042a18e559d48f2a6dbfc6c692658ed872480cb9eee18c3f",
+      "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+     }
+    },
+    "retention_status": "pending",
+    "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+    "promotion_state": "none",
+    "mechanism": "app/arena-cap40.js@sha256:d66b29a2453c72f200b7ff67da7837503c19e652875dd0b7b0f00c2a8c789813",
+    "threshold_ref": "prereg-2026-12-29-arena-cap40-game-theory#tcap",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim",
+    "disclosures": [],
+    "negative_control_rejected": true,
+    "ledger": {
+     "events": 4,
+     "head_hash": "75d6478bc1aa7afe67e1929e89f1e5210704a4f56ed6841317dd4293e8db59a1",
+     "chain_ok": true,
+     "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+    },
+    "live_write": false,
+    "card_hash": "dd21911c8f650890ef3dc43fad6d8b825945d0f2f643ad60e78ce52d443ab2e3"
+   }
+  },
+  {
+   "cap": 41,
+   "model": {
+    "card_version": 1,
+    "capability_id": "arena.cap41.optimization",
+    "valid": true,
+    "problems": [],
+    "tier": "pilot",
+    "tier_label": "PILOT TIER — not promotion-tier, not a public claim",
+    "claim_allowed": true,
+    "outcome": "acquisition",
+    "baseline": {
+     "determination": "baseline_lacked",
+     "counts": {
+      "n": 400,
+      "fully_completed": 0,
+      "correct_pass": 0,
+      "wrong_pass": 0,
+      "abstained": 400
+     },
+     "system": "arena-cap40@d66b29a2",
+     "seed_hash": "0493f0a4abf6cbdbd8347213491e79e1b3c98072e86b2d9335f887e0e2845433"
+    },
+    "candidate": {
+     "determination": "candidate_acquired",
+     "counts": {
+      "n": 400,
+      "fully_completed": 400,
+      "correct_pass": 400,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "seed_hash": "3779adc8908d3cd8bcd149a6a67325299260324b31146192fe8d55888b7bc3ec",
+     "transfer": {
+      "form": "T1",
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "e98cdc07d50fb6c72b1ca98fbc042003294d97c6b49183520007b6cd83255d21",
+      "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+     },
+     "retention_immediate": {
+      "n": 200,
+      "fully_completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0,
+      "seed_hash": "40be382405450f54f0ef8bd8004f3aaded7a8fcae7b0d47923643f6e2683a575",
+      "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+     }
+    },
+    "retention_status": "pending",
+    "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+    "promotion_state": "none",
+    "mechanism": "app/arena-cap41.js@sha256:7674d6878debda574789b76c8ff7d5558378b47232ad29ae5dacbffac3a06fd9",
+    "threshold_ref": "prereg-2026-12-29-arena-cap41-optimization#tcap",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim",
+    "disclosures": [],
+    "negative_control_rejected": true,
+    "ledger": {
+     "events": 4,
+     "head_hash": "b3f1cd2bb28f494687d653a332323ca4b9199d9fb5ccaf93d7164b313dc3dc3a",
+     "chain_ok": true,
+     "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+    },
+    "live_write": false,
+    "card_hash": "45b075ad998c0511f90988f09add705e137a9206e46ab3ddcb664d2d5d24440a"
    }
   },
   {

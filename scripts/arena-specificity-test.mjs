@@ -150,3 +150,4 @@ console.log(JSON.stringify({
   multi_decider_examples:multiExamples, wrong_examples:wrongExamples,
   gate: gatePass ? 'PASS' : 'FAIL',
 }, null, 1));
+process.exit(gatePass ? 0 : 1);

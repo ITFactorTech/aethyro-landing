@@ -26,36 +26,40 @@
   ol.steps li{margin:.45rem 0;line-height:1.5}
   .proof{font-family:var(--mono,monospace);font-size:.85rem;white-space:pre-wrap;word-break:break-word}
   .score{font-weight:700}
+  .card h2{font-size:1.17em}
+  :focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){.meter>div{transition:none}}
 </style>
 </head>
 <body>
 <main class="arena-wrap">
   <section class="arena-hero">
-    <h1>🏟️ Aethyro Arena</h1>
+    <h1><span aria-hidden="true">🏟️</span> Aethyro Arena</h1>
+    <p><strong>Local draft — not public, no capability claim.</strong> <a href="./arena-index.html">All Arena draft surfaces</a> (tier labels there govern).</p>
     <p>Can you stump the checker? Give Aethyro a claim. It recomputes independently, shows every step, catches traps — or <strong>abstains</strong> instead of guessing.</p>
   </section>
 
   <section class="card" aria-label="Challenge">
     <label for="challenge"><strong>Your challenge claim</strong></label>
-    <div class="presets" id="presets"></div>
-    <input id="challenge" type="text" maxlength="500" placeholder="Try: 12 * 7 = 84" autocomplete="off"/>
-    <p style="color:var(--t3);font-size:.85rem">Supported: arithmetic (<code>12*7=84</code>), percent (<code>15% of 200 = 30</code>), area (<code>area 6 by 7 = 42</code>), pay (<code>pay 8 hours at 15 = 120</code>), speed (<code>speed 120 km in 2 h = 60</code>). Anything else → ABSTAIN.</p>
-    <button class="run" id="run">Check it</button>
+    <div class="presets" id="presets" role="group" aria-label="Preset challenges"></div>
+    <input id="challenge" type="text" maxlength="500" placeholder="Try: 12 * 7 = 84" autocomplete="off" aria-describedby="challengeHint"/>
+    <p id="challengeHint" style="color:var(--t2);font-size:.85rem">Supported: arithmetic (<code>12*7=84</code>), percent (<code>15% of 200 = 30</code>), area (<code>area 6 by 7 = 42</code>), pay (<code>pay 8 hours at 15 = 120</code>), speed (<code>speed 120 km in 2 h = 60</code>). Anything else → ABSTAIN.</p>
+    <button type="button" class="run" id="run">Check it</button>
     <span class="score" id="score" aria-live="polite"></span>
   </section>
 
   <section class="card" id="result" hidden aria-live="polite">
     <div class="verdict" id="verdict"></div>
     <p id="summary"></p>
-    <h3>Step-by-step thinking</h3>
+    <h2>Step-by-step thinking</h2>
     <ol class="steps" id="steps"></ol>
-    <h3>ABSTAIN meter</h3>
-    <div class="meter" role="meter" aria-label="Abstain meter"><div id="meterFill"></div></div>
+    <h2>ABSTAIN meter</h2>
+    <div class="meter" role="meter" aria-label="Abstain meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><div id="meterFill"></div></div>
     <p id="meterText" style="color:var(--t2)"></p>
-    <h3>Proof card</h3>
+    <h2>Proof card</h2>
     <div class="proof" id="proof"></div>
-    <button id="copyProof">Copy proof card</button>
-    <span id="copyMsg"></span>
+    <button type="button" id="copyProof">Copy proof card</button>
+    <span id="copyMsg" role="status"></span>
   </section>
 </main>
 <script src="./arena-core.js"></script>
@@ -80,6 +84,7 @@
     document.getElementById('steps').innerHTML=r.steps.map(function(s){
       return '<li><strong>'+esc(s.label)+':</strong> '+esc(s.detail)+'</li>';}).join('');
     document.getElementById('meterFill').style.width=r.abstainMeter+'%';
+    document.getElementById('meter').setAttribute('aria-valuenow',r.abstainMeter);
     document.getElementById('meterText').textContent=r.abstainMeter===100?
       '100% abstain — no verified path, no answer.':'0% abstain — fully recomputed and compared.';
     lastProof='AETHYRO ARENA PROOF\nVerdict: '+r.verdict+'\nKind: '+(r.kind||'unknown')+

@@ -1,0 +1,108 @@
+{
+ "generated_from": "app/arena-promo1-record.json@7652732e345bfd0f0095aace0a234bbcdb4d00d7402f40a1d724d57e5b621e1f",
+ "note": "Local draft rendering of the promotion-tier Promo1 ledger record. Not public, promotion none, retention pending. Public Proof Card wording/launch and any promotion require Terry taps.",
+ "model": {
+  "card_version": 1,
+  "capability_id": "arena.promo1.two_step_percent",
+  "valid": true,
+  "problems": [],
+  "tier": "promotion",
+  "tier_label": "PROMOTION TIER — Terry-held seed custody, reveal_verified against pre-scoring commitment; not public, promotion: none",
+  "claim_allowed": true,
+  "outcome": "acquisition",
+  "baseline": {
+   "determination": "baseline_lacked",
+   "counts": {
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400
+   },
+   "system": "arena-core",
+   "seed_hash": null,
+   "set_hash": "1420d5fc88c2fa9a2482d56c306f1ab36387a9cfd6b2b4f5ec44a7fb1b7f3552",
+   "components": "5/6 clearly_failed, wrong_pass possessed"
+  },
+  "candidate": {
+   "determination": "candidate_acquired",
+   "counts": {
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "seed_hash": null,
+   "transfer": {
+    "form": "T1",
+    "n": 200,
+    "fully_completed": 200,
+    "correct_pass": 200,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "set_hash": "f5ec5a7fef379f9e02a93ffeee9a6e39866873ebd0bea4b0c654a55411f9dae8",
+    "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+   },
+   "retention_immediate": {
+    "form": "T0",
+    "n": 200,
+    "fully_completed": 200,
+    "correct_pass": 200,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "set_hash": "b3763c712fb72997ff3fb637fb463ea6044d687d531bbe2b60c7dd9ab72e0b79",
+    "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+   },
+   "set_hash": "f099ff3f92065bcca87ef07b0c1ce712fdb6ea5e1013a8a55c30b089e15e4a3e",
+   "components": "6/6 possessed"
+  },
+  "retention_status": "pending",
+  "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+  "promotion_state": "none",
+  "mechanism": "app/arena-cap1.js@sha256:688f09ac19ea7026aeecf4e5505c89143e5d79df1b0c3b9b1df45249be95f07c",
+  "threshold_ref": "prereg-2026-12-29-arena-promo1-custody#tcap",
+  "ceiling": "promotion-tier custody claim, bounded deterministic family arena.promo1.two_step_percent; not general intelligence, no public claim, no live promotion",
+  "disclosures": [
+   {
+    "kind": "lost_seed_commitment_superseded",
+    "detail": {
+     "original_commitment": "c7df0bb825686338f648eb5c715c7545dfb06c1a67ad6b917f80eff8ebaa3a51",
+     "original_entry_hash": "0ee72308cc173edd558d6a5fc4dacfed233496b81d027c01c003b9a0c71a2f95",
+     "original_timestamp": "2026-12-29T21:40:00-05:00",
+     "reason": "seed_lost_before_scoring_saved_name_unknown",
+     "original_scoring_run": false,
+     "original_seed_revealed": false,
+     "note": "Original commitment superseded before any scoring; no tasks generated from it. Frozen candidate/baseline/generator/scorer hashes unchanged."
+    }
+   },
+   {
+    "kind": "windows_entry_guard_defect",
+    "detail": "Frozen scorer entry guard import.meta.url === file://+argv[1] never matches on Windows paths; main block never ran in prior attempts, silent empty output, no tasks generated or scored. Terry ran a local wrapper importing frozen runScoring and verifying reveal via frozen custody before scoring. Frozen files/hashes unchanged (manifest verified OK on Terry machine; hashes re-verified locally).",
+    "occurrences": 3
+   }
+  ],
+  "negative_control_rejected": true,
+  "ledger": {
+   "events": 4,
+   "head_hash": "7652732e345bfd0f0095aace0a234bbcdb4d00d7402f40a1d724d57e5b621e1f",
+   "chain_ok": true,
+   "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+  },
+  "live_write": false,
+  "custody": {
+   "option": "terry_held_seed",
+   "context": "arena.promo1.two_step_percent:scoring-v1",
+   "seed_commitment": "4e3a281b28d133cb36a06621c59136ddeebab5ecb4e16f4ff466e7ac7cc9ae42",
+   "commitment_received": "2026-12-30T10:42:07-05:00",
+   "seed_seen_by_mira": false,
+   "reveal_verified": true,
+   "scoring_run": true,
+   "scoring_run_locally_by": "terry",
+   "scoring_timestamp": "2026-12-30T10:57:00-05:00",
+   "commitments_match": true
+  },
+  "card_hash": "62fdb74c3f78499ca71660d6957f300c0cd5075c043adb7dc78ef463bf80556c"
+ },
+ "text": "[PROMOTION TIER — Terry-held seed custody, reveal_verified against pre-scoring commitment; not public, promotion: none]\narena.promo1.two_step_percent\nOutcome: acquisition (promotion tier)\nBaseline: baseline_lacked — 0/400 fully completed, wrong-PASS 0, abstained 400\nCandidate: candidate_acquired — 400/400 fully completed, wrong-PASS 0, abstained 0\nTransfer: 200/200, wrong-PASS 0\nRetention (immediate): 200/200, wrong-PASS 0\nCustody: terry_held_seed, seed_seen_by_mira=false, commitment 4e3a281b28d133cb36a06621c59136ddeebab5ecb4e16f4ff466e7ac7cc9ae42 received 2026-12-30T10:42:07-05:00\nScoring: run locally by terry at 2026-12-30T10:57:00-05:00; reveal_verified=true (seed reveal checked against the pre-scoring commitment; custody only, nothing broader)\nRetention: pending — retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked\nPromotion: none\nDisclosure lost_seed_commitment_superseded: {\"note\":\"Original commitment superseded before any scoring; no tasks generated from it. Frozen candidate/baseline/generator/scorer hashes unchanged.\",\"original_commitment\":\"c7df0bb825686338f648eb5c715c7545dfb06c1a67ad6b917f80eff8ebaa3a51\",\"original_entry_hash\":\"0ee72308cc173edd558d6a5fc4dacfed233496b81d027c01c003b9a0c71a2f95\",\"original_scoring_run\":false,\"original_seed_revealed\":false,\"original_timestamp\":\"2026-12-29T21:40:00-05:00\",\"reason\":\"seed_lost_before_scoring_saved_name_unknown\"}\nDisclosure windows_entry_guard_defect (recorded in 3 ledger events): Frozen scorer entry guard import.meta.url === file://+argv[1] never matches on Windows paths; main block never ran in prior attempts, silent empty output, no tasks generated or scored. Terry ran a local wrapper importing frozen runScoring and verifying reveal via frozen custody before scoring. Frozen files/hashes unchanged (manifest verified OK on Terry machine; hashes re-verified locally).\nCeiling: promotion-tier custody claim, bounded deterministic family arena.promo1.two_step_percent; not general intelligence, no public claim, no live promotion\nledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)\nCard hash: 62fdb74c3f78499ca71660d6957f300c0cd5075c043adb7dc78ef463bf80556c · local draft, not public"
+}

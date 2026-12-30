@@ -1,0 +1,253 @@
+{
+ "record": "arena.promo1.two_step_percent",
+ "tier": "promotion",
+ "status": "scoring_complete_acquisition_recorded_retention_pending_promotion_none_retention24h_commitment_recorded",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.promo1.two_step_percent",
+   "payload": {
+    "family": "arena.promo1.two_step_percent",
+    "threshold_ref": "prereg-2026-12-29-arena-promo1-custody#tcap",
+    "mechanism": "app/arena-cap1.js@sha256:688f09ac19ea7026aeecf4e5505c89143e5d79df1b0c3b9b1df45249be95f07c",
+    "baseline": "app/arena-core.js@sha256:453607ae842a09becf188a07184bc90a3825ce02c997eff27ddbfdb33c18815c",
+    "generator": "scripts/arena-first-capability.mjs@sha256:0c05e6edff9c9bcf0f54960aeef91fecfb866dda662b4b3d6b7bd96b4b0ee0bd",
+    "scorer": "scripts/arena-promo1.mjs@sha256:eb42bdd8c294678b2ee0abf64197c9cae3d38c1a14c1082428e5a4f4c9d835ef",
+    "tier": "promotion",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b",
+    "custody": {
+     "option": "terry_held_seed",
+     "context": "arena.promo1.two_step_percent:scoring-v1",
+     "seed_commitment": "4e3a281b28d133cb36a06621c59136ddeebab5ecb4e16f4ff466e7ac7cc9ae42",
+     "commitment_received": "2026-12-30T10:42:07-05:00",
+     "commitment_format_verified": "64-char lowercase hex",
+     "seed_seen_by_mira": false,
+     "scoring_run": false,
+     "scoring_mode": "terry_runs_locally_seed_never_reaches_mira_output_counts_set_hashes_only"
+    },
+    "supersedes": {
+     "original_commitment": "c7df0bb825686338f648eb5c715c7545dfb06c1a67ad6b917f80eff8ebaa3a51",
+     "original_entry_hash": "0ee72308cc173edd558d6a5fc4dacfed233496b81d027c01c003b9a0c71a2f95",
+     "original_timestamp": "2026-12-29T21:40:00-05:00",
+     "reason": "seed_lost_before_scoring_saved_name_unknown",
+     "original_scoring_run": false,
+     "original_seed_revealed": false,
+     "note": "Original commitment superseded before any scoring; no tasks generated from it. Frozen candidate/baseline/generator/scorer hashes unchanged."
+    }
+   },
+   "timestamp": "2026-12-30T10:42:07-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "39ccb74cc6b10e986b3424efb0beb1c068ed17c1bc6e7f390f86256422ed3720",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.promo1.two_step_percent",
+   "payload": {
+    "determination": "baseline_lacked",
+    "system": "arena-core",
+    "form": "T0",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "completed": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "set_hash": "1420d5fc88c2fa9a2482d56c306f1ab36387a9cfd6b2b4f5ec44a7fb1b7f3552",
+    "components": "5/6 clearly_failed, wrong_pass possessed",
+    "tier": "promotion",
+    "custody": {
+     "option": "terry_held_seed",
+     "context": "arena.promo1.two_step_percent:scoring-v1",
+     "seed_commitment": "4e3a281b28d133cb36a06621c59136ddeebab5ecb4e16f4ff466e7ac7cc9ae42",
+     "reveal_verified": true,
+     "seed_seen_by_mira": false,
+     "scoring_run": true,
+     "scoring_run_locally_by": "terry",
+     "scoring_timestamp": "2026-12-30T10:57:00-05:00"
+    },
+    "execution": {
+     "windows_entry_guard_defect": "Frozen scorer entry guard import.meta.url === file://+argv[1] never matches on Windows paths; main block never ran in prior attempts, silent empty output, no tasks generated or scored. Terry ran a local wrapper importing frozen runScoring and verifying reveal via frozen custody before scoring. Frozen files/hashes unchanged (manifest verified OK on Terry machine; hashes re-verified locally)."
+    }
+   },
+   "timestamp": "2026-12-30T10:57:00-05:00",
+   "prev_hash": "39ccb74cc6b10e986b3424efb0beb1c068ed17c1bc6e7f390f86256422ed3720",
+   "entry_hash": "a4fb50545478ded61f939b1ff5dbf83ec10f2d0f9e1d4fa092deb11cf25a1442",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.promo1.two_step_percent",
+   "payload": {
+    "determination": "candidate_acquired",
+    "system": "arena-cap1",
+    "form": "T0",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "completed": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "set_hash": "f099ff3f92065bcca87ef07b0c1ce712fdb6ea5e1013a8a55c30b089e15e4a3e",
+    "components": "6/6 possessed",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "f5ec5a7fef379f9e02a93ffeee9a6e39866873ebd0bea4b0c654a55411f9dae8",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    },
+    "retention_immediate": {
+     "form": "T0",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "b3763c712fb72997ff3fb637fb463ea6044d687d531bbe2b60c7dd9ab72e0b79",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    },
+    "tier": "promotion",
+    "custody": {
+     "option": "terry_held_seed",
+     "context": "arena.promo1.two_step_percent:scoring-v1",
+     "seed_commitment": "4e3a281b28d133cb36a06621c59136ddeebab5ecb4e16f4ff466e7ac7cc9ae42",
+     "reveal_verified": true,
+     "seed_seen_by_mira": false,
+     "scoring_run": true,
+     "scoring_run_locally_by": "terry",
+     "scoring_timestamp": "2026-12-30T10:57:00-05:00"
+    },
+    "execution": {
+     "windows_entry_guard_defect": "Frozen scorer entry guard import.meta.url === file://+argv[1] never matches on Windows paths; main block never ran in prior attempts, silent empty output, no tasks generated or scored. Terry ran a local wrapper importing frozen runScoring and verifying reveal via frozen custody before scoring. Frozen files/hashes unchanged (manifest verified OK on Terry machine; hashes re-verified locally)."
+    }
+   },
+   "timestamp": "2026-12-30T10:57:00-05:00",
+   "prev_hash": "a4fb50545478ded61f939b1ff5dbf83ec10f2d0f9e1d4fa092deb11cf25a1442",
+   "entry_hash": "5c7a906a631b13c18d9a5fe4bb65d1d6b74446e526cdf68885248042fc9bc3cb",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.promo1.two_step_percent",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "promotion",
+    "retention_status": "pending",
+    "retention_checkpoints": "24h/7d/30d pending wall-clock, fresh Terry-held seed+commitment each",
+    "promotion": "none_separate_terry_tap",
+    "ceiling": "promotion-tier custody claim, bounded deterministic family arena.promo1.two_step_percent; not general intelligence, no public claim, no live promotion",
+    "execution": {
+     "windows_entry_guard_defect": "Frozen scorer entry guard import.meta.url === file://+argv[1] never matches on Windows paths; main block never ran in prior attempts, silent empty output, no tasks generated or scored. Terry ran a local wrapper importing frozen runScoring and verifying reveal via frozen custody before scoring. Frozen files/hashes unchanged (manifest verified OK on Terry machine; hashes re-verified locally)."
+    }
+   },
+   "timestamp": "2026-12-30T10:57:00-05:00",
+   "prev_hash": "5c7a906a631b13c18d9a5fe4bb65d1d6b74446e526cdf68885248042fc9bc3cb",
+   "entry_hash": "7652732e345bfd0f0095aace0a234bbcdb4d00d7402f40a1d724d57e5b621e1f",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.promo1.two_step_percent",
+    "payload": {},
+    "timestamp": "2026-12-30T10:57:00-05:00",
+    "prev_hash": "7652732e345bfd0f0095aace0a234bbcdb4d00d7402f40a1d724d57e5b621e1f"
+   },
+   "payload_hash": "5b746261a9ff0c40a233e5a0782ad640ce5dea0744baa4ae6ea8acddf0497f2b",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "superseded_events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.promo1.two_step_percent",
+   "payload": {
+    "family": "arena.promo1.two_step_percent",
+    "threshold_ref": "prereg-2026-12-29-arena-promo1-custody#tcap",
+    "mechanism": "app/arena-cap1.js@sha256:688f09ac19ea7026aeecf4e5505c89143e5d79df1b0c3b9b1df45249be95f07c",
+    "baseline": "app/arena-core.js@sha256:453607ae842a09becf188a07184bc90a3825ce02c997eff27ddbfdb33c18815c",
+    "generator": "scripts/arena-first-capability.mjs@sha256:0c05e6edff9c9bcf0f54960aeef91fecfb866dda662b4b3d6b7bd96b4b0ee0bd",
+    "scorer": "scripts/arena-promo1.mjs@sha256:eb42bdd8c294678b2ee0abf64197c9cae3d38c1a14c1082428e5a4f4c9d835ef",
+    "tier": "promotion",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b",
+    "custody": {
+     "option": "terry_held_seed",
+     "context": "arena.promo1.two_step_percent:scoring-v1",
+     "seed_commitment": "c7df0bb825686338f648eb5c715c7545dfb06c1a67ad6b917f80eff8ebaa3a51",
+     "commitment_received": "2026-12-29T21:40:00-05:00",
+     "commitment_format_verified": "64-char lowercase hex",
+     "seed_seen_by_mira": false,
+     "scoring_run": false,
+     "scoring_mode": "terry_runs_locally_seed_never_reaches_mira_output_counts_set_hashes_only"
+    }
+   },
+   "timestamp": "2026-12-29T21:40:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "0ee72308cc173edd558d6a5fc4dacfed233496b81d027c01c003b9a0c71a2f95",
+   "hash_alg": "sha256"
+  }
+ ],
+ "state": {
+  "capability_id": "arena.promo1.two_step_percent",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.promo1.two_step_percent",
+  "threshold_ref": "prereg-2026-12-29-arena-promo1-custody#tcap",
+  "mechanism": "app/arena-cap1.js@sha256:688f09ac19ea7026aeecf4e5505c89143e5d79df1b0c3b9b1df45249be95f07c"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "negative_control_rejected": true,
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ },
+ "retention_commitments": [
+  {
+   "checkpoint": "retention-24h",
+   "context": "arena.promo1.two_step_percent:retention-24h-v1",
+   "seed_commitment": "a15303e2f7b213692c3d97628c59295f2b01a61ebdb822ab40dc873de03b7388",
+   "commitment_received": "2026-12-30T13:17:42-05:00",
+   "commitment_format_verified": "64-char lowercase hex",
+   "seed_seen_by_mira": false,
+   "scoring_at": "2026-12-30T10:57:00-05:00",
+   "due_at": "2026-12-31T10:57:00-05:00",
+   "checkpoint_run": false,
+   "retention_status": "pending",
+   "note": "Fresh Terry-held seed for this checkpoint only; scoring seed not reused. Run at/after due time via Windows-safe retention harness; early run refused, not burned."
+  }
+ ]
+}

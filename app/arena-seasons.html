@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Arena Seasons — DRAFT (synthetic)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 44rem; padding: 0 1rem; }
+  .banner { border: 2px solid #b00; padding: .75rem 1rem; font-weight: 600; }
+  .ceiling { background: #f4f4f4; padding: .75rem 1rem; font-size: .9rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: .4rem .6rem; text-align: left; }
+  code { font-size: .8rem; word-break: break-all; }
+  .tablewrap { overflow-x: auto; }
+  pre { overflow-x: auto; }
+  :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+<p class="banner">DRAFT — SYNTHETIC FIXTURE. Local only, not public, no real
+participants, no real scoring, no promotion. <a href="./arena-index.html">All Arena draft surfaces</a>.</p>
+<h1>Arena Seasons + Leaderboard</h1>
+<p class="ceiling" id="ceiling" role="status">Loading…</p>
+<div id="boards" aria-live="polite"></div>
+<h2>Engagement (separate ledger — never scores)</h2>
+<pre id="engagement" aria-label="Engagement summary (JSON)">Loading…</pre>
+</main>
+<script>
+fetch('arena-seasons.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
+  document.getElementById('ceiling').textContent = d.notice;
+  const esc = s => String(s).replace(/[&<>"]/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  document.getElementById('boards').innerHTML = ['pilot','promotion'].map(tier => {
+    const b = d.boards[tier];
+    const rows = b.entries.map(e =>
+      `<tr><td>${e.rank}</td><td><code>${esc(e.identity_id)}</code></td>` +
+      `<td>${e.score}</td><td>${e.passes}</td><td>${e.fails}</td><td>${e.abstains}</td></tr>`).join('');
+    return `<h2>${esc(d.season.season_id)} — ${tier} board (${esc(b.status)})</h2>` +
+      `<p>Rules hash <code>${esc(b.rules_hash)}</code><br>Board hash <code>${esc(b.board_hash)}</code></p>` +
+      `<div class="tablewrap" tabindex="0" role="region" aria-label="${tier} leaderboard table"><table><caption>${esc(d.season.season_id)} — ${tier} board</caption><tr><th scope="col">Rank</th><th scope="col">Identity (pseudonymous)</th><th scope="col">Score</th>` +
+      `<th scope="col">Pass</th><th scope="col">Fail</th><th scope="col">Abstain</th></tr>${rows}</table></div>` +
+      `<p>Rejected receipts: ${d.rejected[tier].map(r => esc(r.reason)).join('; ') || 'none'}</p>`;
+  }).join('');
+  document.getElementById('engagement').textContent =
+    JSON.stringify(d.engagement_summary, null, 2);
+}).catch(e => { document.getElementById('ceiling').textContent = 'Failed to load arena-seasons.json (' + e + '). This draft page must be served over local HTTP (e.g. python3 -m http.server in the repo root, then open /app/arena-seasons.html); browsers block fetch() from file:// pages.'; });
+</script>
+</body>
+</html>

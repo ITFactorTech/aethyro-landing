@@ -3,9 +3,13 @@
 // Prereg: prereg-2026-12-29-arena-proof-card-cap11-logarithms.md Arm A.
 // Design: aethyro-arena-proof-card-design-2026-12-29.md
 // Rules: tier label derives from the record, never the outcome; the word
-// VERIFIED never appears unqualified; failures/defects are rendered, not
-// hidden; incomplete/invalid records fail closed and refuse the claim.
-// A card adds no claim the record does not contain.
+// VERIFIED never appears unqualified (promotion tier may state the
+// qualified reveal_verified custody fact, nothing broader); failures/
+// defects are rendered, not hidden; incomplete/invalid records fail
+// closed and refuse the claim. A card adds no claim the record lacks.
+// Promo1 extension prereg: prereg-2026-12-30-arena-promo1-proof-card.md
+// (custody story, superseded-commitment + execution-defect disclosures,
+// fail-closed promotion custody gates; pilot models unchanged).
 (function (root) {
   'use strict';
 
@@ -63,17 +67,69 @@
     var outcome = (out && out.payload && out.payload.outcome) || null;
     if (!outcome) problems.push('outcome_missing');
 
+    // Custody projection (only when the record carries it, so pilot
+    // models/hashes are unchanged). Never project a seed value.
+    var rp = (rec && rec.payload) || {};
+    var bp = (base && base.payload) || {};
+    var cp0 = (cand && cand.payload) || {};
+    var custody = null;
+    if (rp.custody || bp.custody || cp0.custody) {
+      var rc = rp.custody || {}, bc = bp.custody || {}, cc = cp0.custody || {};
+      custody = {
+        option: rc.option || bc.option || cc.option || null,
+        context: rc.context || bc.context || cc.context || null,
+        seed_commitment: rc.seed_commitment || null,
+        commitment_received: rc.commitment_received || null,
+        seed_seen_by_mira: (bc.seed_seen_by_mira != null ? bc.seed_seen_by_mira
+          : (cc.seed_seen_by_mira != null ? cc.seed_seen_by_mira : rc.seed_seen_by_mira)),
+        reveal_verified: bc.reveal_verified === true && cc.reveal_verified === true,
+        scoring_run: bc.scoring_run === true && cc.scoring_run === true,
+        scoring_run_locally_by: bc.scoring_run_locally_by || cc.scoring_run_locally_by || null,
+        scoring_timestamp: bc.scoring_timestamp || cc.scoring_timestamp || null,
+        commitments_match: !!rc.seed_commitment &&
+          rc.seed_commitment === bc.seed_commitment &&
+          rc.seed_commitment === cc.seed_commitment
+      };
+    }
+    // Promotion tier is a custody claim: fail closed without it.
+    if (tier === 'promotion') {
+      if (!custody) problems.push('promotion_custody_missing');
+      else {
+        if (!custody.commitments_match) problems.push('promotion_commitment_mismatch');
+        if (!custody.reveal_verified) problems.push('promotion_reveal_not_verified');
+        if (custody.seed_seen_by_mira !== false) problems.push('promotion_seed_seen_by_mira');
+        if (!custody.scoring_run) problems.push('promotion_scoring_not_run');
+      }
+      if (!(out && out.payload && out.payload.ceiling)) problems.push('promotion_ceiling_missing');
+    }
+
     var valid = problems.length === 0;
     var tierLabel, claimAllowed = valid;
     if (!valid) tierLabel = 'INCOMPLETE / INVALID RECORD — no claim';
     else if (tier === 'pilot') tierLabel = 'PILOT TIER — not promotion-tier, not a public claim';
-    else if (tier === 'promotion') tierLabel = 'PROMOTION TIER — see ledger for custody and approvals';
+    else if (tier === 'promotion') tierLabel = 'PROMOTION TIER — Terry-held seed custody, reveal_verified against pre-scoring commitment; not public, promotion: ' +
+      ((state && state.promotion_state) || 'none');
     else { tierLabel = 'UNVERIFIED TIER — no claim'; claimAllowed = false; }
 
-    var cp = (cand && cand.payload) || {};
+    var cp = cp0;
     var disclosures = [];
     if (cp.iteration1_fail) disclosures.push({ kind: 'iteration1_fail', detail: cp.iteration1_fail });
     if (cp.generator_defect) disclosures.push({ kind: 'generator_defect', detail: cp.generator_defect });
+    if (rp.supersedes) disclosures.push({ kind: 'lost_seed_commitment_superseded', detail: rp.supersedes });
+    // Execution defects, deduplicated across events with occurrence count.
+    var execSeen = {};
+    ((record && record.events) || []).forEach(function (e) {
+      var ex = e && e.payload && e.payload.execution;
+      if (!ex) return;
+      Object.keys(ex).forEach(function (k) {
+        var key = k + '\n' + ex[k];
+        if (execSeen[key]) execSeen[key].occurrences++;
+        else {
+          var d = { kind: k, detail: ex[k], occurrences: 1 };
+          execSeen[key] = d; disclosures.push(d);
+        }
+      });
+    });
 
     var m = {
       card_version: 1,
@@ -110,6 +166,11 @@
       },
       live_write: false
     };
+    if (custody) m.custody = custody;
+    if (m.baseline && bp.set_hash) m.baseline.set_hash = bp.set_hash;
+    if (m.baseline && bp.components) m.baseline.components = bp.components;
+    if (m.candidate && cp.set_hash) m.candidate.set_hash = cp.set_hash;
+    if (m.candidate && cp.components) m.candidate.components = cp.components;
     m.card_hash = sha256(canonical(m));
     return m;
   }
@@ -130,7 +191,7 @@
     var h = '<article class="proof-card" data-capability="' + esc(m.capability_id) +
       '" data-tier="' + esc(m.tier || 'unknown') + '">';
     h += '<header><div class="pc-tier">' + esc(m.tier_label) + '</div>';
-    h += '<h3>' + esc(m.capability_id || 'unknown capability') + '</h3>';
+    h += '<h2>' + esc(m.capability_id || 'unknown capability') + '</h2>';
     h += '<div class="pc-outcome">' + (m.claim_allowed
       ? 'Outcome: ' + esc(m.outcome) + ' (' + esc(m.tier) + ' tier)'
       : 'No capability claim — record does not support one') + '</div></header>';
@@ -156,11 +217,29 @@
             ? ' (' + m.candidate.retention_immediate.note + ')' : ''));
       }
     }
+    if (m.baseline && m.baseline.set_hash) h += line('Baseline set hash', m.baseline.set_hash);
+    if (m.baseline && m.baseline.components) h += line('Baseline components', m.baseline.components);
+    if (m.candidate && m.candidate.set_hash) h += line('Candidate set hash', m.candidate.set_hash);
+    if (m.candidate && m.candidate.components) h += line('Candidate components', m.candidate.components);
+    if (m.custody) {
+      h += line('Custody', m.custody.option + ' — seed held by Terry, never seen by Mira' +
+        ' (seed_seen_by_mira=' + m.custody.seed_seen_by_mira + ')');
+      h += line('Custody context', m.custody.context);
+      h += line('Seed commitment (pre-scoring)', m.custody.seed_commitment);
+      h += line('Commitment received', m.custody.commitment_received);
+      h += line('Scoring', 'run locally by ' + m.custody.scoring_run_locally_by +
+        ' at ' + m.custody.scoring_timestamp + '; counts/set hashes only returned');
+      h += line('reveal_verified', String(m.custody.reveal_verified) +
+        ' — seed reveal checked against the pre-scoring commitment above; ' +
+        'this qualifies the custody of the sets, nothing broader');
+    }
     h += line('Retention status', m.retention_status);
     h += line('Retention note', m.retention_note);
     h += line('Promotion', m.promotion_state);
     m.disclosures.forEach(function (d) {
-      h += line('Disclosure: ' + d.kind, canonical(d.detail));
+      h += line('Disclosure: ' + d.kind + (d.occurrences > 1
+        ? ' (recorded in ' + d.occurrences + ' ledger events)' : ''),
+        typeof d.detail === 'string' ? d.detail : canonical(d.detail));
     });
     h += line('Mechanism', m.mechanism);
     h += line('Threshold', m.threshold_ref);
@@ -187,9 +266,23 @@
     if (m.candidate && m.candidate.transfer)
       lines.push('Transfer: ' + m.candidate.transfer.fully_completed + '/' + m.candidate.transfer.n +
         ', wrong-PASS ' + m.candidate.transfer.wrong_pass);
+    if (m.candidate && m.candidate.retention_immediate)
+      lines.push('Retention (immediate): ' + m.candidate.retention_immediate.fully_completed + '/' +
+        m.candidate.retention_immediate.n + ', wrong-PASS ' + m.candidate.retention_immediate.wrong_pass);
+    if (m.custody) {
+      lines.push('Custody: ' + m.custody.option + ', seed_seen_by_mira=' + m.custody.seed_seen_by_mira +
+        ', commitment ' + m.custody.seed_commitment + ' received ' + m.custody.commitment_received);
+      lines.push('Scoring: run locally by ' + m.custody.scoring_run_locally_by + ' at ' +
+        m.custody.scoring_timestamp + '; reveal_verified=' + m.custody.reveal_verified +
+        ' (seed reveal checked against the pre-scoring commitment; custody only, nothing broader)');
+    }
     lines.push('Retention: ' + m.retention_status + (m.retention_note ? ' — ' + m.retention_note : ''));
     lines.push('Promotion: ' + m.promotion_state);
-    m.disclosures.forEach(function (d) { lines.push('Disclosure ' + d.kind + ': ' + canonical(d.detail)); });
+    m.disclosures.forEach(function (d) {
+      lines.push('Disclosure ' + d.kind + (d.occurrences > 1
+        ? ' (recorded in ' + d.occurrences + ' ledger events)' : '') + ': ' +
+        (typeof d.detail === 'string' ? d.detail : canonical(d.detail)));
+    });
     if (m.ceiling) lines.push('Ceiling: ' + m.ceiling);
     lines.push(m.ledger.chain_note);
     lines.push('Card hash: ' + m.card_hash + ' · local draft, not public');
