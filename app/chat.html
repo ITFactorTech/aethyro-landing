@@ -878,7 +878,7 @@ I often need help with: client quotes, contract review, business Instagram posts
       <div id="memoryFactGrid" class="intel-fact-grid"><p style="font-size:.75rem;color:var(--t3)">Loading…</p></div>
       <hr class="intel-divider">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
-        <p class="intel-section-title" style="margin:0">Recent Conversation Memory</p>
+        <p class="intel-section-title" style="margin:0" id="memoryListHeader">Recent Conversation Memory</p>
         <button class="intel-clear-all" id="clearMemsBtn">Clear all</button>
       </div>
       <p style="font-size:.78rem;color:var(--t2);margin-bottom:.75rem;line-height:1.55">The last few turns embedded into semantic memory — retrieved to give Aethyro longer context.</p>
@@ -1369,19 +1369,27 @@ I often need help with: client quotes, contract review, business Instagram posts
 
   /* ── Conversation list ── */
   var _allConvs=[];
+  var CONV_LIST_LIMIT=100;
+  var _convListTruncated=false;
   async function loadConversationList(){
-    var r=await supabase.from('conversations')
-      .select('id,title,updated_at')
-      .order('updated_at',{ascending:false})
-      .limit(100);
-    if(r.error){
-      /* A failed load must not read as an empty account: on first load say so in
-         the sidebar; on a refresh keep the stale list (better than blank) + toast. */
+    var r=null;
+    try{
+      r=await supabase.from('conversations')
+        .select('id,title,updated_at')
+        .order('updated_at',{ascending:false})
+        .limit(CONV_LIST_LIMIT + 1);
+    }catch(e){ r={error:e}; }
+    if(r.error||!Array.isArray(r.data)){
+      /* A failed/malformed load must not read as an empty account: on first load
+         say so in the sidebar; on a refresh keep the stale list + toast. */
       if(_allConvs.length){ showToast('Couldn\'t refresh your conversations — showing the last loaded list','err'); }
       else { $('convList').innerHTML='<p style="font-size:.75rem;color:var(--t3);text-align:center;padding:1.5rem .5rem;line-height:1.6">Couldn\'t load your conversations — check your connection and refresh.</p>'; }
       return;
     }
-    _allConvs=r.data||[];
+    /* Sentinel row: a 101st conversation proves older ones exist beyond the
+       cap, so the list must disclose truncation instead of posing as whole. */
+    _convListTruncated=r.data.length>CONV_LIST_LIMIT;
+    _allConvs=r.data.slice(0,CONV_LIST_LIMIT);
     renderConvList(_allConvs);
   }
 
@@ -1445,14 +1453,23 @@ I often need help with: client quotes, contract review, business Instagram posts
     });
   }
 
-  function renderConvList(convs){
+  function renderConvList(convs,filtered){
     var list=$('convList');
     list.innerHTML='';
     if(!convs.length){
-      list.innerHTML='<p style="font-size:.75rem;color:var(--t3);text-align:center;padding:1.5rem .5rem;line-height:1.6">No conversations yet.</p>';
-      return;
+      list.innerHTML='<p style="font-size:.75rem;color:var(--t3);text-align:center;padding:1.5rem .5rem;line-height:1.6">'
+        +(filtered ? (_convListTruncated ? 'No matches in your '+CONV_LIST_LIMIT+' most recent conversations.' : 'No matches.') : 'No conversations yet.')+'</p>';
+    } else {
+      convs.forEach(function(c){ list.appendChild(makeConvItem(c)); });
     }
-    convs.forEach(function(c){ list.appendChild(makeConvItem(c)); });
+    if(_convListTruncated){
+      var note=document.createElement('p');
+      note.style.cssText='font-size:.7rem;color:var(--t3);text-align:center;padding:.75rem .5rem;line-height:1.6';
+      note.textContent=filtered
+        ? 'Search only covers your '+CONV_LIST_LIMIT+' most recent conversations — older ones exist but aren\'t searched here.'
+        : 'Showing your '+CONV_LIST_LIMIT+' most recent conversations — older ones exist but aren\'t shown here, and search only covers these '+CONV_LIST_LIMIT+'.';
+      list.appendChild(note);
+    }
   }
 
   /* ── Conversation search (client-side filter) ── */
@@ -1464,7 +1481,7 @@ I often need help with: client quotes, contract review, business Instagram posts
       if(!q){ renderConvList(_allConvs); return; }
       renderConvList(_allConvs.filter(function(c){
         return (c.title||'').toLowerCase().includes(q);
-      }));
+      }),true);
     });
   })();
 
@@ -2950,19 +2967,24 @@ I often need help with: client quotes, contract review, business Instagram posts
   }
 
   var taskPollTimer=null;
+  var TASK_LIST_LIMIT=10;
   async function loadTasks(){
     var list=$('taskList');
     list.innerHTML='<div class="intel-loading">Loading…</div>';
-    var r=await supabase.from('agent_tasks').select('id,goal,status,result,credits_used,created_at').order('created_at',{ascending:false}).limit(10);
-    if(r.error){ list.innerHTML='<div class="intel-empty" style="padding:2.5rem 1rem">Couldn\'t load your tasks — check your connection and reopen this panel.</div>'; return; }
-    if(!r.data||!r.data.length){ list.innerHTML='<div class="intel-empty" style="padding:2.5rem 1rem"><div style="margin-bottom:.5rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.8rem;height:1.8rem"><rect x="4" y="9" width="16" height="11" rx="2"/><circle cx="9" cy="14.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="14.5" r="1.3" fill="currentColor" stroke="none"/><path d="M12 9V5"/><circle cx="12" cy="3.5" r="1.3"/></svg></div><div style="font-weight:600;color:var(--text);margin-bottom:.3rem">No tasks yet</div><div style="margin-bottom:1rem">Set a goal above and Aethyro will research, plan, and execute it step by step.</div></div>'; return; }
+    var r;
+    try{ r=await supabase.from('agent_tasks').select('id,goal,status,result,credits_used,created_at').order('created_at',{ascending:false}).limit(TASK_LIST_LIMIT + 1); }
+    catch(e){ r={error:e}; }
+    if(r.error||!Array.isArray(r.data)){ list.innerHTML='<div class="intel-empty" style="padding:2.5rem 1rem">Couldn\'t load your tasks — check your connection and reopen this panel.</div>'; return; }
+    if(!r.data.length){ list.innerHTML='<div class="intel-empty" style="padding:2.5rem 1rem"><div style="margin-bottom:.5rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.8rem;height:1.8rem"><rect x="4" y="9" width="16" height="11" rx="2"/><circle cx="9" cy="14.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="14.5" r="1.3" fill="currentColor" stroke="none"/><path d="M12 9V5"/><circle cx="12" cy="3.5" r="1.3"/></svg></div><div style="font-weight:600;color:var(--text);margin-bottom:.3rem">No tasks yet</div><div style="margin-bottom:1rem">Set a goal above and Aethyro will research, plan, and execute it step by step.</div></div>'; return; }
     list.innerHTML='';
-    var hasRunning=r.data.some(function(t){ return t.status==='running'||t.status==='pending'; });
+    var tasks=r.data.slice(0,TASK_LIST_LIMIT);
+    var tasksTruncated=r.data.length>TASK_LIST_LIMIT;
+    var hasRunning=tasks.some(function(t){ return t.status==='running'||t.status==='pending'; });
     /* sidebar badge */
     var badge=$('intelBtn').querySelector('.intel-running-badge');
     if(hasRunning&&!badge){ var b=document.createElement('span'); b.className='intel-running-badge'; $('intelBtn').appendChild(b); }
     else if(!hasRunning&&badge){ badge.remove(); }
-    r.data.forEach(function(task){
+    tasks.forEach(function(task){
       var isRunning=task.status==='running'||task.status==='pending';
       var card=document.createElement('div'); card.className='intel-card'; card.style.overflow='hidden';
       /* running shimmer bar at top */
@@ -3013,6 +3035,11 @@ I often need help with: client quotes, contract review, business Instagram posts
       }
       card.appendChild(actions); list.appendChild(card);
     });
+    if(tasksTruncated){
+      var note=document.createElement('div'); note.className='intel-empty';
+      note.textContent='Showing your '+TASK_LIST_LIMIT+' most recent tasks — older ones exist but aren\'t shown here.';
+      list.appendChild(note);
+    }
     if(hasRunning){ clearTimeout(taskPollTimer); taskPollTimer=setTimeout(loadTasks,5000); }
   }
 
@@ -3064,11 +3091,19 @@ I often need help with: client quotes, contract review, business Instagram posts
   async function loadDocuments(){
     var list=$('docList');
     list.innerHTML='<div class="intel-loading">Loading…</div>';
-    var r=await supabase.from('user_documents').select('id,name,file_type,size_bytes,chunk_count,created_at').order('created_at',{ascending:false}).limit(20);
-    if(r.error){ list.innerHTML='<div class="intel-empty" style="padding:2.5rem 1rem">Couldn\'t load your documents — check your connection and reopen this panel.</div>'; return; }
-    if(!r.data||!r.data.length){ list.innerHTML='<div class="intel-empty" style="padding:2.5rem 1rem"><div style="margin-bottom:.5rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.8rem;height:1.8rem"><path d="M3 5.5c1.5-.8 3.4-1.2 5-1.2 1.4 0 2.8.3 4 .9 1.2-.6 2.6-.9 4-.9 1.6 0 3.5.4 5 1.2v12.6c-1.5-.7-3.3-1.1-5-1.1-1.4 0-2.8.3-4 .9-1.2-.6-2.6-.9-4-.9-1.7 0-3.5.4-5 1.1V5.5Z"/><path d="M12 5.2v13.1"/></svg></div><div style="font-weight:600;color:var(--text);margin-bottom:.3rem">No documents yet</div><div style="margin-bottom:1rem">Upload PDFs, text files, or code — Aethyro will embed them for semantic retrieval in every chat.</div></div>'; return; }
+    /* Fetch one sentinel row past the display cap so truncation can
+       be disclosed instead of silently presenting the newest documents
+       as the whole knowledge base. */
+    var DOC_LIMIT=20;
+    var r;
+    try{ r=await supabase.from('user_documents').select('id,name,file_type,size_bytes,chunk_count,created_at').order('created_at',{ascending:false}).limit(DOC_LIMIT + 1); }
+    catch(e){ r={data:null,error:e}; }
+    if(r.error||!Array.isArray(r.data)){ list.innerHTML='<div class="intel-empty" style="padding:2.5rem 1rem">Couldn\'t load your documents — check your connection and reopen this panel.</div>'; return; }
+    var hasMoreDocs=r.data.length>DOC_LIMIT;
+    var docs=r.data.slice(0,DOC_LIMIT);
+    if(!docs.length){ list.innerHTML='<div class="intel-empty" style="padding:2.5rem 1rem"><div style="margin-bottom:.5rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.8rem;height:1.8rem"><path d="M3 5.5c1.5-.8 3.4-1.2 5-1.2 1.4 0 2.8.3 4 .9 1.2-.6 2.6-.9 4-.9 1.6 0 3.5.4 5 1.2v12.6c-1.5-.7-3.3-1.1-5-1.1-1.4 0-2.8.3-4 .9-1.2-.6-2.6-.9-4-.9-1.7 0-3.5.4-5 1.1V5.5Z"/><path d="M12 5.2v13.1"/></svg></div><div style="font-weight:600;color:var(--text);margin-bottom:.3rem">No documents yet</div><div style="margin-bottom:1rem">Upload PDFs, text files, or code — Aethyro will embed them for semantic retrieval in every chat.</div></div>'; return; }
     list.innerHTML='';
-    r.data.forEach(function(doc){
+    docs.forEach(function(doc){
       var icon=docTypeIcon(doc.file_type,doc.name);
       var card=document.createElement('div'); card.className='intel-card';
       card.innerHTML='<div class="intel-card-doc">'+
@@ -3095,6 +3130,11 @@ I often need help with: client quotes, contract review, business Instagram posts
       });
       actions.appendChild(delBtn); card.appendChild(actions); list.appendChild(card);
     });
+    if(hasMoreDocs){
+      var more=document.createElement('div'); more.className='intel-empty'; more.style.padding='1rem';
+      more.textContent='Showing your '+DOC_LIMIT+' most recent documents — older documents exist but aren\'t shown here.';
+      list.appendChild(more);
+    }
   }
 
   function populateChainSelect(routines){
@@ -3122,17 +3162,27 @@ I often need help with: client quotes, contract review, business Instagram posts
        so an unfiltered select('*') listed the seeded community templates here as if they were this user's own
        (with owner-only controls that silently no-op under RLS, and a "Routine complete" toast on a run that
        run-routines ignores). Community routines are rendered separately by loadCommunityRoutines(). */
-    var r=await supabase.from('user_routines').select('*').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(20);
+    /* Fetch one sentinel row past the display cap so truncation can
+       be disclosed instead of silently presenting the newest routines
+       as the whole list (chain choices use the same displayed set). */
+    var OWN_ROUTINE_LIMIT=20;
+    var r;
+    try{
+      r=await supabase.from('user_routines').select('*').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(OWN_ROUTINE_LIMIT + 1);
+    }catch(e){ r={data:null,error:e}; }
     if(seq!==routinesLoadSeq) return;
-    populateChainSelect(r.data||[]);
     /* The community gallery must load on the empty branch too: loadCommunityRoutines() used to run only at the end of
        the card loop below, so an account with zero routines of its own (every new user) left the gallery stuck on
-       "Loading…" forever once the own-routines query was filtered to the caller. */
-    if(r.error){ loadCommunityRoutines(); list.innerHTML='<div class="intel-empty" style="padding:2.5rem 1rem">Couldn\'t load your routines — check your connection and reopen this panel.</div>'; return; }
-    if(!r.data||!r.data.length){ loadCommunityRoutines(); list.innerHTML='<div class="intel-empty" style="padding:2.5rem 1rem"><div style="font-size:1.8rem;margin-bottom:.5rem">⏰</div><div style="font-weight:600;color:var(--text);margin-bottom:.3rem">No routines yet</div><div>Schedule a recurring AI task above — daily briefings, weekly reports, hourly data checks, and more.</div></div>'; return; }
+       "Loading…" forever once the own-routines query was filtered to the caller. A thrown failure or malformed
+       (non-array) payload is couldn't-load, never confirmed-empty, and must not clear existing chain choices. */
+    if(r.error||!Array.isArray(r.data)){ loadCommunityRoutines(); list.innerHTML='<div class="intel-empty" style="padding:2.5rem 1rem">Couldn\'t load your routines — check your connection and reopen this panel.</div>'; return; }
+    var hasMoreRoutines=r.data.length>OWN_ROUTINE_LIMIT;
+    var routines=r.data.slice(0,OWN_ROUTINE_LIMIT);
+    populateChainSelect(routines);
+    if(!routines.length){ loadCommunityRoutines(); list.innerHTML='<div class="intel-empty" style="padding:2.5rem 1rem"><div style="font-size:1.8rem;margin-bottom:.5rem">⏰</div><div style="font-weight:600;color:var(--text);margin-bottom:.3rem">No routines yet</div><div>Schedule a recurring AI task above — daily briefings, weekly reports, hourly data checks, and more.</div></div>'; return; }
     list.innerHTML='';
     var routineNameById={};
-    r.data.forEach(function(rt){ routineNameById[rt.id]=rt.name; });
+    routines.forEach(function(rt){ routineNameById[rt.id]=rt.name; });
 
     /* Recent run history -- lets a card show "ran fine 10 times, skipped
        once" instead of only the single last_result string, which an
@@ -3142,19 +3192,33 @@ I often need help with: client quotes, contract review, business Instagram posts
        exactly the most recent few per routine). */
     var runLogByRoutine={};
     var runLogFailed=false;
-    var routineIds=r.data.map(function(rt){ return rt.id; });
+    var runLogTruncated=false;
+    var routineIds=routines.map(function(rt){ return rt.id; });
     if(routineIds.length){
-      var logRes=await supabase.from('routine_run_log').select('routine_id,status,detail,ran_at').in('routine_id',routineIds).order('ran_at',{ascending:false}).limit(200);
+      /* One shared window across every displayed routine: fetch a
+         sentinel row past the cap so truncation can be disclosed --
+         a busy routine can consume the whole window and starve the
+         others into a false "No run history yet." Rows are
+         newest-first, so a routine grouped with 5 rows still has
+         its true newest 5; truncation only hides older rows. */
+      var RUN_LOG_LIMIT=200;
+      var logRes;
+      try{ logRes=await supabase.from('routine_run_log').select('routine_id,status,detail,ran_at').in('routine_id',routineIds).order('ran_at',{ascending:false}).limit(RUN_LOG_LIMIT + 1); }
+      catch(e){ logRes={data:null,error:e}; }
       if(seq!==routinesLoadSeq) return;
-      /* A failed log query must not render as "No run history yet." on every card. */
-      if(logRes.error) runLogFailed=true;
-      (logRes.data||[]).forEach(function(row){
-        if(!runLogByRoutine[row.routine_id]) runLogByRoutine[row.routine_id]=[];
-        if(runLogByRoutine[row.routine_id].length<5) runLogByRoutine[row.routine_id].push(row);
-      });
+      /* A failed, thrown, or malformed log query must not render as
+         "No run history yet." on every card, nor strand the panel. */
+      if(logRes.error||!Array.isArray(logRes.data)) runLogFailed=true;
+      else{
+        runLogTruncated=logRes.data.length>RUN_LOG_LIMIT;
+        logRes.data.slice(0,RUN_LOG_LIMIT).forEach(function(row){
+          if(!runLogByRoutine[row.routine_id]) runLogByRoutine[row.routine_id]=[];
+          if(runLogByRoutine[row.routine_id].length<5) runLogByRoutine[row.routine_id].push(row);
+        });
+      }
     }
 
-    r.data.forEach(function(rt){
+    routines.forEach(function(rt){
       var card=document.createElement('div'); card.className='intel-card';
       var lastRun=rt.last_run_at?timeAgo(new Date(rt.last_run_at)):'Never run';
       var runLog=runLogByRoutine[rt.id]||[];
@@ -3183,14 +3247,18 @@ I often need help with: client quotes, contract review, business Instagram posts
         skipBadge+
         (rt.last_result?'<div class="intel-card-result" style="margin-top:.4rem">'+renderMarkdown(rt.last_result.slice(0,300))+'</div>':'');
       var historyList=document.createElement('div'); historyList.style.display='none'; historyList.style.marginTop='.5rem';
+      /* Truncated window + fewer than 5 rows for this routine: older
+         runs may exist past the loaded window, so neither the list
+         nor an empty state may claim completeness. */
+      var runLogMayHaveOlder=runLogTruncated&&runLog.length<5;
       if(runLog.length){
         historyList.innerHTML=runLog.map(function(row){
           var icon=row.status==='completed'?'<span style="color:var(--green)">✓</span>':row.status==='error'?'<span style="color:#f87171">✗</span>':'<span style="color:#f5a524">⚠</span>';
           var label=row.status==='completed'?'Ran':row.status==='error'?'Error':row.status==='skipped_monthly_cap'?'Skipped — monthly cap reached':'Skipped — no credits';
           return '<div style="display:flex;gap:.4rem;align-items:baseline;font-size:.72rem;color:var(--t3);padding:.2rem 0;border-bottom:1px solid var(--b2)">'+icon+'<span style="color:var(--text)">'+label+'</span><span style="margin-left:auto">'+timeAgo(new Date(row.ran_at))+'</span></div>';
-        }).join('');
+        }).join('')+(runLogMayHaveOlder?'<div style="font-size:.72rem;color:var(--t3);padding:.2rem 0">Older runs may exist beyond the recent window loaded here.</div>':'');
       } else {
-        historyList.innerHTML='<div style="font-size:.72rem;color:var(--t3)">'+(runLogFailed?'Couldn\'t load run history — reopen this panel to retry.':'No run history yet.')+'</div>';
+        historyList.innerHTML='<div style="font-size:.72rem;color:var(--t3)">'+(runLogFailed?'Couldn\'t load run history — reopen this panel to retry.':runLogMayHaveOlder?'No recent runs in the window loaded here — older runs may exist.':'No run history yet.')+'</div>';
       }
       var actions=document.createElement('div'); actions.className='intel-card-actions';
       var pubBtn=document.createElement('button'); pubBtn.className='intel-btn intel-btn-sm'; pubBtn.textContent=rt.is_public?'Make private':'Publish';
@@ -3272,7 +3340,7 @@ I often need help with: client quotes, contract review, business Instagram posts
       chainBtn.title='Choose a routine to run automatically after this one completes, using its result as context';
       var chainSel=document.createElement('select'); chainSel.className='intel-select'; chainSel.style.display='none'; chainSel.style.marginTop='.4rem';
       var noneOpt=document.createElement('option'); noneOpt.value=''; noneOpt.textContent='— none —'; chainSel.appendChild(noneOpt);
-      r.data.forEach(function(other){
+      routines.forEach(function(other){
         if(other.id===rt.id) return; // no self-chaining
         var opt=document.createElement('option'); opt.value=other.id; opt.textContent=other.name;
         if(rt.next_routine_id===other.id) opt.selected=true;
@@ -3309,6 +3377,12 @@ I often need help with: client quotes, contract review, business Instagram posts
       card.appendChild(historyList);
       card.appendChild(actions); list.appendChild(card);
     });
+    if(hasMoreRoutines){
+      var moreRoutines=document.createElement('div'); moreRoutines.className='intel-empty';
+      moreRoutines.style.padding='1rem';
+      moreRoutines.textContent='Showing your '+OWN_ROUTINE_LIMIT+' most recent routines — older routines exist but aren\'t shown here.';
+      list.appendChild(moreRoutines);
+    }
     loadCommunityRoutines();
   }
 
@@ -3319,23 +3393,30 @@ I often need help with: client quotes, contract review, business Instagram posts
     /* Public routines from ALL users, not just the caller — readable via the
        "routines_public_read" RLS policy (is_public = true), which is additive
        to the owner-only ALL policy and never exposes non-public rows. */
+    /* Fetch one sentinel row past the display cap so truncation can
+       be disclosed instead of silently presenting the top routines
+       as the whole gallery. */
+    var COMMUNITY_LIMIT = 20;
     var r;
     try{
       r=await supabase.from('user_routines').select('id,name,prompt,schedule,model,fork_count,user_id')
-        .eq('is_public',true).neq('user_id',session.user.id).order('fork_count',{ascending:false}).limit(20);
+        .eq('is_public',true).neq('user_id',session.user.id).order('fork_count',{ascending:false}).limit(COMMUNITY_LIMIT + 1);
     }catch(e){ r={data:null,error:e}; }
     /* A thrown failure is not an empty gallery: same couldn't-load
-       wording as a confirmed error, never stuck on Loading. */
-    if(r.error){
+       wording as a confirmed error, never stuck on Loading. A
+       malformed (non-array) payload with no error is likewise
+       couldn't-load, never confirmed-empty. */
+    if(r.error||!Array.isArray(r.data)){
       list.innerHTML='<div class="intel-empty" style="padding:2rem 1rem">Couldn\'t load the community gallery — check your connection and reopen this panel.</div>';
       return;
     }
-    if(!r.data||!r.data.length){
+    var hasMore = r.data.length > COMMUNITY_LIMIT;
+    if(!r.data.length){
       list.innerHTML='<div class="intel-empty" style="padding:2rem 1rem"><div style="margin-bottom:.4rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.5rem;height:1.5rem"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.8 2.5 4.3 5.8 4.3 9s-1.5 6.5-4.3 9c-2.8-2.5-4.3-5.8-4.3-9S9.2 5.5 12 3Z"/></svg></div><div style="font-weight:600;color:var(--text);margin-bottom:.3rem">No public routines yet</div><div>Publish one of your own routines above to be the first in the gallery.</div></div>';
       return;
     }
     list.innerHTML='';
-    r.data.forEach(function(rt){
+    r.data.slice(0, COMMUNITY_LIMIT).forEach(function(rt){
       var card=document.createElement('div'); card.className='intel-card';
       card.innerHTML=
         '<div class="intel-card-title" style="margin:0">'+intelEsc(rt.name)+'</div>'+
@@ -3367,6 +3448,12 @@ I often need help with: client quotes, contract review, business Instagram posts
       actions.appendChild(forkBtn);
       card.appendChild(actions); list.appendChild(card);
     });
+    if(hasMore){
+      var more=document.createElement('div'); more.className='intel-empty';
+      more.style.padding='1rem';
+      more.textContent='Showing the '+COMMUNITY_LIMIT+' most-forked public routines — more are in the gallery than fit here.';
+      list.appendChild(more);
+    }
   }
 
   async function loadIntegrations(){
@@ -3507,24 +3594,32 @@ I often need help with: client quotes, contract review, business Instagram posts
     /* Recent semantic memory */
     var list=$('memoryList');
     list.innerHTML='<div class="intel-loading">Loading…</div>';
-    var mr=await supabase.from('memory_embeddings').select('id,role,content,created_at').order('created_at',{ascending:false}).limit(20);
-    if(mr.error){
+    /* Fetch one sentinel row past the display cap so truncation can
+       be disclosed instead of silently presenting the newest memories
+       as the whole list (search only filters what is shown). */
+    var MEM_LIMIT=20;
+    var mr;
+    try{ mr=await supabase.from('memory_embeddings').select('id,role,content,created_at').order('created_at',{ascending:false}).limit(MEM_LIMIT + 1); }
+    catch(e){ mr={data:null,error:e}; }
+    if(mr.error||!Array.isArray(mr.data)){
       list.innerHTML='<div class="intel-empty" style="padding:2rem 1rem">Couldn\'t load your memory — check your connection and reopen this panel.</div>';
       return;
     }
-    if(!mr.data||!mr.data.length){
+    var hasMoreMems=mr.data.length>MEM_LIMIT;
+    var mems=mr.data.slice(0,MEM_LIMIT);
+    if(!mems.length){
       list.innerHTML='<div class="intel-empty" style="padding:2rem 1rem"><div style="margin-bottom:.4rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.5rem;height:1.5rem"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.8A3.5 3.5 0 0 0 7 19a3 3 0 0 0 5-2V6a3 3 0 0 0-3-2Z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 1 5.8A3.5 3.5 0 0 1 17 19a3 3 0 0 1-5-2"/></svg></div><div style="font-weight:600;color:var(--text);margin-bottom:.3rem">No memory yet</div><div>Semantic embeddings appear here after your first chat — used for long-context retrieval.</div></div>';
       return;
     }
     /* Count by role */
-    var userCount=mr.data.filter(function(m){return m.role==='user';}).length;
-    var asstCount=mr.data.filter(function(m){return m.role==='assistant';}).length;
-    var memHeader=list.previousElementSibling;
-    if(memHeader&&memHeader.tagName==='P'){
-      memHeader.innerHTML='Recent Conversation Memory <span style="font-size:.68rem;color:var(--t3);font-weight:400;margin-left:.35rem">'+userCount+' user · '+asstCount+' assistant (last 20)</span>';
+    var userCount=mems.filter(function(m){return m.role==='user';}).length;
+    var asstCount=mems.filter(function(m){return m.role==='assistant';}).length;
+    var memHeader=$('memoryListHeader');
+    if(memHeader){
+      memHeader.innerHTML='Recent Conversation Memory <span style="font-size:.68rem;color:var(--t3);font-weight:400;margin-left:.35rem">'+userCount+' user · '+asstCount+' assistant (showing '+mems.length+')</span>';
     }
     list.innerHTML='';
-    mr.data.forEach(function(mem){
+    mems.forEach(function(mem){
       var entry=document.createElement('div'); entry.className='intel-mem-entry';
       var shortContent=mem.content.length>200?mem.content.slice(0,200)+'…':mem.content;
       entry.innerHTML='<div class="intel-mem-who"><span class="intel-mem-role '+mem.role+'">'+mem.role+'</span><span class="intel-mem-time">'+timeAgo(new Date(mem.created_at))+'</span><button class="intel-fact-del intel-mem-del" title="Forget this memory">×</button></div>'+
@@ -3540,6 +3635,11 @@ I often need help with: client quotes, contract review, business Instagram posts
       });
       list.appendChild(entry);
     });
+    if(hasMoreMems){
+      var more=document.createElement('div'); more.className='intel-empty'; more.style.padding='1rem';
+      more.textContent='Showing your '+MEM_LIMIT+' most recent memories — older memories exist but aren\'t shown or searchable here.';
+      list.appendChild(more);
+    }
   }
 
   $('memorySearch').addEventListener('input', function(){

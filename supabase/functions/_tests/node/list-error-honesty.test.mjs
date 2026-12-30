@@ -23,9 +23,9 @@ t("no conflated error-or-empty condition remains in any list loader", () => {
 });
 t("tasks: error branch precedes empty state", () => {
   const s = slice("async function loadTasks", "async function loadDocuments");
-  assert.match(s, /if\(r\.error\)\{ list\.innerHTML='[^']*Couldn\\'t load your tasks/);
+  assert.match(s, /if\(r\.error\|\|!Array\.isArray\(r\.data\)\)\{ list\.innerHTML='[^']*Couldn\\'t load your tasks/);
   assert.ok(s.indexOf("Couldn't load your tasks") < s.indexOf("No tasks yet"));
-  assert.match(s, /if\(!r\.data\|\|!r\.data\.length\)\{/);
+  assert.match(s, /if\(!r\.data\.length\)\{/);
 });
 t("task steps: query error is an err toast, not 'No steps recorded yet'", () => {
   assert.match(src, /if\(sr\.error\)\{ showToast\('Couldn\\'t load steps — try again','err'\); return; \}/);
@@ -33,19 +33,19 @@ t("task steps: query error is an err toast, not 'No steps recorded yet'", () => 
 });
 t("own routines: error distinct, gallery still loads on both branches", () => {
   const s = slice("async function loadRoutines", "async function loadCommunityRoutines");
-  assert.match(s, /if\(r\.error\)\{ loadCommunityRoutines\(\); list\.innerHTML='[^']*Couldn\\'t load your routines/);
-  assert.match(s, /if\(!r\.data\|\|!r\.data\.length\)\{ loadCommunityRoutines\(\);/);
+  assert.match(s, /if\(r\.error\|\|!Array\.isArray\(r\.data\)\)\{ loadCommunityRoutines\(\); list\.innerHTML='[^']*Couldn\\'t load your routines/);
+  assert.match(s, /if\(!routines\.length\)\{ loadCommunityRoutines\(\);/);
   assert.ok(s.indexOf("Couldn't load your routines") < s.indexOf("No routines yet"));
 });
 t("community gallery: error branch precedes empty state", () => {
   const s = slice("async function loadCommunityRoutines", "async function loadIntegrations");
-  assert.match(s, /if\(r\.error\)\{\s+list\.innerHTML='[^']*Couldn\\'t load the community gallery/);
+  assert.match(s, /if\(r\.error\|\|!Array\.isArray\(r\.data\)\)\{\s+list\.innerHTML='[^']*Couldn\\'t load the community gallery/);
   assert.ok(s.indexOf("Couldn't load the community gallery") < s.indexOf("No public routines yet"));
 });
 t("memory: error branch precedes empty state", () => {
   const s = src.slice(src.indexOf("memory_embeddings"));
-  assert.match(s, /if\(mr\.error\)\{\s+list\.innerHTML='[^']*Couldn\\'t load your memory/);
+  assert.match(s, /if\(mr\.error\|\|!Array\.isArray\(mr\.data\)\)\{\s+list\.innerHTML='[^']*Couldn\\'t load your memory/);
   assert.ok(s.indexOf("Couldn't load your memory") < s.indexOf("No memory yet"));
-  assert.match(s, /if\(!mr\.data\|\|!mr\.data\.length\)\{/);
+  assert.match(s, /if\(!mems\.length\)\{/);
 });
 console.log(`list-error-honesty: ${n}/${n} PASS`);
