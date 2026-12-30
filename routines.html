@@ -143,21 +143,51 @@
     return expr;
   }
 
+  var forkInFlight = false;
   async function forkAndGo(routineId){
+    if(forkInFlight) return; /* double-click must not fork twice */
     if(!supabase){ location.href='/app/signup.html?next=chat'; return; }
-    var s = await supabase.auth.getSession();
-    var session = s.data && s.data.session;
-    if(!session){
-      location.href='/app/signup.html?next=chat';
-      return;
-    }
+    forkInFlight = true;
+    var leaving = false;
     try{
-      var r = await supabase.rpc('fork_routine', { p_routine_id: routineId });
-      if(r.error) throw r.error;
+      var s;
+      try{ s = await supabase.auth.getSession(); }
+      catch(e){ s = { error: e, data: null }; }
+      /* A session-check failure is not a confirmed logout: never bounce
+         a possibly-signed-in user to signup on an outage. */
+      if(s.error){
+        alert('Could not check whether you are signed in just now — check your connection and try again.');
+        return;
+      }
+      var session = s.data && s.data.session;
+      if(!session){
+        leaving = true;
+        location.href='/app/signup.html?next=chat';
+        return;
+      }
+      var r, confirmedError = false;
+      try{
+        r = await supabase.rpc('fork_routine', { p_routine_id: routineId });
+        if(r.error){ confirmedError = true; throw r.error; }
+      }catch(e){
+        alert(confirmedError
+          ? 'Could not fork this routine: '+(e.message||'unknown error')
+          : 'We could not confirm whether that fork went through — check your routines in the app before retrying, so you do not end up with duplicates.');
+        return;
+      }
+      /* fork_routine returns the new routine's uuid; no-error with no id
+         confirms nothing, so do not navigate or count it as a fork. */
+      if(!r.data || typeof r.data !== 'string'){
+        alert('We could not confirm whether that fork went through — check your routines in the app before retrying, so you do not end up with duplicates.');
+        return;
+      }
+      leaving = true;
       gtag('event','routine_fork',{routine_id:routineId,surface:'public_gallery'});
       location.href='/app/chat.html';
-    }catch(e){
-      alert('Could not fork this routine: '+(e.message||'unknown error'));
+    }finally{
+      /* Keep the guard up while navigating away; reset only on failure
+         so a retry stays possible. */
+      if(!leaving) forkInFlight = false;
     }
   }
   window.AETHYRO_forkAndGo = forkAndGo;

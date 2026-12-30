@@ -10,7 +10,16 @@ let n = 0; const t = (name, fn) => { fn(); n++; console.log(`ok ${n} - ${name}`)
 const slice = (a, b) => src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a)));
 
 t("no conflated error-or-empty condition remains in any list loader", () => {
-  assert.doesNotMatch(src, /if\((?:r|mr)\.error\|\|!(?:r|mr)\.data\|\|!(?:r|mr)\.data\.length\)/);
+  // Scoped to loader slices: write-confirmation arms (rename etc.)
+  // legitimately reuse this guard shape outside list loaders.
+  const loaders = [
+    slice("async function loadTasks", "async function loadDocuments"),
+    slice("async function loadRoutines", "async function loadCommunityRoutines"),
+    slice("async function loadCommunityRoutines", "async function loadIntegrations"),
+    src.slice(src.indexOf("memory_embeddings")),
+  ];
+  for (const s of loaders)
+    assert.doesNotMatch(s, /if\((?:r|mr)\.error\|\|!(?:r|mr)\.data\|\|!(?:r|mr)\.data\.length\)/);
 });
 t("tasks: error branch precedes empty state", () => {
   const s = slice("async function loadTasks", "async function loadDocuments");

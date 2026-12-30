@@ -461,27 +461,36 @@
       // Fetch all data in parallel
       var now=new Date(), monthStart=new Date(now.getFullYear(),now.getMonth(),1).toISOString();
       var thirtyDaysAgo=new Date(Date.now()-30*86400000).toISOString();
-      var [balRes, ledRes, convRes, lastMsgRes, monthDebitsRes, sparkRes, modelMixRes, refCodeRes, refEventsRes, refBonusRes, profRes] = await Promise.all([
+      // allSettled, not all: one thrown query must not fail the whole
+      // dashboard, and every panel below checks .error before claiming
+      // a zero/empty/off state — an errored load is unknown, not 0.
+      var settled = await Promise.allSettled([
         supabase.rpc('get_credit_balance'),
         supabase.from('credit_ledger').select('*').order('created_at',{ascending:false}).limit(20),
         supabase.from('conversations').select('id',{count:'exact',head:true}),
         supabase.from('messages').select('created_at').order('created_at',{ascending:false}).limit(1),
-        supabase.from('credit_ledger').select('delta').lt('delta',0).gte('created_at',monthStart),
-        supabase.from('credit_ledger').select('delta,created_at').lt('delta',0).gte('created_at',thirtyDaysAgo),
-        supabase.from('credit_ledger').select('delta,metadata').eq('reason','chat_usage').gte('created_at',thirtyDaysAgo),
+        supabase.from('credit_ledger').select('delta').lt('delta',0).gte('created_at',monthStart).order('created_at',{ascending:false}).limit(1000),
+        supabase.from('credit_ledger').select('delta,created_at').lt('delta',0).gte('created_at',thirtyDaysAgo).order('created_at',{ascending:false}).limit(1000),
+        supabase.from('credit_ledger').select('delta,metadata').eq('reason','chat_usage').gte('created_at',thirtyDaysAgo).order('created_at',{ascending:false}).limit(1000),
         supabase.from('referral_codes').select('code').limit(1).maybeSingle(),
         supabase.from('referral_events').select('id',{count:'exact',head:true}),
-        supabase.from('credit_ledger').select('delta').eq('reason','referral_bonus').gt('delta',0),
+        supabase.from('credit_ledger').select('delta').eq('reason','referral_bonus').gt('delta',0).order('created_at',{ascending:false}).limit(1000),
         supabase.from('profiles').select('auto_topup_enabled,auto_topup_pack,stripe_payment_method_id,monthly_spend_cap_credits').eq('id',user.id).single()
       ]);
+      var [balRes, ledRes, convRes, lastMsgRes, monthDebitsRes, sparkRes, modelMixRes, refCodeRes, refEventsRes, refBonusRes, profRes] =
+        settled.map(function(r){ return r.status === 'fulfilled' ? r.value : { data: null, count: null, error: r.reason }; });
 
       // ── Credits ──
-      var balance = (balRes.data != null) ? Number(balRes.data) : 0;
-      $('creditNum').textContent = fmt(balance);
+      var balanceKnown = !balRes.error && balRes.data != null && isFinite(Number(balRes.data));
+      var balance = balanceKnown ? Number(balRes.data) : null;
       var pill = $('creditStatus');
-      if(balance > 50){ pill.textContent = balance + ' credits · ready'; pill.className = 'credit-pill ok'; }
-      else if(balance > 0){ pill.textContent = balance + ' credits · running low'; pill.className = 'credit-pill'; }
-      else { pill.textContent = 'no credits · top up below'; pill.className = 'credit-pill'; }
+      if(!balanceKnown){ $('creditNum').textContent = '—'; pill.textContent = "couldn't load balance · reload to check"; pill.className = 'credit-pill'; }
+      else {
+        $('creditNum').textContent = fmt(balance);
+        if(balance > 50){ pill.textContent = balance + ' credits · ready'; pill.className = 'credit-pill ok'; }
+        else if(balance > 0){ pill.textContent = balance + ' credits · running low'; pill.className = 'credit-pill'; }
+        else { pill.textContent = 'no credits · top up below'; pill.className = 'credit-pill'; }
+      }
 
       // Pack quick-buy row
       var packRow = $('packRow');
@@ -495,17 +504,20 @@
       });
 
       // ── Usage stats ──
-      var convCount = (convRes && convRes.count != null) ? convRes.count : 0;
-      $('convCount').textContent = convCount.toLocaleString();
+      $('convCount').textContent = (!convRes.error && convRes.count != null) ? convRes.count.toLocaleString() : '—';
       if(lastMsgRes.data && lastMsgRes.data[0]){
         var lastDate = new Date(lastMsgRes.data[0].created_at);
         var daysAgo = Math.floor((Date.now()-lastDate)/86400000);
         $('lastActive').textContent = daysAgo===0 ? 'Last active today' : daysAgo===1 ? 'Last active yesterday' : 'Last active '+daysAgo+' days ago';
-      } else { $('lastActive').textContent = 'No messages yet'; }
-      var monthSpend = (monthDebitsRes.data||[]).reduce(function(s,r){ return s+Math.abs(r.delta); },0);
-      $('creditsUsedMonth').textContent = monthSpend.toLocaleString();
-      var totalSpend = (ledRes.data||[]).filter(function(r){ return r.delta<0; }).reduce(function(s,r){ return s+Math.abs(r.delta); },0);
-      $('creditsUsedSub').textContent = totalSpend.toLocaleString()+' credits total';
+      } else { $('lastActive').textContent = lastMsgRes.error ? "couldn't load activity" : 'No messages yet'; }
+      var monthSpendKnown = !monthDebitsRes.error && Array.isArray(monthDebitsRes.data);
+      var monthSpend = monthSpendKnown ? monthDebitsRes.data.reduce(function(s,r){ return s+Math.abs(r.delta); },0) : null;
+      $('creditsUsedMonth').textContent = monthSpendKnown ? (monthDebitsRes.data.length>=1000 ? '≥' : '')+monthSpend.toLocaleString() : '—';
+      if(ledRes.error || !Array.isArray(ledRes.data)){ $('creditsUsedSub').textContent = "couldn't load recent spend"; }
+      else {
+        var totalSpend = ledRes.data.filter(function(r){ return r.delta<0; }).reduce(function(s,r){ return s+Math.abs(r.delta); },0);
+        $('creditsUsedSub').textContent = totalSpend.toLocaleString()+' credits spent in last '+ledRes.data.length+' transactions';
+      }
 
       // ── Plan ──
       // Aethyro Cloud sells one-time credit packs only. The old subscription
@@ -531,8 +543,10 @@
       var PACK_LABELS = {};
       window.AETHYRO_PACKS.forEach(function(p){ PACK_LABELS[p.key] = p.label + ' (' + p.credits.toLocaleString() + 'cr)'; });
       var REASON_LABELS = { chat_usage:'Chat usage', signup_bonus:'Signup bonus', referral_bonus:'Referral bonus', admin_adjustment:'Admin adjustment' };
-      var ledger = ledRes.data || [];
-      if(ledger.length){
+      var ledger = (!ledRes.error && Array.isArray(ledRes.data)) ? ledRes.data : [];
+      if(ledRes.error || !Array.isArray(ledRes.data)){
+        $('historyList').innerHTML = '<p class="muted">Could not load credit history — reload to check.</p>';
+      } else if(ledger.length){
         $('historyList').innerHTML = ledger.map(function(row){
           var isCredit = row.delta > 0;
           var d = new Date(row.created_at);
@@ -570,7 +584,13 @@
 
       function renderAutoTopup(){
         var body = $('autoTopupBody');
-        if(autoProf && autoProf.auto_topup_enabled){
+        if(!autoProf){
+          // Profile load failed: auto-topup state is unknown, not off.
+          // Render no setup control — a second setup could double-charge.
+          body.innerHTML = '<p class="muted" style="font-size:.78rem">Could not load auto-topup status — reload to check before changing anything.</p>';
+          return;
+        }
+        if(autoProf.auto_topup_enabled){
           var packLabel = PACK_LABELS[autoProf.auto_topup_pack] || autoProf.auto_topup_pack || 'your saved pack';
           body.innerHTML =
             '<div class="action-card primary" style="cursor:default">'
@@ -582,7 +602,9 @@
           var offBtn = document.getElementById('autoTopupOff');
           offBtn.onclick = async function(){
             offBtn.disabled = true; offBtn.textContent = 'Turning off…';
-            var r = await supabase.from('profiles').update({ auto_topup_enabled: false }).eq('id', user.id);
+            var r;
+            try{ r = await supabase.from('profiles').update({ auto_topup_enabled: false }).eq('id', user.id); }
+            catch(e){ autoTopupMsg("Couldn't confirm whether auto-topup turned off — reload to check before retrying.", 'err'); offBtn.disabled = false; offBtn.textContent = 'Turn off auto-topup'; return; }
             if(r.error){ autoTopupMsg('Could not turn off auto-topup: '+r.error.message, 'err'); offBtn.disabled = false; offBtn.textContent = 'Turn off auto-topup'; return; }
             autoProf.auto_topup_enabled = false;
             autoTopupMsg('Auto-topup turned off.', 'ok');
@@ -608,11 +630,12 @@
                 headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
                 body: JSON.stringify({ pack: pack }),
               });
-              var d = await r.json();
-              if(!r.ok || !d.url){ autoTopupMsg(d.error || 'Could not start setup', 'err'); onBtn.disabled=false; onBtn.textContent='Set up auto-topup →'; return; }
+              var d = await r.json().catch(function(){ return null; });
+              if(!r.ok && d && typeof d.error === 'string'){ autoTopupMsg(d.error, 'err'); onBtn.disabled=false; onBtn.textContent='Set up auto-topup →'; return; }
+              if(!r.ok || !d || typeof d.url !== 'string' || d.url.indexOf('https://') !== 0){ autoTopupMsg("Couldn't confirm setup started — nothing was charged; try again.", 'err'); onBtn.disabled=false; onBtn.textContent='Set up auto-topup →'; return; }
               location.href = d.url;
             }catch(e){
-              autoTopupMsg('Network error starting setup', 'err');
+              autoTopupMsg("Couldn't confirm setup started — nothing was charged; check your connection and try again.", 'err');
               onBtn.disabled = false; onBtn.textContent = 'Set up auto-topup →';
             }
           };
@@ -620,9 +643,21 @@
       }
       renderAutoTopup();
 
+      // Return param is not proof of state: enablement flips async in
+      // stripe-webhook (checkout.session.completed), which can lag this
+      // redirect or fail, and the param itself is forgeable. Gate the
+      // claim on the loaded profile; unknown stays unknown.
       var atParam = new URLSearchParams(location.search).get('autotopup');
-      if(atParam === 'success') autoTopupMsg('Card saved — auto-topup is now on.', 'ok');
-      else if(atParam === 'cancelled') autoTopupMsg('Auto-topup setup cancelled — nothing was saved.', 'err');
+      if(atParam === 'success'){
+        if(!autoProf) autoTopupMsg("Returned from Stripe setup, but auto-topup status couldn't load — reload to check whether it is on.", 'err');
+        else if(autoProf.auto_topup_enabled) autoTopupMsg('Card saved — auto-topup is now on.', 'ok');
+        else autoTopupMsg("Returned from Stripe setup, but auto-topup isn't showing as on yet — it may still be confirming. Reload in a moment to check before setting up again.", 'err');
+      }
+      else if(atParam === 'cancelled'){
+        if(!autoProf) autoTopupMsg("Auto-topup setup cancelled, but status couldn't load — reload to check whether auto-topup is on.", 'err');
+        else if(autoProf.auto_topup_enabled) autoTopupMsg('Auto-topup setup cancelled — your existing auto-topup is still on.', 'err');
+        else autoTopupMsg('Auto-topup setup cancelled — nothing was saved.', 'err');
+      }
 
       // ── Monthly spend cap ──
       // monthSpend (computed above, same monthStart filter as the existing
@@ -637,12 +672,24 @@
 
       function renderSpendCap(){
         var body = $('spendCapBody');
-        var cap = autoProf && autoProf.monthly_spend_cap_credits;
+        if(!autoProf){
+          body.innerHTML = '<p class="muted" style="font-size:.78rem">Could not load spend-cap status — reload to check before changing anything.</p>';
+          return;
+        }
+        var cap = autoProf.monthly_spend_cap_credits;
+        // Month spend sums a limit(1000) query: at cap it is a floor,
+        // not exact (same disclosure as the stat card above).
+        var spendLabel = monthSpendKnown ? ((monthDebitsRes.data.length>=1000 ? '≥' : '')+monthSpend.toLocaleString()) : '—';
         if(typeof cap === 'number'){
-          var pct = Math.min(100, Math.round((monthSpend / cap) * 100));
+          // Unknown spend => no bar fill (0% would claim zero usage).
+          // Cap 0 is valid and already reached server-side (spent>=0),
+          // so pct is 100, never NaN from 0/0.
+          var pct = !monthSpendKnown ? null : (cap===0 ? 100 : Math.min(100, Math.round((monthSpend / cap) * 100)));
           body.innerHTML =
-            '<div style="font-size:.85rem;margin-bottom:.5rem">'+monthSpend.toLocaleString()+' / '+cap.toLocaleString()+' credits used this month</div>'
-            +'<div style="height:6px;background:var(--border,#2a2a2a);border-radius:100px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+(pct>=100?'#ef4444':'#ff4d00')+'"></div></div>'
+            '<div style="font-size:.85rem;margin-bottom:.5rem">'+spendLabel+' / '+cap.toLocaleString()+' credits used this month</div>'
+            +(pct===null
+              ? '<div style="height:6px;background:var(--border,#2a2a2a);border-radius:100px;overflow:hidden"></div><p class="muted" style="font-size:.72rem;margin-top:.35rem">Usage couldn\'t load — reload to check.</p>'
+              : '<div style="height:6px;background:var(--border,#2a2a2a);border-radius:100px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+(pct>=100?'#ef4444':'#ff4d00')+'"></div></div>')
             +'<div style="margin-top:.85rem;display:flex;gap:.6rem;align-items:center">'
             +'<input id="spendCapInput" type="number" min="0" step="1" value="'+cap+'" style="background:var(--surface,#141414);color:var(--text,#f0f0f0);border:1px solid var(--border,#2a2a2a);border-radius:8px;padding:.5rem .7rem;font-size:.85rem;width:120px"/>'
             +'<button class="btn btn-ghost" id="spendCapSave" style="width:auto;padding:.5rem 1rem">Update cap</button>'
@@ -650,7 +697,7 @@
             +'</div>';
         } else {
           body.innerHTML =
-            '<div style="font-size:.85rem;margin-bottom:.75rem">No cap set — '+monthSpend.toLocaleString()+' credits used this month.</div>'
+            '<div style="font-size:.85rem;margin-bottom:.75rem">No cap set — '+spendLabel+' credits used this month.</div>'
             +'<div style="display:flex;gap:.6rem;align-items:center">'
             +'<input id="spendCapInput" type="number" min="0" step="1" placeholder="e.g. 200" style="background:var(--surface,#141414);color:var(--text,#f0f0f0);border:1px solid var(--border,#2a2a2a);border-radius:8px;padding:.5rem .7rem;font-size:.85rem;width:120px"/>'
             +'<button class="btn" id="spendCapSave" style="width:auto;padding:.5rem 1rem;background:#ff4d00;color:#fff;font-weight:700;border-radius:8px;border:none;cursor:pointer">Set cap</button>'
@@ -662,7 +709,9 @@
           var val = parseInt(input.value, 10);
           if(!Number.isInteger(val) || val < 0){ spendCapMsg('Enter a whole number of credits (0 or more).', 'err'); return; }
           saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
-          var r = await supabase.from('profiles').update({ monthly_spend_cap_credits: val }).eq('id', user.id);
+          var r;
+          try{ r = await supabase.from('profiles').update({ monthly_spend_cap_credits: val }).eq('id', user.id); }
+          catch(e){ spendCapMsg("Couldn't confirm whether the cap saved — reload to check before retrying.", 'err'); saveBtn.disabled=false; saveBtn.textContent='Set cap'; return; }
           if(r.error){ spendCapMsg('Could not save cap: '+r.error.message, 'err'); saveBtn.disabled=false; saveBtn.textContent='Set cap'; return; }
           autoProf.monthly_spend_cap_credits = val;
           spendCapMsg('Monthly cap set to '+val.toLocaleString()+' credits.', 'ok');
@@ -671,7 +720,9 @@
         var clearBtn = document.getElementById('spendCapClear');
         if(clearBtn) clearBtn.onclick = async function(){
           clearBtn.disabled = true; clearBtn.textContent = 'Removing…';
-          var r = await supabase.from('profiles').update({ monthly_spend_cap_credits: null }).eq('id', user.id);
+          var r;
+          try{ r = await supabase.from('profiles').update({ monthly_spend_cap_credits: null }).eq('id', user.id); }
+          catch(e){ spendCapMsg("Couldn't confirm whether the cap was removed — reload to check before retrying.", 'err'); clearBtn.disabled=false; clearBtn.textContent='Remove cap'; return; }
           if(r.error){ spendCapMsg('Could not remove cap: '+r.error.message, 'err'); clearBtn.disabled=false; clearBtn.textContent='Remove cap'; return; }
           autoProf.monthly_spend_cap_credits = null;
           spendCapMsg('Monthly cap removed.', 'ok');
@@ -688,13 +739,17 @@
         el.className = 'msg show ' + (kind || 'ok');
       }
       async function callTeamManage(action, extra){
-        var r = await fetch(window.AETHYRO_FN_URL+'/team-manage', {
-          method:'POST',
-          headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
-          body: JSON.stringify(Object.assign({action:action}, extra||{})),
-        });
-        var d = await r.json();
-        if(!r.ok) throw new Error(d.error || 'Request failed');
+        var r;
+        try{
+          r = await fetch(window.AETHYRO_FN_URL+'/team-manage', {
+            method:'POST',
+            headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
+            body: JSON.stringify(Object.assign({action:action}, extra||{})),
+          });
+        }catch(e){ throw new Error("Couldn't confirm the result — reload to check before retrying."); }
+        var d = await r.json().catch(function(){ return null; });
+        if(!r.ok && d && typeof d.error === 'string') throw new Error(d.error);
+        if(!r.ok || !d || typeof d !== 'object') throw new Error("Couldn't confirm the result — reload to check before retrying.");
         return d;
       }
       function renderTeamOff(data){
@@ -781,9 +836,14 @@
         };
       }
       async function refreshCredits(){
-        var b = await supabase.rpc('get_credit_balance');
-        var balance = (b.data != null) ? Number(b.data) : 0;
-        $('creditNum').textContent = fmt(balance);
+        // Never render a false 0 and never throw into a caller whose
+        // action already succeeded: on any failure keep the balance
+        // already on screen.
+        try{
+          var b = await supabase.rpc('get_credit_balance');
+          if(b.error || b.data == null || !isFinite(Number(b.data))) return;
+          $('creditNum').textContent = fmt(Number(b.data));
+        }catch(e){ /* keep displayed balance */ }
       }
       async function loadTeam(){
         try{
@@ -799,7 +859,9 @@
       function apiKeysMsg(text, kind){ var el = $('apiKeysMsg'); el.textContent = text; el.className = 'msg show ' + (kind || 'ok'); }
       async function loadApiKeys(){
         var body = $('apiKeysBody');
-        var r = await supabase.from('api_keys').select('id,name,key_prefix,created_at,last_used_at,request_count').order('created_at',{ascending:false});
+        var r;
+        try{ r = await supabase.from('api_keys').select('id,name,key_prefix,created_at,last_used_at,request_count').order('created_at',{ascending:false}); }
+        catch(e){ body.innerHTML = '<p class="muted" style="font-size:.78rem">Could not load API keys.</p>'; return; }
         if(r.error){ body.innerHTML = '<p class="muted" style="font-size:.78rem">Could not load API keys.</p>'; return; }
         var rows = (r.data||[]).map(function(k){
           var last = k.last_used_at ? new Date(k.last_used_at).toLocaleDateString() : 'never used';
@@ -819,9 +881,9 @@
           btn.disabled = true; btn.textContent = 'Creating…';
           try{
             var res = await supabase.rpc('create_api_key', {p_name: name});
-            if(res.error) throw new Error(res.error.message);
+            if(res.error){ var ce = new Error(res.error.message); ce.confirmed = true; throw ce; }
             var row = (res.data||[])[0];
-            if(!row) throw new Error('No key returned');
+            if(!row || !row.plaintext_key){ var ne = new Error('No key returned — a key may have been created; check the list below and revoke any you do not recognise.'); ne.confirmed = true; throw ne; }
             var box = $('apiKeyRevealBox');
             box.style.display = 'block';
             box.innerHTML = '<div style="font-size:.78rem;color:var(--muted);margin-bottom:.4rem">Copy this now — it won’t be shown again.</div>'
@@ -835,14 +897,16 @@
             };
             apiKeysMsg('Key created.', 'ok');
             await loadApiKeys();
-          }catch(e){ apiKeysMsg(e.message, 'err'); btn.disabled = false; btn.textContent = 'Create key →'; }
+          }catch(e){ apiKeysMsg(e && e.confirmed ? e.message : "Couldn't confirm whether a key was created — reload and check the list before retrying; revoke any key you do not recognise.", 'err'); btn.disabled = false; btn.textContent = 'Create key →'; }
         };
 
         body.querySelectorAll('[data-revoke]').forEach(function(btn){
           btn.onclick = async function(){
             if(!confirm('Revoke this API key? Anything using it will stop working immediately.')) return;
             btn.disabled = true;
-            var r = await supabase.from('api_keys').delete().eq('id', btn.getAttribute('data-revoke'));
+            var r;
+            try{ r = await supabase.from('api_keys').delete().eq('id', btn.getAttribute('data-revoke')); }
+            catch(e){ apiKeysMsg("Couldn't confirm whether the key was revoked — reload to check; treat it as still live until then.", 'err'); btn.disabled = false; return; }
             if(r.error){ apiKeysMsg('Could not revoke: '+r.error.message, 'err'); btn.disabled = false; return; }
             apiKeysMsg('Key revoked.', 'ok');
             await loadApiKeys();
@@ -852,7 +916,8 @@
       loadApiKeys();
 
       // ── Sparkline ──
-      var sparkRows = (sparkRes.data || []);
+      var sparkRows = (!sparkRes.error && Array.isArray(sparkRes.data)) ? sparkRes.data : [];
+      if(sparkRes.error || !Array.isArray(sparkRes.data)){ $('sparkEmpty').textContent = "couldn't load usage"; }
       if(sparkRows.length){
         // bucket by day (YYYY-MM-DD)
         var dayMap={};
@@ -887,7 +952,7 @@
         lineEl.setAttribute('points',pts); lineEl.setAttribute('class','spark-line');
         svg.appendChild(fillEl); svg.appendChild(lineEl);
         var totalSparkCredits=vals.reduce(function(s,v){return s+v;},0);
-        $('sparkTotal').textContent=totalSparkCredits.toLocaleString()+' credits used';
+        $('sparkTotal').textContent=(sparkRows.length>=1000?'at least ':'')+totalSparkCredits.toLocaleString()+' credits used';
         // labels: first & last day
         var labels=$('sparkLabels');
         labels.innerHTML='<span>'+days[0].slice(5)+'</span><span>today</span>';
@@ -900,7 +965,7 @@
       // "unknown" model, so the mix only reflects what's actually known.
       var MODEL_COLORS = { haiku: '#00d4ff', sonnet: '#ff4d00', opus: '#8b5cf6' };
       var MODEL_LABELS = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' };
-      var mixRows = (modelMixRes.data || []).filter(function(r){ return r.metadata && r.metadata.model; });
+      var mixRows = ((!modelMixRes.error && Array.isArray(modelMixRes.data)) ? modelMixRes.data : []).filter(function(r){ return r.metadata && r.metadata.model; });
       var mixBody = $('modelMixBody');
       if(mixRows.length){
         var byModel = {};
@@ -917,9 +982,11 @@
             +'<div class="modelmix-track"><div class="modelmix-fill" style="width:'+pct+'%;background:'+MODEL_COLORS[m]+'"></div></div>'
             +'<div class="modelmix-pct">'+pct+'% · '+byModel[m].toLocaleString()+'cr</div>'
             +'</div>';
-        }).join('');
+        }).join('') + (modelMixRes.data.length>=1000 ? '<p class="muted" style="font-size:.72rem;margin-top:.35rem">Based on your most recent 1,000 usage rows.</p>' : '');
       } else {
-        mixBody.innerHTML = '<p class="muted" style="font-size:.78rem">No model data yet — this tracks new usage going forward, so it fills in as you chat.</p>';
+        mixBody.innerHTML = (modelMixRes.error || !Array.isArray(modelMixRes.data))
+          ? '<p class="muted" style="font-size:.78rem">Could not load model mix — reload to check.</p>'
+          : '<p class="muted" style="font-size:.78rem">No model data yet — this tracks new usage going forward, so it fills in as you chat.</p>';
       }
 
       // ── Buy credits section ──
@@ -943,12 +1010,14 @@
         $('refUrl').textContent  = refUrl;
       } else {
         $('refCode').textContent = '—';
-        $('refUrl').textContent  = 'code not found — try reloading';
+        $('refUrl').textContent  = refCodeRes.error ? "couldn't load your code — reload to check" : 'code not found — try reloading';
       }
-      var refCount   = (refEventsRes && refEventsRes.count != null) ? refEventsRes.count : 0;
-      var refCredits = (refBonusRes.data||[]).reduce(function(s,r){ return s+r.delta; }, 0);
-      $('refCount').textContent   = refCount.toLocaleString();
-      $('refCredits').textContent = refCredits > 0 ? '+'+refCredits.toLocaleString() : '0';
+      $('refCount').textContent = (!refEventsRes.error && refEventsRes.count != null) ? refEventsRes.count.toLocaleString() : '—';
+      if(refBonusRes.error || !Array.isArray(refBonusRes.data)){ $('refCredits').textContent = '—'; }
+      else {
+        var refCredits = refBonusRes.data.reduce(function(s,r){ return s+r.delta; }, 0);
+        $('refCredits').textContent = refCredits > 0 ? (refBonusRes.data.length>=1000?'at least +':'+')+refCredits.toLocaleString() : '0';
+      }
 
       window._refCode = refCode;
       window._refUrl  = refUrl;

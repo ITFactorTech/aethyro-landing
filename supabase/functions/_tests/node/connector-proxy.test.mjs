@@ -48,7 +48,8 @@ t("frontend disconnect checks r.ok before success toast", () => {
     const i = chat.indexOf(`showToast('${name} disconnected','ok')`);
     assert.ok(i > 0, name);
     const before = chat.slice(Math.max(0, i - 700), i);
-    assert.match(before, /if\(!r\.ok\)\{ var d=await r\.json\(\)/, name);
+    assert.match(before, /var d=await r\.json\(\)\.catch\(function\(\)\{ return null; \}\);/, name);
+    assert.match(before, /if\(!d\|\|d\.disconnected!==true\)/, name);
     assert.match(before, /var r=await fetch\(window\.AETHYRO_FN_URL\+'\/connector-proxy'/, name);
   }
 });

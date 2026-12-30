@@ -863,17 +863,24 @@ function divisionLabel(d) {
 async function loadTeam() {
   const divTbody = document.getElementById('team-division-tbody');
   const misTbody = document.getElementById('team-missions-tbody');
-  const { data, error } = await sb.rpc('get_agent_missions', { p_limit: 50 });
+  let data, error;
+  try { ({ data, error } = await sb.rpc('get_agent_missions', { p_limit: 50 })); }
+  catch (e) { error = e; }
 
-  if (error) {
-    divTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--accent)">${escapeHtml(error.message)}</td></tr>`;
+  if (error || !data) {
+    const msg = (error && error.message) || 'Failed to load team missions.';
+    divTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--accent)">${escapeHtml(msg)}</td></tr>`;
     misTbody.innerHTML = '';
+    // Reset counters so stale numbers never read as current.
+    for (const id of ['team-total', 'team-merged', 'team-rejected', 'team-divisions']) {
+      document.getElementById(id).textContent = '—';
+    }
     return;
   }
 
   const total = data.total || 0;
-  const missions = data.missions || [];
-  const byDivision = data.by_division || [];
+  const missions = Array.isArray(data.missions) ? data.missions : [];
+  const byDivision = Array.isArray(data.by_division) ? data.by_division : [];
 
   document.getElementById('team-total').textContent    = fmt(total);
   // Full-table counts from by_division, not the 50-row missions slice
@@ -900,7 +907,7 @@ async function loadTeam() {
           <td style="font-weight:600">${divisionLabel(m.division)}</td>
           <td>${escapeHtml(m.goal)}${m.notes ? `<div style="color:var(--text-muted);font-size:12px;margin-top:2px">${escapeHtml(m.notes)}</div>` : ''}</td>
           <td>${OUTCOME_BADGE[m.outcome] || escapeHtml(m.outcome)}</td>
-          <td>${m.pr_url ? `<a href="${escapeHtml(m.pr_url)}" target="_blank" rel="noopener" style="color:var(--accent)">PR →</a>` : '—'}</td>
+          <td>${/^https:\/\//i.test(m.pr_url || '') ? `<a href="${escapeHtml(m.pr_url)}" target="_blank" rel="noopener" style="color:var(--accent)">PR →</a>` : '—'}</td>
         </tr>`).join('');
 }
 
@@ -914,15 +921,23 @@ const REVIEW_STATUS_BADGE = {
 async function loadReviews() {
   const pendingTbody = document.getElementById('rev-pending-tbody');
   const decidedTbody = document.getElementById('rev-decided-tbody');
-  const { data, error } = await sb.rpc('get_testimonials', { p_status: null });
+  let data, error;
+  try { ({ data, error } = await sb.rpc('get_testimonials', { p_status: null })); }
+  catch (e) { error = e; }
 
-  if (error) {
-    pendingTbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--accent)">${escapeHtml(error.message)}</td></tr>`;
+  if (error || !data) {
+    const msg = (error && error.message) || 'Failed to load reviews.';
+    pendingTbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--accent)">${escapeHtml(msg)}</td></tr>`;
     decidedTbody.innerHTML = '';
+    // Reset counters + truncation notice so stale values never read as current.
+    for (const id of ['rev-requested', 'rev-submitted', 'rev-approved', 'rev-total']) {
+      document.getElementById(id).textContent = '—';
+    }
+    document.getElementById('rev-truncated').style.display = 'none';
     return;
   }
 
-  const rows = data.rows || [];
+  const rows = Array.isArray(data.rows) ? data.rows : [];
   const counts = data.counts || {};
 
   // Server caps rows (submitted queue first); say so instead of
@@ -946,14 +961,14 @@ async function loadReviews() {
   pendingTbody.innerHTML = pending.length === 0
     ? '<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--text-muted)">Nothing waiting on you right now.</td></tr>'
     : pending.map(r => `
-        <tr id="rev-row-${r.id}">
+        <tr id="rev-row-${escapeHtml(r.id)}">
           <td class="num" style="color:var(--text-muted)">${escapeHtml(r.submitted_at || r.requested_at)}</td>
           <td>${escapeHtml(r.email)}</td>
           <td style="max-width:360px">${escapeHtml(r.content)}</td>
           <td>${r.consent ? escapeHtml(r.display_name || 'anonymous') : '<span style="color:var(--text-muted)">no consent given</span>'}</td>
           <td style="white-space:nowrap">
-            <button class="adj-btn" onclick="moderateReview('${r.id}', true)" style="font-size:12px;margin-right:6px">Approve</button>
-            <button class="adj-btn" onclick="moderateReview('${r.id}', false)" style="font-size:12px">Reject</button>
+            <button class="adj-btn" onclick="moderateReview('${escapeHtml(r.id)}', true)" style="font-size:12px;margin-right:6px">Approve</button>
+            <button class="adj-btn" onclick="moderateReview('${escapeHtml(r.id)}', false)" style="font-size:12px">Reject</button>
           </td>
         </tr>`).join('');
 
@@ -973,7 +988,16 @@ async function moderateReview(id, approve) {
   const row = document.getElementById('rev-row-' + id);
   if (row && row.dataset.busy) return;
   if (row) { row.dataset.busy = '1'; row.style.opacity = '0.5'; }
-  const { error } = await sb.rpc('moderate_testimonial', { p_id: id, p_approve: approve });
+  let error, threw = false;
+  try { ({ error } = await sb.rpc('moderate_testimonial', { p_id: id, p_approve: approve })); }
+  catch (e) { error = e; threw = true; }
+  if (threw) {
+    // Unknown whether it applied; reload to re-read truth rather than
+    // leaving the row stuck busy or inviting a blind retry.
+    alert('Could not confirm the update — it may or may not have applied. Reloading the list to check: ' + ((error && error.message) || 'unknown error'));
+    loadReviews();
+    return;
+  }
   if (error) {
     alert('Could not update: ' + error.message);
     if (row) { delete row.dataset.busy; row.style.opacity = '1'; }

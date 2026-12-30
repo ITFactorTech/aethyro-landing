@@ -76,6 +76,13 @@ textarea{min-height:110px}
       <p>It may have expired or been used already. If you'd still like to share feedback, just reply to the email directly.</p>
     </div>
 
+    <div id="unavailable" class="state-msg" style="display:none">
+      <div class="icon">⏳</div>
+      <h2>Couldn't check this link just now</h2>
+      <p>That's on us, not your link — it may still be fine. Give it a moment and try again.</p>
+      <p style="margin-top:1rem"><button type="button" class="btn btn-orange" id="retryBtn">Try again</button></p>
+    </div>
+
     <div id="already" class="state-msg" style="display:none">
       <div class="icon">✓</div>
       <h2>Already got it — thank you</h2>
@@ -124,27 +131,35 @@ textarea{min-height:110px}
   var loading = document.getElementById('loading');
   var invalid = document.getElementById('invalid');
   var already = document.getElementById('already');
+  var unavailable = document.getElementById('unavailable');
   var thanks = document.getElementById('thanks');
   var form = document.getElementById('feedbackForm');
 
   function show(el){
-    [loading, invalid, already, thanks, form].forEach(function(e){ e.style.display = 'none'; });
+    [loading, invalid, already, unavailable, thanks, form].forEach(function(e){ e.style.display = 'none'; });
     el.style.display = '';
   }
 
-  if (!token) { show(invalid); }
-  else {
+  // Only a confirmed valid===false means a dead link. A 503 (server
+  // RPC outage), non-JSON body, or network failure is our problem,
+  // not the link's: show the retry state instead of "isn't valid".
+  function checkToken(){
+    show(loading);
     fetch(FN_URL + '?token=' + encodeURIComponent(token), {
       headers: { 'apikey': ANON }
     })
-      .then(function(r){ return r.json(); })
-      .then(function(data){
-        if (!data.valid) show(invalid);
-        else if (data.already_submitted) show(already);
+      .then(function(r){ return r.json().catch(function(){ return null; }).then(function(data){ return { ok: r.ok, data: data }; }); })
+      .then(function(res){
+        if (!res.ok || !res.data || typeof res.data.valid !== 'boolean') show(unavailable);
+        else if (!res.data.valid) show(invalid);
+        else if (res.data.already_submitted) show(already);
         else show(form);
       })
-      .catch(function(){ show(invalid); });
+      .catch(function(){ show(unavailable); });
   }
+  document.getElementById('retryBtn').addEventListener('click', checkToken);
+  if (!token) { show(invalid); }
+  else checkToken();
 
   form.addEventListener('submit', function(e){
     e.preventDefault();
@@ -169,15 +184,23 @@ textarea{min-height:110px}
       headers: { 'Content-Type': 'application/json', 'apikey': ANON },
       body: JSON.stringify({ token: token, content: content, display_name: displayName, consent: consent })
     })
-      .then(function(r){ return r.json().then(function(data){ return { ok: r.ok, data: data }; }); })
+      .then(function(r){ return r.json().catch(function(){ return null; }).then(function(data){ return { ok: r.ok, data: data }; }); })
       .then(function(res){
-        if (!res.ok) throw new Error((res.data && res.data.error) || 'Something went wrong');
-        show(thanks);
+        if (res.ok && res.data && res.data.ok) { show(thanks); return; }
+        // !ok with a JSON error is a confirmed not-saved; anything
+        // else (unparseable body, odd shape) is unknown — the submit
+        // is idempotent and may have landed.
+        if (!res.ok && res.data && typeof res.data.error === 'string') {
+          var confirmed = new Error(res.data.error); confirmed.confirmed = true; throw confirmed;
+        }
+        throw new Error('__unknown__');
       })
       .catch(function(err){
         btn.disabled = false;
         btn.textContent = 'Send →';
-        errEl.textContent = err.message || 'Something went wrong — mind trying again?';
+        errEl.textContent = (err && err.confirmed && err.message)
+          ? err.message
+          : "We couldn't confirm whether that sent — it may or may not have gone through. Copy your text somewhere safe, then reload this page: if it says \u201cAlready got it\u201d, it landed.";
         errEl.style.display = '';
       });
   });

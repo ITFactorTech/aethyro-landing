@@ -33,10 +33,10 @@ t("chain select disabled in flight, re-enabled after", () => {
   assert.ok(chain.indexOf("await supabase") < chain.indexOf("chainSel.disabled=false;"));
 });
 t("chain failure reverts select to DB value and toasts unchanged", () => {
-  assert.match(chain, /if\(ur\.error\)\{ chainSel\.value=rt\.next_routine_id\|\|''; showToast\('Could not update chain — it is unchanged\.','err'\); return; \}/);
+  assert.match(chain, /if\(ur\.error\|\|!ur\.data\|\|!ur\.data\.length\)\{ chainSel\.value=rt\.next_routine_id\|\|''; showToast\('Could not update chain — it is unchanged\.','err'\); return; \}/);
 });
 t("chain success updates model before toast/reload", () => {
-  assert.ok(chain.indexOf("rt.next_routine_id=newTarget;") > chain.indexOf("if(ur.error)"));
+  assert.ok(chain.indexOf("rt.next_routine_id=newTarget;") > chain.indexOf("if(ur.error||"));
   assert.ok(chain.indexOf("rt.next_routine_id=newTarget;") < chain.indexOf("loadRoutines();"));
 });
 console.log(`chain-webhook-honesty: ${n}/${n} PASS`);

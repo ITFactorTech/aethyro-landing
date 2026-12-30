@@ -175,11 +175,17 @@
     }catch(e){}
   }
   function hasReacted(slug, emoji){ var s=getMyReactions(); return !!(s[slug]&&s[slug][emoji]); }
+  function unmarkReacted(slug, emoji){
+    try{
+      var s=getMyReactions(); if(s[slug]) delete s[slug][emoji];
+      localStorage.setItem(REACT_KEY,JSON.stringify(s));
+    }catch(e){}
+  }
 
   /* ── auth state for header ── */
   (async function checkAuth(){
     if(!sb) return;
-    var s=await sb.auth.getSession();
+    var s; try{ s=await sb.auth.getSession(); }catch(e){ return; }
     if(s.data&&s.data.session){
       var link=document.getElementById('authLink');
       if(link){ link.textContent='Dashboard'; link.href='/app/dashboard.html'; }
@@ -213,9 +219,26 @@
   /* ══════════════════════════════════════════
      ISSUE LIST
   ══════════════════════════════════════════ */
+  /* Subscribe insert, honest outcomes: confirmed insert, already
+     subscribed (23505), confirmed error, or thrown = unknown (the
+     insert may have landed; retrying is safe — duplicate is 23505). */
+  async function subscribeHonest(em){
+    var ins; try{ ins=await sb.from('newsletter_signups').insert({email:em}); }
+    catch(e){ return {state:'unknown'}; }
+    if(!ins.error) return {state:'subscribed'};
+    if(ins.error.code==='23505') return {state:'already'};
+    return {state:'error', message:ins.error.message};
+  }
+  function subscribeMsg(res){
+    if(res.state==='subscribed') return {ok:true,text:'\u2713 Subscribed \u2014 welcome to the Dispatch.'};
+    if(res.state==='already') return {ok:true,text:'That email is already subscribed \u2014 you\u2019re on the list.'};
+    if(res.state==='unknown') return {ok:false,text:'We could not confirm whether that subscribed \u2014 it may have gone through. Try again; if it says already subscribed, it landed.'};
+    return {ok:false,text:res.message||'Could not subscribe right now \u2014 try again.'};
+  }
+
   async function listIssues(){
-    var r=await sb.rpc('newsletter_index');
-    if(r.error){ view.innerHTML='<p style="color:#fca5a5">Could not load issues — try refreshing.</p>'; return; }
+    var r; try{ r=await sb.rpc('newsletter_index'); }catch(e){ r={error:e}; }
+    if(r.error||!Array.isArray(r.data)){ view.innerHTML='<p style="color:#fca5a5">Could not load issues right now — try refreshing.</p>'; return; }
     var issues=r.data||[];
 
     var html='<div class="nl-hero">'
@@ -264,12 +287,9 @@
       var em=document.getElementById('nlEmail').value.trim();
       if(!em||em.indexOf('@')<1){ nlMsg.className='msg show err'; nlMsg.textContent='Enter a valid email.'; return; }
       joinBtn.disabled=true; joinBtn.textContent='Subscribing…';
-      var ins=await sb.from('newsletter_signups').insert({email:em});
-      if(ins.error&&ins.error.code!=='23505'){
-        nlMsg.className='msg show err'; nlMsg.textContent=ins.error.message;
-        joinBtn.disabled=false; joinBtn.textContent='Subscribe →'; return;
-      }
-      nlMsg.className='msg show ok'; nlMsg.textContent='✓ Subscribed — welcome to the Dispatch.';
+      var res=subscribeMsg(await subscribeHonest(em));
+      nlMsg.className='msg show '+(res.ok?'ok':'err'); nlMsg.textContent=res.text;
+      if(!res.ok){ joinBtn.disabled=false; joinBtn.textContent='Subscribe →'; return; }
       document.getElementById('nlEmail').value='';
       joinBtn.textContent='Subscribed ✓';
     });
@@ -280,13 +300,23 @@
   ══════════════════════════════════════════ */
   async function openIssue(slug){
     /* fetch issue data + reaction counts in parallel */
-    var [issueR, reactR] = await Promise.all([
-      sb.from('newsletter_issues').select('title,body,is_premium,published_at').eq('slug',slug).maybeSingle(),
-      sb.from('newsletter_reactions').select('emoji,count').eq('issue_slug',slug)
-    ]);
+    var issueR, reactR;
+    try{
+      [issueR, reactR] = await Promise.all([
+        sb.from('newsletter_issues').select('title,body,is_premium,published_at').eq('slug',slug).maybeSingle(),
+        sb.from('newsletter_reactions').select('emoji,count').eq('issue_slug',slug)
+      ]);
+    }catch(e){ issueR={data:null,error:e}; reactR={data:null,error:e}; }
+    /* A load outage is not "not found" and not a premium gate. */
+    if(issueR.error){
+      view.innerHTML='<a class="back-link" href="/app/newsletter.html">\u2190 All issues</a>'
+        +'<p style="color:#fca5a5;margin-top:1rem">Could not load this issue right now \u2014 try refreshing.</p>';
+      return;
+    }
 
     var data=issueR.data;
     var reactMap={};
+    var reactKnown=!reactR.error&&Array.isArray(reactR.data);
     (reactR.data||[]).forEach(function(r){ reactMap[r.emoji]=r.count; });
 
     var html='<a class="back-link" href="/app/newsletter.html">← All issues</a>';
@@ -309,7 +339,8 @@
       html+='<div class="issue-content">'+renderMd(data.body)+'</div>';
 
       /* reactions */
-      html+=buildReactions(slug, reactMap);
+      html+=buildReactions(slug, reactMap, reactKnown);
+      if(!reactKnown) html+='<p class="muted" style="font-size:.8rem">Reaction counts could not load right now.</p>';
 
       /* bottom subscribe nudge for free issues */
       if(!data.is_premium){
@@ -323,8 +354,12 @@
 
     } else {
       /* premium gate — issue exists in index but body not visible */
-      var idx=await sb.rpc('newsletter_index');
-      var meta=(idx.data||[]).filter(function(x){ return x.slug===slug; })[0];
+      var idx; try{ idx=await sb.rpc('newsletter_index'); }catch(e){ idx={data:null,error:e}; }
+      if(idx.error||!Array.isArray(idx.data)){
+        html+='<p style="color:#fca5a5;margin-top:1rem">Could not load this issue right now \u2014 try refreshing.</p>';
+        view.innerHTML=html; return;
+      }
+      var meta=idx.data.filter(function(x){ return x.slug===slug; })[0];
       if(meta){
         html+='<div class="issue-view-header">'
           +'<div class="issue-view-meta">'+when(meta.published_at)+' · <span class="lock" style="font-family:var(--font)">subscriber</span></div>'
@@ -381,12 +416,25 @@
         markReacted(slug,emoji);
         btn.classList.add('reacted');
         var countEl=btn.querySelector('.count');
-        var cur=parseInt(countEl.textContent)||0;
-        countEl.textContent=cur+1; /* optimistic */
+        var prior=countEl.textContent;
+        var parsed=parseInt(prior,10);
+        var cur=isNaN(parsed) ? null : parsed;
+        /* Optimistic increment only from a known base; from unknown
+           keep the dash until the server returns a real count. */
+        if(cur!==null) countEl.textContent=cur+1;
+        var confirmed=false;
         try{
           var r=await sb.rpc('add_newsletter_reaction',{p_slug:slug,p_emoji:emoji});
-          if(!r.error&&typeof r.data==='number') countEl.textContent=r.data;
+          if(!r.error){ confirmed=true; if(typeof r.data==='number') countEl.textContent=r.data; }
         }catch(e){}
+        if(!confirmed){
+          /* Vote not confirmed: roll back the optimistic claim so the
+             count and local mark never assert a reaction that may
+             not exist, and the reader can retry. */
+          countEl.textContent=prior;
+          btn.classList.remove('reacted');
+          unmarkReacted(slug,emoji);
+        }
         btn.dataset.busy='0';
       });
     });
@@ -399,12 +447,9 @@
         var em=document.getElementById('nlEmail2').value.trim();
         if(!em||em.indexOf('@')<1){ m2.className='msg show err'; m2.textContent='Enter a valid email.'; return; }
         j2.disabled=true; j2.textContent='Subscribing…';
-        var ins=await sb.from('newsletter_signups').insert({email:em});
-        if(ins.error&&ins.error.code!=='23505'){
-          m2.className='msg show err'; m2.textContent=ins.error.message;
-          j2.disabled=false; j2.textContent='Subscribe free →'; return;
-        }
-        m2.className='msg show ok'; m2.textContent='✓ Subscribed — welcome to the Dispatch.';
+        var res2=subscribeMsg(await subscribeHonest(em));
+        m2.className='msg show '+(res2.ok?'ok':'err'); m2.textContent=res2.text;
+        if(!res2.ok){ j2.disabled=false; j2.textContent='Subscribe free →'; return; }
         document.getElementById('nlEmail2').value='';
         j2.textContent='Subscribed ✓';
       });
@@ -425,10 +470,12 @@
     {e:'🧠', label:'Deep dive'},
     {e:'💡', label:'Useful'}
   ];
-  function buildReactions(slug, reactMap){
+  function buildReactions(slug, reactMap, reactKnown){
     var html='<div class="reactions">';
     EMOJIS.forEach(function(em){
-      var count=reactMap[em.e]||0;
+      /* Unknown counts render as an em dash, never 0: a failed read
+         is not proof that nobody reacted. */
+      var count=reactKnown ? (reactMap[em.e]||0) : '\u2014';
       var reacted=hasReacted(slug,em.e);
       html+='<button class="react-btn'+(reacted?' reacted':'')+'" data-emoji="'+em.e+'">'
         +'<span class="emoji">'+em.e+'</span>'

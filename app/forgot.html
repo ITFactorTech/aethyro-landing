@@ -41,9 +41,9 @@
     try{
       var r=await supabase.auth.resetPasswordForEmail(email, { redirectTo: resetUrl });
       if(r.error){ show(r.error.message,'err'); btn.disabled=false; btn.textContent='Send reset link →'; return; }
-      show('Check your email — we sent a password reset link.','ok');
+      show('If an account exists for that email, a password reset link is on its way — check your inbox.','ok');
       btn.textContent='Email sent ✓';
-    }catch(err){ show((err&&err.message)||String(err),'err'); btn.disabled=false; btn.textContent='Send reset link →'; }
+    }catch(err){ show('We could not confirm whether a reset email was sent — check your inbox before retrying.','err'); btn.disabled=false; btn.textContent='Send reset link →'; }
   });
 })();
 </script>
