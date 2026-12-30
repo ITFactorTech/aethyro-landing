@@ -22,8 +22,8 @@ t("full success toast preserved; non-JSON body cannot throw past r.ok check", ()
 });
 t("document list load error distinct from empty", () => {
   const docs = src.slice(src.indexOf("async function loadDocuments"), src.indexOf("function populateChainSelect"));
-  assert.match(docs, /if\(r\.error\)\{ list\.innerHTML='[^']*Couldn\\'t load your documents/);
+  assert.match(docs, /if\(r\.error\|\|!Array\.isArray\(r\.data\)\)\{ list\.innerHTML='[^']*Couldn\\'t load your documents/);
   assert.doesNotMatch(docs, /if\(r\.error\|\|!r\.data\|\|!r\.data\.length\)/);
-  assert.match(docs, /if\(!r\.data\|\|!r\.data\.length\)\{/);
+  assert.match(docs, /if\(!docs\.length\)\{/);
 });
 console.log(`upload-honesty: ${n}/${n} PASS`);

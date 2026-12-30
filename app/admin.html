@@ -708,6 +708,7 @@ svg.sparkline { width: 100%; height: 100%; overflow: visible; }
       </div>
       <div class="section">
         <div class="section-header"><div class="section-title">Recent missions</div></div>
+        <div id="team-truncated" style="display:none;color:var(--text-muted);font-size:13px;margin-bottom:8px"></div>
         <div class="chart-card" style="padding:0">
           <table class="users-table" id="team-missions-table">
             <thead><tr><th>When</th><th>Division</th><th>Goal</th><th>Outcome</th><th>PR</th></tr></thead>
@@ -875,12 +876,36 @@ async function loadTeam() {
     for (const id of ['team-total', 'team-merged', 'team-rejected', 'team-divisions']) {
       document.getElementById(id).textContent = '—';
     }
+    document.getElementById('team-truncated').style.display = 'none';
     return;
   }
 
-  const total = data.total || 0;
-  const missions = Array.isArray(data.missions) ? data.missions : [];
-  const byDivision = Array.isArray(data.by_division) ? data.by_division : [];
+  // Malformed shape is unknown, not empty: never render "no missions"
+  // from a payload that simply lacked the arrays.
+  if (!Array.isArray(data.missions) || !Array.isArray(data.by_division)) {
+    divTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--accent)">Team missions came back in an unexpected shape — reload to retry.</td></tr>';
+    misTbody.innerHTML = '';
+    for (const id of ['team-total', 'team-merged', 'team-rejected', 'team-divisions']) {
+      document.getElementById(id).textContent = '—';
+    }
+    document.getElementById('team-truncated').style.display = 'none';
+    return;
+  }
+  const missions = data.missions;
+  const byDivision = data.by_division;
+  // Total is tri-state: a missing/non-numeric total is unknown (—),
+  // not zero missions.
+  const total = (data.total != null && Number.isFinite(Number(data.total))) ? Number(data.total) : null;
+
+  // The RPC caps the missions list (p_limit 50); disclose a partial
+  // list instead of letting it read as the whole history.
+  const teamTruncEl = document.getElementById('team-truncated');
+  if (total !== null && total > missions.length) {
+    teamTruncEl.textContent = `Showing the most recent ${missions.length} of ${total.toLocaleString()} missions — older missions are not listed. Counters above are exact.`;
+    teamTruncEl.style.display = '';
+  } else {
+    teamTruncEl.style.display = 'none';
+  }
 
   document.getElementById('team-total').textContent    = fmt(total);
   // Full-table counts from by_division, not the 50-row missions slice
@@ -1066,7 +1091,7 @@ function renderSection(section, s) {
     document.getElementById('kpi-active-7d').textContent   = fmt(s.users.active_7d);
     document.getElementById('kpi-paid-users').textContent  = fmt(s.users.paid);
     document.getElementById('kpi-avg-msgs').textContent    = s.messages.avg_per_user ?? '—';
-    document.getElementById('kpi-revenue').textContent     = '$' + Number(s.revenue || 0).toFixed(0);
+    document.getElementById('kpi-revenue').textContent     = (s.revenue != null && Number.isFinite(Number(s.revenue))) ? '$' + Number(s.revenue).toFixed(0) : '—';
     // Sparklines
     const totalSignups = (s.signups_by_day || []).reduce((a, d) => a + +d.count, 0);
     const totalMsgs    = (s.messages_by_day || []).reduce((a, d) => a + +d.count, 0);
@@ -1090,24 +1115,32 @@ function renderSection(section, s) {
           </tr>`).join('');
   }
   if (section === 'drip' || section === 'all') {
-    const w = s.drip.welcome || 0, e = s.drip.engagement || 0, r = s.drip.reengagement || 0;
-    const base = Math.max(w, 1);
+    // Tri-state: missing/non-numeric drip counts are unknown (— with
+    // empty bars), never 0; the welcome bar is full only when a real
+    // positive welcome count exists.
+    const dripNum = v => (v != null && Number.isFinite(Number(v))) ? Number(v) : null;
+    const w = dripNum(s.drip.welcome), e = dripNum(s.drip.engagement), r = dripNum(s.drip.reengagement);
     document.getElementById('funnel-welcome').textContent      = fmt(w);
     document.getElementById('funnel-engagement').textContent   = fmt(e);
     document.getElementById('funnel-reengagement').textContent = fmt(r);
-    document.getElementById('bar-welcome').style.width      = '100%';
-    document.getElementById('bar-engagement').style.width   = Math.round((e / base) * 100) + '%';
-    document.getElementById('bar-reengagement').style.width = Math.round((r / base) * 100) + '%';
+    document.getElementById('bar-welcome').style.width      = (w !== null && w > 0) ? '100%' : '0%';
+    document.getElementById('bar-engagement').style.width   = (w !== null && w > 0 && e !== null) ? Math.round((e / w) * 100) + '%' : '0%';
+    document.getElementById('bar-reengagement').style.width = (w !== null && w > 0 && r !== null) ? Math.round((r / w) * 100) + '%' : '0%';
   }
   if (section === 'credits' || section === 'all') {
     document.getElementById('cr-issued').textContent   = fmt(s.credits.issued);
     document.getElementById('cr-consumed').textContent = fmt(s.credits.consumed);
     document.getElementById('cr-net').textContent      = fmt(s.credits.net);
-    document.getElementById('cr-revenue').textContent  = '$' + Number(s.revenue || 0).toFixed(0);
-    const total = (s.credits.issued || 0) + (s.credits.consumed || 0);
-    if (total > 0) {
-      document.getElementById('split-issued').style.flex   = s.credits.issued;
-      document.getElementById('split-consumed').style.flex = s.credits.consumed;
+    document.getElementById('cr-revenue').textContent  = (s.revenue != null && Number.isFinite(Number(s.revenue))) ? '$' + Number(s.revenue).toFixed(0) : '—';
+    const issuedN = (s.credits.issued != null && Number.isFinite(Number(s.credits.issued))) ? Number(s.credits.issued) : null;
+    const consumedN = (s.credits.consumed != null && Number.isFinite(Number(s.credits.consumed))) ? Number(s.credits.consumed) : null;
+    if (issuedN !== null && consumedN !== null && issuedN + consumedN > 0) {
+      document.getElementById('split-issued').style.flex   = issuedN;
+      document.getElementById('split-consumed').style.flex = consumedN;
+    } else {
+      // Unknown/zero split: clear any stale proportions.
+      document.getElementById('split-issued').style.flex   = '0';
+      document.getElementById('split-consumed').style.flex = '0';
     }
   }
 }
@@ -1168,12 +1201,23 @@ async function loadUsers() {
   if (error || !data) {
     const msg = (error && error.message) || 'Failed to load users.';
     tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--accent)">${escapeHtml(msg)}</td></tr>`;
+    // Clear the count label so a stale total never reads as current.
+    document.getElementById('user-count-label').textContent = '';
     return;
   }
 
-  const users = data.users || [];
-  userPages = data.pages || 1;
-  const total = data.total || 0;
+  // Malformed shape is unknown, not "no users": require the array and
+  // finite total/pages before rendering any empty/total claim.
+  if (!Array.isArray(data.users) ||
+      data.total == null || !Number.isFinite(Number(data.total)) ||
+      data.pages == null || !Number.isFinite(Number(data.pages))) {
+    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--accent)">Users came back in an unexpected shape — reload to retry.</td></tr>';
+    document.getElementById('user-count-label').textContent = '';
+    return;
+  }
+  const users = data.users;
+  userPages = Math.max(1, Number(data.pages));
+  const total = Number(data.total);
   const countEl = document.getElementById('user-count-label');
   countEl.textContent = userSearch
     ? `${total.toLocaleString()} result${total !== 1 ? 's' : ''}`

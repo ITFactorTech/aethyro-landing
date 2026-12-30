@@ -192,7 +192,10 @@
   }
   window.AETHYRO_forkAndGo = forkAndGo;
 
-  function renderRoutines(rows){
+  /* Gallery shows at most GALLERY_LIMIT; the query fetches one extra
+     sentinel row so truncation is disclosed, never silent. */
+  var GALLERY_LIMIT = 30;
+  function renderRoutines(rows, hasMore){
     var area = document.getElementById('routinesArea');
     if(!rows.length){
       area.innerHTML = '<div class="empty-box"><h3>No public routines yet</h3>'+
@@ -211,6 +214,9 @@
         '</div>';
     });
     html += '</div>';
+    if(hasMore){
+      html += '<p class="state-msg" style="padding:1.5rem">Showing the '+GALLERY_LIMIT+' most-forked public routines — more are in the gallery than fit on this page.</p>';
+    }
     area.innerHTML = html;
   }
 
@@ -240,9 +246,11 @@
         .select('id,name,prompt,schedule,model,fork_count')
         .eq('is_public', true)
         .order('fork_count', { ascending: false })
-        .limit(30);
+        .limit(GALLERY_LIMIT + 1);
       if(r.error) throw r.error;
-      renderRoutines(r.data || []);
+      /* A malformed payload is not a confirmed-empty gallery. */
+      if(!Array.isArray(r.data)) throw new Error('Unexpected routines payload');
+      renderRoutines(r.data.slice(0, GALLERY_LIMIT), r.data.length > GALLERY_LIMIT);
     }catch(e){
       document.getElementById('routinesArea').innerHTML = '<div class="state-msg">Couldn\'t load community routines right now.</div>';
       document.getElementById('startersArea').style.display='';

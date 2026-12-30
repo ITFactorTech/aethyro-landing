@@ -464,21 +464,38 @@
       // allSettled, not all: one thrown query must not fail the whole
       // dashboard, and every panel below checks .error before claiming
       // a zero/empty/off state — an errored load is unknown, not 0.
+      var LEDGER_LIMIT=20;
+      var AGG_LIMIT=1000;
       var settled = await Promise.allSettled([
         supabase.rpc('get_credit_balance'),
-        supabase.from('credit_ledger').select('*').order('created_at',{ascending:false}).limit(20),
+        supabase.from('credit_ledger').select('*').order('created_at',{ascending:false}).limit(LEDGER_LIMIT + 1),
         supabase.from('conversations').select('id',{count:'exact',head:true}),
         supabase.from('messages').select('created_at').order('created_at',{ascending:false}).limit(1),
-        supabase.from('credit_ledger').select('delta').lt('delta',0).gte('created_at',monthStart).order('created_at',{ascending:false}).limit(1000),
-        supabase.from('credit_ledger').select('delta,created_at').lt('delta',0).gte('created_at',thirtyDaysAgo).order('created_at',{ascending:false}).limit(1000),
-        supabase.from('credit_ledger').select('delta,metadata').eq('reason','chat_usage').gte('created_at',thirtyDaysAgo).order('created_at',{ascending:false}).limit(1000),
+        supabase.from('credit_ledger').select('delta').lt('delta',0).gte('created_at',monthStart).order('created_at',{ascending:false}).limit(AGG_LIMIT + 1),
+        supabase.from('credit_ledger').select('delta,created_at').lt('delta',0).gte('created_at',thirtyDaysAgo).order('created_at',{ascending:false}).limit(AGG_LIMIT + 1),
+        supabase.from('credit_ledger').select('delta,metadata').eq('reason','chat_usage').gte('created_at',thirtyDaysAgo).order('created_at',{ascending:false}).limit(AGG_LIMIT + 1),
         supabase.from('referral_codes').select('code').limit(1).maybeSingle(),
         supabase.from('referral_events').select('id',{count:'exact',head:true}),
-        supabase.from('credit_ledger').select('delta').eq('reason','referral_bonus').gt('delta',0).order('created_at',{ascending:false}).limit(1000),
+        supabase.from('credit_ledger').select('delta').eq('reason','referral_bonus').gt('delta',0).order('created_at',{ascending:false}).limit(AGG_LIMIT + 1),
         supabase.from('profiles').select('auto_topup_enabled,auto_topup_pack,stripe_payment_method_id,monthly_spend_cap_credits').eq('id',user.id).single()
       ]);
       var [balRes, ledRes, convRes, lastMsgRes, monthDebitsRes, sparkRes, modelMixRes, refCodeRes, refEventsRes, refBonusRes, profRes] =
         settled.map(function(r){ return r.status === 'fulfilled' ? r.value : { data: null, count: null, error: r.reason }; });
+      // Sentinel row (LEDGER_LIMIT+1 fetched) proves older rows exist
+      // without claiming a total; displayed set is capped at the limit
+      // so counts/sums below never include the sentinel.
+      var ledgerKnown = !ledRes.error && Array.isArray(ledRes.data);
+      var hasMoreLedger = ledgerKnown && ledRes.data.length > LEDGER_LIMIT;
+      var ledger = ledgerKnown ? ledRes.data.slice(0, LEDGER_LIMIT) : [];
+      // Aggregate sentinel rows (AGG_LIMIT+1 fetched): truncated only
+      // when the sentinel exists, so exactly AGG_LIMIT rows stays exact
+      // (no false floor) and sums never include the sentinel.
+      function aggRows(res){ return (!res.error && Array.isArray(res.data)) ? res.data.slice(0, AGG_LIMIT) : null; }
+      function aggTruncated(res){ return !res.error && Array.isArray(res.data) && res.data.length > AGG_LIMIT; }
+      var monthRows = aggRows(monthDebitsRes), monthTruncated = aggTruncated(monthDebitsRes);
+      var sparkAllRows = aggRows(sparkRes), sparkTruncated = aggTruncated(sparkRes);
+      var mixAllRows = aggRows(modelMixRes), mixTruncated = aggTruncated(modelMixRes);
+      var refBonusRows = aggRows(refBonusRes), refBonusTruncated = aggTruncated(refBonusRes);
 
       // ── Credits ──
       var balanceKnown = !balRes.error && balRes.data != null && isFinite(Number(balRes.data));
@@ -510,13 +527,13 @@
         var daysAgo = Math.floor((Date.now()-lastDate)/86400000);
         $('lastActive').textContent = daysAgo===0 ? 'Last active today' : daysAgo===1 ? 'Last active yesterday' : 'Last active '+daysAgo+' days ago';
       } else { $('lastActive').textContent = lastMsgRes.error ? "couldn't load activity" : 'No messages yet'; }
-      var monthSpendKnown = !monthDebitsRes.error && Array.isArray(monthDebitsRes.data);
-      var monthSpend = monthSpendKnown ? monthDebitsRes.data.reduce(function(s,r){ return s+Math.abs(r.delta); },0) : null;
-      $('creditsUsedMonth').textContent = monthSpendKnown ? (monthDebitsRes.data.length>=1000 ? '≥' : '')+monthSpend.toLocaleString() : '—';
-      if(ledRes.error || !Array.isArray(ledRes.data)){ $('creditsUsedSub').textContent = "couldn't load recent spend"; }
+      var monthSpendKnown = monthRows !== null;
+      var monthSpend = monthSpendKnown ? monthRows.reduce(function(s,r){ return s+Math.abs(r.delta); },0) : null;
+      $('creditsUsedMonth').textContent = monthSpendKnown ? (monthTruncated ? '≥' : '')+monthSpend.toLocaleString() : '—';
+      if(!ledgerKnown){ $('creditsUsedSub').textContent = "couldn't load recent spend"; }
       else {
-        var totalSpend = ledRes.data.filter(function(r){ return r.delta<0; }).reduce(function(s,r){ return s+Math.abs(r.delta); },0);
-        $('creditsUsedSub').textContent = totalSpend.toLocaleString()+' credits spent in last '+ledRes.data.length+' transactions';
+        var totalSpend = ledger.filter(function(r){ return r.delta<0; }).reduce(function(s,r){ return s+Math.abs(r.delta); },0);
+        $('creditsUsedSub').textContent = totalSpend.toLocaleString()+' credits spent in last '+ledger.length+' transactions';
       }
 
       // ── Plan ──
@@ -543,8 +560,7 @@
       var PACK_LABELS = {};
       window.AETHYRO_PACKS.forEach(function(p){ PACK_LABELS[p.key] = p.label + ' (' + p.credits.toLocaleString() + 'cr)'; });
       var REASON_LABELS = { chat_usage:'Chat usage', signup_bonus:'Signup bonus', referral_bonus:'Referral bonus', admin_adjustment:'Admin adjustment' };
-      var ledger = (!ledRes.error && Array.isArray(ledRes.data)) ? ledRes.data : [];
-      if(ledRes.error || !Array.isArray(ledRes.data)){
+      if(!ledgerKnown){
         $('historyList').innerHTML = '<p class="muted">Could not load credit history — reload to check.</p>';
       } else if(ledger.length){
         $('historyList').innerHTML = ledger.map(function(row){
@@ -564,7 +580,11 @@
             +'<div class="history-type">'+dateStr+'</div></div>'
             +'<div class="history-amount '+(isCredit?'credit':'debit')+'">'+(isCredit?'+':'')+row.delta+'</div>'
             +'</div>';
-        }).join('');
+        }).join('') + (hasMoreLedger
+          ? '<p class="muted" style="font-size:.78rem;margin-top:.6rem">Showing your '+LEDGER_LIMIT+' most recent transactions — older transactions exist but aren\'t shown here.</p>'
+          : '');
+      } else {
+        $('historyList').innerHTML = '<p class="muted">No transactions yet — send your first message to get started.</p>';
       }
 
       // ── Auto-topup ──
@@ -677,9 +697,9 @@
           return;
         }
         var cap = autoProf.monthly_spend_cap_credits;
-        // Month spend sums a limit(1000) query: at cap it is a floor,
-        // not exact (same disclosure as the stat card above).
-        var spendLabel = monthSpendKnown ? ((monthDebitsRes.data.length>=1000 ? '≥' : '')+monthSpend.toLocaleString()) : '—';
+        // Month spend sums an AGG_LIMIT-capped query: when truncated
+        // it is a floor, not exact (same disclosure as stat card).
+        var spendLabel = monthSpendKnown ? ((monthTruncated ? '≥' : '')+monthSpend.toLocaleString()) : '—';
         if(typeof cap === 'number'){
           // Unknown spend => no bar fill (0% would claim zero usage).
           // Cap 0 is valid and already reached server-side (spent>=0),
@@ -916,7 +936,7 @@
       loadApiKeys();
 
       // ── Sparkline ──
-      var sparkRows = (!sparkRes.error && Array.isArray(sparkRes.data)) ? sparkRes.data : [];
+      var sparkRows = sparkAllRows || [];
       if(sparkRes.error || !Array.isArray(sparkRes.data)){ $('sparkEmpty').textContent = "couldn't load usage"; }
       if(sparkRows.length){
         // bucket by day (YYYY-MM-DD)
@@ -952,7 +972,7 @@
         lineEl.setAttribute('points',pts); lineEl.setAttribute('class','spark-line');
         svg.appendChild(fillEl); svg.appendChild(lineEl);
         var totalSparkCredits=vals.reduce(function(s,v){return s+v;},0);
-        $('sparkTotal').textContent=(sparkRows.length>=1000?'at least ':'')+totalSparkCredits.toLocaleString()+' credits used';
+        $('sparkTotal').textContent=(sparkTruncated?'at least ':'')+totalSparkCredits.toLocaleString()+' credits used'+(sparkTruncated?' — older days may be undercounted':'');
         // labels: first & last day
         var labels=$('sparkLabels');
         labels.innerHTML='<span>'+days[0].slice(5)+'</span><span>today</span>';
@@ -965,7 +985,7 @@
       // "unknown" model, so the mix only reflects what's actually known.
       var MODEL_COLORS = { haiku: '#00d4ff', sonnet: '#ff4d00', opus: '#8b5cf6' };
       var MODEL_LABELS = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' };
-      var mixRows = ((!modelMixRes.error && Array.isArray(modelMixRes.data)) ? modelMixRes.data : []).filter(function(r){ return r.metadata && r.metadata.model; });
+      var mixRows = (mixAllRows || []).filter(function(r){ return r.metadata && r.metadata.model; });
       var mixBody = $('modelMixBody');
       if(mixRows.length){
         var byModel = {};
@@ -982,7 +1002,7 @@
             +'<div class="modelmix-track"><div class="modelmix-fill" style="width:'+pct+'%;background:'+MODEL_COLORS[m]+'"></div></div>'
             +'<div class="modelmix-pct">'+pct+'% · '+byModel[m].toLocaleString()+'cr</div>'
             +'</div>';
-        }).join('') + (modelMixRes.data.length>=1000 ? '<p class="muted" style="font-size:.72rem;margin-top:.35rem">Based on your most recent 1,000 usage rows.</p>' : '');
+        }).join('') + (mixTruncated ? '<p class="muted" style="font-size:.72rem;margin-top:.35rem">Based on your most recent 1,000 usage rows.</p>' : '');
       } else {
         mixBody.innerHTML = (modelMixRes.error || !Array.isArray(modelMixRes.data))
           ? '<p class="muted" style="font-size:.78rem">Could not load model mix — reload to check.</p>'
@@ -1013,10 +1033,10 @@
         $('refUrl').textContent  = refCodeRes.error ? "couldn't load your code — reload to check" : 'code not found — try reloading';
       }
       $('refCount').textContent = (!refEventsRes.error && refEventsRes.count != null) ? refEventsRes.count.toLocaleString() : '—';
-      if(refBonusRes.error || !Array.isArray(refBonusRes.data)){ $('refCredits').textContent = '—'; }
+      if(refBonusRows === null){ $('refCredits').textContent = '—'; }
       else {
-        var refCredits = refBonusRes.data.reduce(function(s,r){ return s+r.delta; }, 0);
-        $('refCredits').textContent = refCredits > 0 ? (refBonusRes.data.length>=1000?'at least +':'+')+refCredits.toLocaleString() : '0';
+        var refCredits = refBonusRows.reduce(function(s,r){ return s+r.delta; }, 0);
+        $('refCredits').textContent = refCredits > 0 ? (refBonusTruncated?'at least +':'+')+refCredits.toLocaleString() : '0';
       }
 
       window._refCode = refCode;
