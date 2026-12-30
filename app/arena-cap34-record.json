@@ -1,0 +1,138 @@
+{
+ "record": "arena.cap34.cryptography_arithmetic",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap34.cryptography_arithmetic",
+   "payload": {
+    "family": "arena.cap34.cryptography_arithmetic",
+    "threshold_ref": "prereg-2026-12-29-arena-cap34-cryptography-arithmetic#tcap",
+    "mechanism": "app/arena-cap34.js@sha256:bc2f223cdbaa2c964a64b71d13ae9325a4da9bb3823a57eddffa91607ca0de7d",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T21:16:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "85eeb7070bbfd6ce59c8b259ca77ebed83ec8c818c8e552f99fd75dab3fbcec7",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap34.cryptography_arithmetic",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "5a93035898a7d3e7b0d0666cbe585218e2644c72e96521413d5d3e04cdb0efce",
+    "system": "arena-cap33@8898c6ff"
+   },
+   "timestamp": "2026-12-29T21:16:00-05:00",
+   "prev_hash": "85eeb7070bbfd6ce59c8b259ca77ebed83ec8c818c8e552f99fd75dab3fbcec7",
+   "entry_hash": "0e0b0f79a951c62c83b7868b30cce4c2b178da2249291f04e44af7baa549fce6",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap34.cryptography_arithmetic",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "d1823284bd1c37a864aa4eb0801109e73151b0c9c572e6944970665fa96f78da",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "376e6476ee54ef0c9d87feaf042861a5de8698f163b90495bca551f52d5fb78d",
+     "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "d7b2318d940c58e2f17efd6ba055de68b3d428398265b38411425da7dae18829",
+     "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T21:16:00-05:00",
+   "prev_hash": "0e0b0f79a951c62c83b7868b30cce4c2b178da2249291f04e44af7baa549fce6",
+   "entry_hash": "19b575ac9e6401c0349068c328a9f5317d6bc22c5e0edc3d4e0848404339b7ed",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap34.cryptography_arithmetic",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T21:16:00-05:00",
+   "prev_hash": "19b575ac9e6401c0349068c328a9f5317d6bc22c5e0edc3d4e0848404339b7ed",
+   "entry_hash": "62a5f91c24ab2b660268c1733ce97b2e74ce4039d3c580a4417dcb8c2490acf1",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap34.cryptography_arithmetic",
+    "payload": {},
+    "timestamp": "2026-12-29T21:16:00-05:00",
+    "prev_hash": "62a5f91c24ab2b660268c1733ce97b2e74ce4039d3c580a4417dcb8c2490acf1"
+   },
+   "payload_hash": "86663b7008d7c5fe4e565b15cab0e235b3c9f17db95ac34b7f6c03429f323b4a",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap34.cryptography_arithmetic",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap34.cryptography_arithmetic",
+  "threshold_ref": "prereg-2026-12-29-arena-cap34-cryptography-arithmetic#tcap",
+  "mechanism": "app/arena-cap34.js@sha256:bc2f223cdbaa2c964a64b71d13ae9325a4da9bb3823a57eddffa91607ca0de7d"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>Aethyro Arena — Challenge the Checker</title>
+<meta name="description" content="Try to stump Aethyro. Watch it check each step, catch traps, or abstain instead of guessing."/>
+<link rel="stylesheet" href="./style.css"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<meta name="theme-color" content="#030303"/>
+<style>
+  .arena-wrap{max-width:820px;margin:0 auto;padding:2.5rem 1.25rem}
+  .arena-hero{text-align:center;margin-bottom:1.75rem}
+  .arena-hero h1{font-size:2.2rem;margin:0 0 .5rem}
+  .arena-hero p{color:var(--t2);max-width:560px;margin:.5rem auto 0;line-height:1.55}
+  .card{background:var(--s2);border:1px solid var(--b2);border-radius:16px;padding:1.5rem;margin:1rem 0}
+  .presets{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0}
+  .presets button,.run{cursor:pointer;border-radius:10px;padding:.55rem .9rem;border:1px solid var(--b2);background:var(--s3);color:var(--text)}
+  .run{background:var(--cyan,#00d4ff);color:#001018;font-weight:700;border:none}
+  #challenge{width:100%;box-sizing:border-box;padding:.9rem;border-radius:12px;font-size:1.05rem}
+  .meter{height:14px;border-radius:999px;background:var(--s3);overflow:hidden;border:1px solid var(--b2)}
+  .meter>div{height:100%;background:#f59e0b;width:0;transition:width .4s}
+  .verdict{font-size:1.6rem;font-weight:800;letter-spacing:.02em}
+  .ANSWER{color:#34d399}.REJECT{color:#f87171}.ABSTAIN{color:#fbbf24}
+  ol.steps li{margin:.45rem 0;line-height:1.5}
+  .proof{font-family:var(--mono,monospace);font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+  .score{font-weight:700}
+</style>
+</head>
+<body>
+<main class="arena-wrap">
+  <section class="arena-hero">
+    <h1>🏟️ Aethyro Arena</h1>
+    <p>Can you stump the checker? Give Aethyro a claim. It recomputes independently, shows every step, catches traps — or <strong>abstains</strong> instead of guessing.</p>
+  </section>
+
+  <section class="card" aria-label="Challenge">
+    <label for="challenge"><strong>Your challenge claim</strong></label>
+    <div class="presets" id="presets"></div>
+    <input id="challenge" type="text" maxlength="500" placeholder="Try: 12 * 7 = 84" autocomplete="off"/>
+    <p style="color:var(--t3);font-size:.85rem">Supported: arithmetic (<code>12*7=84</code>), percent (<code>15% of 200 = 30</code>), area (<code>area 6 by 7 = 42</code>), pay (<code>pay 8 hours at 15 = 120</code>), speed (<code>speed 120 km in 2 h = 60</code>). Anything else → ABSTAIN.</p>
+    <button class="run" id="run">Check it</button>
+    <span class="score" id="score" aria-live="polite"></span>
+  </section>
+
+  <section class="card" id="result" hidden aria-live="polite">
+    <div class="verdict" id="verdict"></div>
+    <p id="summary"></p>
+    <h3>Step-by-step thinking</h3>
+    <ol class="steps" id="steps"></ol>
+    <h3>ABSTAIN meter</h3>
+    <div class="meter" role="meter" aria-label="Abstain meter"><div id="meterFill"></div></div>
+    <p id="meterText" style="color:var(--t2)"></p>
+    <h3>Proof card</h3>
+    <div class="proof" id="proof"></div>
+    <button id="copyProof">Copy proof card</button>
+    <span id="copyMsg"></span>
+  </section>
+</main>
+<script src="./arena-core.js"></script>
+<script>
+(function(){
+  var presets=['12 * 7 = 84','12 * 7 = 85','15% of 200 = 30','area 6 by 7 = 41','pay 8 hours at 15 = 120','speed 120 km in 2 h = 60','The moon is made of cheese'];
+  var box=document.getElementById('challenge'), total=0, lastProof='';
+  var pwrap=document.getElementById('presets');
+  presets.forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p;
+    b.onclick=function(){box.value=p;run();};pwrap.appendChild(b);});
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function run(){
+    var r=window.ArenaCore.check(box.value);
+    total+=r.receipt.score;
+    document.getElementById('score').textContent=' Score: '+total;
+    var res=document.getElementById('result');res.hidden=false;
+    var v=document.getElementById('verdict');v.textContent=r.verdict;v.className='verdict '+r.verdict;
+    document.getElementById('summary').textContent=
+      r.verdict==='ANSWER'?'Consistent — claimed '+r.claimed+', computed '+r.computed+'.':
+      r.verdict==='REJECT'?'Trap caught — claimed '+r.claimed+', computed '+r.computed+'.':
+      'Cannot verify this shape, so Aethyro refuses to guess.';
+    document.getElementById('steps').innerHTML=r.steps.map(function(s){
+      return '<li><strong>'+esc(s.label)+':</strong> '+esc(s.detail)+'</li>';}).join('');
+    document.getElementById('meterFill').style.width=r.abstainMeter+'%';
+    document.getElementById('meterText').textContent=r.abstainMeter===100?
+      '100% abstain — no verified path, no answer.':'0% abstain — fully recomputed and compared.';
+    lastProof='AETHYRO ARENA PROOF\nVerdict: '+r.verdict+'\nKind: '+(r.kind||'unknown')+
+      '\nClaimed: '+(r.claimed==null?'—':r.claimed)+'\nComputed: '+(r.computed==null?'—':r.computed)+
+      '\nChallenge hash: '+r.receipt.challenge_hash+'\nScore: +'+r.receipt.score+' (total '+total+')';
+    document.getElementById('proof').textContent=lastProof;
+  }
+  document.getElementById('run').onclick=run;
+  box.addEventListener('keydown',function(e){if(e.key==='Enter')run();});
+  document.getElementById('copyProof').onclick=function(){
+    var msg=document.getElementById('copyMsg');
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lastProof).then(function(){msg.textContent=' Copied.';},
+        function(){msg.textContent=' Copy failed — select the card manually.';});
+    }else{msg.textContent=' Copy unavailable — select the card manually.';}
+  };
+})();
+</script>
+</body>
+</html>

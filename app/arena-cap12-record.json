@@ -1,0 +1,136 @@
+{
+ "record": "arena.cap12.combinatorics",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap12.combinatorics",
+   "payload": {
+    "family": "arena.cap12.combinatorics",
+    "threshold_ref": "prereg-2026-12-29-arena-cap12-combinatorics-village-design#tcap",
+    "mechanism": "app/arena-cap12.js@sha256:68ed58c7f84bd03492668ad99c827b91a24bb6d9bde44133b0abe103b8681aef",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T20:32:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "50cb04f31ab948c89b3796fda68e4483ec5710e325442874f1f59a9800494424",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap12.combinatorics",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "4958fbe13dcda305a667af5f636aaba310a3bc15cfb7e36ad46b2d263be7dd2c",
+    "system": "arena-cap11@95170991"
+   },
+   "timestamp": "2026-12-29T20:32:00-05:00",
+   "prev_hash": "50cb04f31ab948c89b3796fda68e4483ec5710e325442874f1f59a9800494424",
+   "entry_hash": "98404bebf70fa41c18c99006a8e4c859f844b3783821f2532c1a8e905c9b0d10",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap12.combinatorics",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "4b5ee617152666bf3ca2faf140cdae78d50875c446f930252207f203a2407199",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "db01b1f3c570e129ed2bf0a34d4ce91046aff6a02f8f64e0020323eb8ccdfdec",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive only"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "aa3a587abcaf6c72452d37068854b6f86ae9efc608418f3ffc8606d47fd5ced0",
+     "note": "fresh set; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T20:32:00-05:00",
+   "prev_hash": "98404bebf70fa41c18c99006a8e4c859f844b3783821f2532c1a8e905c9b0d10",
+   "entry_hash": "60e4e25a6ed5715476f6fa9c808a50e3d761006df718df14429940b906eae01b",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap12.combinatorics",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T20:32:00-05:00",
+   "prev_hash": "60e4e25a6ed5715476f6fa9c808a50e3d761006df718df14429940b906eae01b",
+   "entry_hash": "d46236551de527ab6b87baa687f4330eab9d83f96da43c3a34c107071a0cb1b6",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap12.combinatorics",
+    "payload": {},
+    "timestamp": "2026-12-29T20:32:00-05:00",
+    "prev_hash": "d46236551de527ab6b87baa687f4330eab9d83f96da43c3a34c107071a0cb1b6"
+   },
+   "payload_hash": "b65de8bc844ec8f880ddc2b162cdf1cfdf7121f7b9f5c5ebca6776dea48e00a8",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap12.combinatorics",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap12.combinatorics",
+  "threshold_ref": "prereg-2026-12-29-arena-cap12-combinatorics-village-design#tcap",
+  "mechanism": "app/arena-cap12.js@sha256:68ed58c7f84bd03492668ad99c827b91a24bb6d9bde44133b0abe103b8681aef"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

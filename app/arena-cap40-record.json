@@ -1,0 +1,138 @@
+{
+ "record": "arena.cap40.game_theory",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap40.game_theory",
+   "payload": {
+    "family": "arena.cap40.game_theory",
+    "threshold_ref": "prereg-2026-12-29-arena-cap40-game-theory#tcap",
+    "mechanism": "app/arena-cap40.js@sha256:d66b29a2453c72f200b7ff67da7837503c19e652875dd0b7b0f00c2a8c789813",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T21:29:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "816080d70e409c224696fcb96244ad0ca6fe9a8ec882352e7464b1e024a50825",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap40.game_theory",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "d6d79fadc8f86de04a939f583b88e9bb44df38f7ed9493d247fd22393ddbb3cc",
+    "system": "arena-cap39@347a6bc2"
+   },
+   "timestamp": "2026-12-29T21:29:00-05:00",
+   "prev_hash": "816080d70e409c224696fcb96244ad0ca6fe9a8ec882352e7464b1e024a50825",
+   "entry_hash": "6780ef47f7d9dc24c55718e2c59ec1df4db30e262f5d7384d93ff9a6510a6bec",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap40.game_theory",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "8963e81feb8b322b0cfcb39d1ecce9c223d032697fc5cc6e316b063985498113",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "7b015f71715bf66389ea800f77e467aa14cb90e1c60d368c9b7851adaa14de58",
+     "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "5bd47da4745edff7042a18e559d48f2a6dbfc6c692658ed872480cb9eee18c3f",
+     "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T21:29:00-05:00",
+   "prev_hash": "6780ef47f7d9dc24c55718e2c59ec1df4db30e262f5d7384d93ff9a6510a6bec",
+   "entry_hash": "3c55a0330f6619c541825e1e49090a8c3c8ff0937c748ea878dbc07a771fb4d2",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap40.game_theory",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T21:29:00-05:00",
+   "prev_hash": "3c55a0330f6619c541825e1e49090a8c3c8ff0937c748ea878dbc07a771fb4d2",
+   "entry_hash": "75d6478bc1aa7afe67e1929e89f1e5210704a4f56ed6841317dd4293e8db59a1",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap40.game_theory",
+    "payload": {},
+    "timestamp": "2026-12-29T21:29:00-05:00",
+    "prev_hash": "75d6478bc1aa7afe67e1929e89f1e5210704a4f56ed6841317dd4293e8db59a1"
+   },
+   "payload_hash": "02ed393482c8336986652b988b2edc24b9ca22075ae35f918c4aa5690894e500",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap40.game_theory",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap40.game_theory",
+  "threshold_ref": "prereg-2026-12-29-arena-cap40-game-theory#tcap",
+  "mechanism": "app/arena-cap40.js@sha256:d66b29a2453c72f200b7ff67da7837503c19e652875dd0b7b0f00c2a8c789813"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

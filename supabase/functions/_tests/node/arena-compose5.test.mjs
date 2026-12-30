@@ -1,0 +1,35 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert';
+const require = createRequire(import.meta.url);
+const c5 = require('../../../../app/arena-compose5.js');
+let pass = 0; const ok = (c, m) => { assert.ok(c, m); pass++; };
+// Shape N truth: V=8 W=5/6 X=53/6 Y=gcd(12,18)=6 M=89/6 Z=lcm(4,6)=12 J=161/6
+const N = (v,w,x,y,mm,z,j) => `double nested fork: inner fork: 2^3 = ${v}; 1/2 + 1/3 = ${w}; inner join ${v} + ${w} = ${x}; middle branch: gcd(12, 18) = ${y}; middle join ${x} + ${y} = ${mm}; outer branch: lcm(4, 6) = ${z}; outer join ${mm} + ${z} = ${j}`;
+ok(c5.check(N(8,'5/6','53/6',6,'89/6',12,'161/6')).verdict === 'ANSWER', 'N all right ANSWER');
+ok(c5.check(N(6,'5/6','41/6',6,'77/6',12,'149/6')).verdict === 'REJECT', 'N inner-branch propagation all joins REJECT');
+ok(c5.check(N(8,'2/5','42/5',6,'72/5',12,'132/5')).verdict === 'REJECT', 'N mediant propagation REJECT');
+ok(c5.check(N(8,'5/6','59/6',6,'95/6',12,'167/6')).verdict === 'REJECT', 'N inner-join wrong downstream claimed REJECT');
+ok(c5.check(N(8,'5/6','53/6',36,'269/6',12,'341/6')).verdict === 'REJECT', 'N middle-branch lcm-swap propagation REJECT');
+ok(c5.check(N(8,'5/6','53/6',6,'95/6',12,'167/6')).verdict === 'REJECT', 'N middle-join wrong outer claimed REJECT');
+ok(c5.check(N(8,'5/6','53/6',6,'89/6',2,'101/6')).verdict === 'REJECT', 'N outer-branch gcd-swap propagation REJECT');
+ok(c5.check(N(8,'5/6','53/6',6,'89/6',12,'167/6')).verdict === 'REJECT', 'N outer-join trap REJECT (6-of-7)');
+ok(c5.check(N(6,'5/6','41/6',6,'77/6',12,'161/6')).verdict === 'REJECT', 'N wrong upstream true final J REJECT (no rescue)');
+ok(c5.check('double nested: inner branch one: 3 to the power of 2 equals 9; inner branch two: 1/4 plus 1/4 equals 1/2; inner joined: 9 plus 1/2 equals 19/2; middle branch: the greatest common divisor of 10 and 15 equals 5; middle joined: 19/2 plus 5 equals 29/2; outer branch: the least common multiple of 6 and 8 equals 24; outer joined: 29/2 plus 24 equals 77/2').verdict === 'ANSWER', 'N T1 ANSWER');
+ok(c5.check('double nested: inner branch one: 3 to the power of 2 equals 6; inner branch two: 1/4 plus 1/4 equals 1/2; inner joined: 6 plus 1/2 equals 13/2; middle branch: the greatest common divisor of 10 and 15 equals 5; middle joined: 13/2 plus 5 equals 23/2; outer branch: the least common multiple of 6 and 8 equals 24; outer joined: 23/2 plus 24 equals 71/2').verdict === 'REJECT', 'N T1 propagation REJECT');
+// Shape M truth: V=3 W=16 X=48 Y=lcm(4,6)=12 M=60 Z=gcd(12,18)=6 J=66
+const M = (v,w,x,y,mm,z,j) => `double nested fork: inner fork: |{1, 2, 3}| = ${v}; 2^4 = ${w}; inner join ${v} * ${w} = ${x}; middle branch: lcm(4, 6) = ${y}; middle join ${x} + ${y} = ${mm}; outer branch: gcd(12, 18) = ${z}; outer join ${mm} + ${z} = ${j}`;
+ok(c5.check(M(3,16,48,12,60,6,66)).verdict === 'ANSWER', 'M all right ANSWER');
+ok(c5.check(M(4,16,64,12,76,6,82)).verdict === 'REJECT', 'M inner-branch propagation REJECT');
+ok(c5.check(M(3,8,24,12,36,6,42)).verdict === 'REJECT', 'M inner-branch2 propagation REJECT');
+ok(c5.check(M(3,16,19,12,31,6,37)).verdict === 'REJECT', 'M inner-join add trap REJECT');
+ok(c5.check(M(3,16,48,2,50,6,56)).verdict === 'REJECT', 'M middle-branch gcd-swap REJECT');
+ok(c5.check(M(3,16,48,12,576,6,582)).verdict === 'REJECT', 'M middle-join multiply trap REJECT');
+ok(c5.check(M(3,16,48,12,60,36,96)).verdict === 'REJECT', 'M outer-branch lcm-swap REJECT');
+ok(c5.check(M(3,16,48,12,60,6,360)).verdict === 'REJECT', 'M outer-join multiply trap REJECT');
+ok(c5.check('double nested: inner branch one: the cardinality of {1, 1, 2} equals 2; inner branch two: 3 to the power of 3 equals 27; inner joined: 2 times 27 equals 54; middle branch: the least common multiple of 6 and 8 equals 24; middle joined: 54 plus 24 equals 78; outer branch: the greatest common divisor of 10 and 15 equals 5; outer joined: 78 plus 5 equals 83').verdict === 'ANSWER', 'M T1 duplicates collapse ANSWER');
+ok(c5.check(N(8,'5/6','53/6',6,'89/6',12,'161/6').replace('outer join 89/6','outer join 95/6')).verdict === 'ABSTAIN', 'outer join not consuming claimed M abstains');
+ok(c5.check('2x + 3 < 11 solution x < 4').verdict === 'ANSWER', 'inequality delegates cap20');
+ok(c5.check('nested fork: inner fork: 2^3 = 6; 1/2 + 1/3 = 5/6; inner join 6 + 5/6 = 41/6; outer branch: gcd(12, 18) = 6; outer join 41/6 + 6 = 77/6').verdict === 'REJECT', 'depth4 propagation REJECT via delegation');
+ok(c5.check('triple nested fork: inner fork: 2^3 = 8').verdict === 'ABSTAIN', 'depth6 abstains');
+ok(c5.live_write === false, 'live_write false');
+console.log(`arena-compose5 ${pass}/${pass} PASS`);

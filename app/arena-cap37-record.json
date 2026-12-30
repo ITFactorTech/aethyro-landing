@@ -1,0 +1,138 @@
+{
+ "record": "arena.cap37.probability_distributions",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap37.probability_distributions",
+   "payload": {
+    "family": "arena.cap37.probability_distributions",
+    "threshold_ref": "prereg-2026-12-29-arena-cap37-probability-distributions#tcap",
+    "mechanism": "app/arena-cap37.js@sha256:e82dc3425766a1bb200e3d8130abd4e9acf67cbdfb6437b39aad47a5bb6f890b",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T21:22:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "b5dcee43bd92ef9b2dbeb55e5a733147cd919de79c02e4b2d1a0cd251aef4726",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap37.probability_distributions",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "eb722319ffa4f441f91854dab526e9044753311a87cfc19223b749cd8e14a754",
+    "system": "arena-cap36@09106f2e"
+   },
+   "timestamp": "2026-12-29T21:22:00-05:00",
+   "prev_hash": "b5dcee43bd92ef9b2dbeb55e5a733147cd919de79c02e4b2d1a0cd251aef4726",
+   "entry_hash": "96ffb855cd539ce29e59a617a89a95470ad206d7f66356cbf569a45339077f92",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap37.probability_distributions",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "88e16161462d04fa4d0c3ff84fdaca9d5c28d161db36696f82f7a3f889bb38fd",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "767e89646230e32713fc2b002b1d5324ed6fd14ad2523747f5dcba0c1bc1e40d",
+     "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "562e6b100d37762fc58a5461dd9f08473cc21a6ea3a3751ceac94bb45fbfc38d",
+     "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T21:22:00-05:00",
+   "prev_hash": "96ffb855cd539ce29e59a617a89a95470ad206d7f66356cbf569a45339077f92",
+   "entry_hash": "4ff7fb70233278ac6472e484b05ff31f7a9658967d12057ad7f69e9173f08c4e",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap37.probability_distributions",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T21:22:00-05:00",
+   "prev_hash": "4ff7fb70233278ac6472e484b05ff31f7a9658967d12057ad7f69e9173f08c4e",
+   "entry_hash": "a1091f06f891eebd121b2753caacb11e5a3241c6c905efe5eb1802d2c71bb310",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap37.probability_distributions",
+    "payload": {},
+    "timestamp": "2026-12-29T21:22:00-05:00",
+    "prev_hash": "a1091f06f891eebd121b2753caacb11e5a3241c6c905efe5eb1802d2c71bb310"
+   },
+   "payload_hash": "870ecb91f91a4831e1bb576d112624998b233a67ad9038452cc22050dd2e5d0a",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap37.probability_distributions",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap37.probability_distributions",
+  "threshold_ref": "prereg-2026-12-29-arena-cap37-probability-distributions#tcap",
+  "mechanism": "app/arena-cap37.js@sha256:e82dc3425766a1bb200e3d8130abd4e9acf67cbdfb6437b39aad47a5bb6f890b"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

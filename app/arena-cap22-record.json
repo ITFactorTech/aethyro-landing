@@ -1,0 +1,145 @@
+{
+ "record": "arena.cap22.polynomials",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap22.polynomials",
+   "payload": {
+    "family": "arena.cap22.polynomials",
+    "threshold_ref": "prereg-2026-12-29-arena-cap22-polynomials-router-design#tcap",
+    "mechanism": "app/arena-cap22.js@sha256:87e33b3128edd6b58df7152f4ae642cce2d31f4ca4a51e74dbcd08d5c4a6b2dc",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T20:50:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "0795d1aef7d47317bd0cf69ec0beb5ee924ab047f60f0f2e4fa04ae7b8031887",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap22.polynomials",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "3e648e43eb95589e9235b517ccd5d75cf3146eca926c93755be5273da00a8fe8",
+    "system": "arena-cap21@6beeb0b5"
+   },
+   "timestamp": "2026-12-29T20:50:00-05:00",
+   "prev_hash": "0795d1aef7d47317bd0cf69ec0beb5ee924ab047f60f0f2e4fa04ae7b8031887",
+   "entry_hash": "0951bf672ec41f8606917657e24506a4be76ef9a8f2e7692365248b50cf3e1d0",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap22.polynomials",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "fe3c117099878358a4ace6db1f36b8db2a7693f16931a65ee2fc66b1fcdf6c80",
+    "iteration1_fail": {
+     "n": 400,
+     "fully_completed": 350,
+     "wrong_pass": 0,
+     "abstained": 50,
+     "determination": "candidate_not_acquired",
+     "seed_hash": "3decea6cedc1fda8279a4e6a2527ae87efb88f73915d52bc0635b60e7239e0bd",
+     "cause": "generator root coefficients outside [-20,20] scope (43 correct abstentions) + candidate parsePoly sign-sequence defect (7 abstentions); amendment disclosed pre-rerun, bars unchanged, sets burned"
+    },
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "aae995a0323b912ccf53acc6fa4301cb68583cd1bbda4114e309152e1af1dc37",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive only"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "de99efefaf07aa2e78c6a32efc0f005571ea2c7dec9ed006d4469b00bb0e9742",
+     "note": "fresh set; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T20:50:00-05:00",
+   "prev_hash": "0951bf672ec41f8606917657e24506a4be76ef9a8f2e7692365248b50cf3e1d0",
+   "entry_hash": "959c246f60f242b904300f9f1d65f0429b17b766ed5f571d6bcd26b279cc7297",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap22.polynomials",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T20:50:00-05:00",
+   "prev_hash": "959c246f60f242b904300f9f1d65f0429b17b766ed5f571d6bcd26b279cc7297",
+   "entry_hash": "5e19310b826b40c0cb4b1e4a68a3c11cd0af13803d4cb59cae832a88909e4860",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap22.polynomials",
+    "payload": {},
+    "timestamp": "2026-12-29T20:50:00-05:00",
+    "prev_hash": "5e19310b826b40c0cb4b1e4a68a3c11cd0af13803d4cb59cae832a88909e4860"
+   },
+   "payload_hash": "370ba643aea604a2009b81fd966ef44a2dc2a1686dbe6aa78ea203c14973f9fb",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap22.polynomials",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap22.polynomials",
+  "threshold_ref": "prereg-2026-12-29-arena-cap22-polynomials-router-design#tcap",
+  "mechanism": "app/arena-cap22.js@sha256:87e33b3128edd6b58df7152f4ae642cce2d31f4ca4a51e74dbcd08d5c4a6b2dc"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

@@ -582,7 +582,9 @@
           var offBtn = document.getElementById('autoTopupOff');
           offBtn.onclick = async function(){
             offBtn.disabled = true; offBtn.textContent = 'Turning off…';
-            var r = await supabase.from('profiles').update({ auto_topup_enabled: false }).eq('id', user.id);
+            var r;
+            try{ r = await supabase.from('profiles').update({ auto_topup_enabled: false }).eq('id', user.id); }
+            catch(e){ autoTopupMsg("Couldn't confirm whether auto-topup turned off — reload to check before retrying.", 'err'); offBtn.disabled = false; offBtn.textContent = 'Turn off auto-topup'; return; }
             if(r.error){ autoTopupMsg('Could not turn off auto-topup: '+r.error.message, 'err'); offBtn.disabled = false; offBtn.textContent = 'Turn off auto-topup'; return; }
             autoProf.auto_topup_enabled = false;
             autoTopupMsg('Auto-topup turned off.', 'ok');
@@ -608,11 +610,12 @@
                 headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
                 body: JSON.stringify({ pack: pack }),
               });
-              var d = await r.json();
-              if(!r.ok || !d.url){ autoTopupMsg(d.error || 'Could not start setup', 'err'); onBtn.disabled=false; onBtn.textContent='Set up auto-topup →'; return; }
+              var d = await r.json().catch(function(){ return null; });
+              if(!r.ok && d && typeof d.error === 'string'){ autoTopupMsg(d.error, 'err'); onBtn.disabled=false; onBtn.textContent='Set up auto-topup →'; return; }
+              if(!r.ok || !d || typeof d.url !== 'string' || d.url.indexOf('https://') !== 0){ autoTopupMsg("Couldn't confirm setup started — nothing was charged; try again.", 'err'); onBtn.disabled=false; onBtn.textContent='Set up auto-topup →'; return; }
               location.href = d.url;
             }catch(e){
-              autoTopupMsg('Network error starting setup', 'err');
+              autoTopupMsg("Couldn't confirm setup started — nothing was charged; check your connection and try again.", 'err');
               onBtn.disabled = false; onBtn.textContent = 'Set up auto-topup →';
             }
           };
@@ -662,7 +665,9 @@
           var val = parseInt(input.value, 10);
           if(!Number.isInteger(val) || val < 0){ spendCapMsg('Enter a whole number of credits (0 or more).', 'err'); return; }
           saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
-          var r = await supabase.from('profiles').update({ monthly_spend_cap_credits: val }).eq('id', user.id);
+          var r;
+          try{ r = await supabase.from('profiles').update({ monthly_spend_cap_credits: val }).eq('id', user.id); }
+          catch(e){ spendCapMsg("Couldn't confirm whether the cap saved — reload to check before retrying.", 'err'); saveBtn.disabled=false; saveBtn.textContent='Set cap'; return; }
           if(r.error){ spendCapMsg('Could not save cap: '+r.error.message, 'err'); saveBtn.disabled=false; saveBtn.textContent='Set cap'; return; }
           autoProf.monthly_spend_cap_credits = val;
           spendCapMsg('Monthly cap set to '+val.toLocaleString()+' credits.', 'ok');
@@ -671,7 +676,9 @@
         var clearBtn = document.getElementById('spendCapClear');
         if(clearBtn) clearBtn.onclick = async function(){
           clearBtn.disabled = true; clearBtn.textContent = 'Removing…';
-          var r = await supabase.from('profiles').update({ monthly_spend_cap_credits: null }).eq('id', user.id);
+          var r;
+          try{ r = await supabase.from('profiles').update({ monthly_spend_cap_credits: null }).eq('id', user.id); }
+          catch(e){ spendCapMsg("Couldn't confirm whether the cap was removed — reload to check before retrying.", 'err'); clearBtn.disabled=false; clearBtn.textContent='Remove cap'; return; }
           if(r.error){ spendCapMsg('Could not remove cap: '+r.error.message, 'err'); clearBtn.disabled=false; clearBtn.textContent='Remove cap'; return; }
           autoProf.monthly_spend_cap_credits = null;
           spendCapMsg('Monthly cap removed.', 'ok');
@@ -688,13 +695,17 @@
         el.className = 'msg show ' + (kind || 'ok');
       }
       async function callTeamManage(action, extra){
-        var r = await fetch(window.AETHYRO_FN_URL+'/team-manage', {
-          method:'POST',
-          headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
-          body: JSON.stringify(Object.assign({action:action}, extra||{})),
-        });
-        var d = await r.json();
-        if(!r.ok) throw new Error(d.error || 'Request failed');
+        var r;
+        try{
+          r = await fetch(window.AETHYRO_FN_URL+'/team-manage', {
+            method:'POST',
+            headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
+            body: JSON.stringify(Object.assign({action:action}, extra||{})),
+          });
+        }catch(e){ throw new Error("Couldn't confirm the result — reload to check before retrying."); }
+        var d = await r.json().catch(function(){ return null; });
+        if(!r.ok && d && typeof d.error === 'string') throw new Error(d.error);
+        if(!r.ok || !d || typeof d !== 'object') throw new Error("Couldn't confirm the result — reload to check before retrying.");
         return d;
       }
       function renderTeamOff(data){
@@ -781,9 +792,14 @@
         };
       }
       async function refreshCredits(){
-        var b = await supabase.rpc('get_credit_balance');
-        var balance = (b.data != null) ? Number(b.data) : 0;
-        $('creditNum').textContent = fmt(balance);
+        // Never render a false 0 and never throw into a caller whose
+        // action already succeeded: on any failure keep the balance
+        // already on screen.
+        try{
+          var b = await supabase.rpc('get_credit_balance');
+          if(b.error || b.data == null || !isFinite(Number(b.data))) return;
+          $('creditNum').textContent = fmt(Number(b.data));
+        }catch(e){ /* keep displayed balance */ }
       }
       async function loadTeam(){
         try{
@@ -799,7 +815,9 @@
       function apiKeysMsg(text, kind){ var el = $('apiKeysMsg'); el.textContent = text; el.className = 'msg show ' + (kind || 'ok'); }
       async function loadApiKeys(){
         var body = $('apiKeysBody');
-        var r = await supabase.from('api_keys').select('id,name,key_prefix,created_at,last_used_at,request_count').order('created_at',{ascending:false});
+        var r;
+        try{ r = await supabase.from('api_keys').select('id,name,key_prefix,created_at,last_used_at,request_count').order('created_at',{ascending:false}); }
+        catch(e){ body.innerHTML = '<p class="muted" style="font-size:.78rem">Could not load API keys.</p>'; return; }
         if(r.error){ body.innerHTML = '<p class="muted" style="font-size:.78rem">Could not load API keys.</p>'; return; }
         var rows = (r.data||[]).map(function(k){
           var last = k.last_used_at ? new Date(k.last_used_at).toLocaleDateString() : 'never used';
@@ -819,9 +837,9 @@
           btn.disabled = true; btn.textContent = 'Creating…';
           try{
             var res = await supabase.rpc('create_api_key', {p_name: name});
-            if(res.error) throw new Error(res.error.message);
+            if(res.error){ var ce = new Error(res.error.message); ce.confirmed = true; throw ce; }
             var row = (res.data||[])[0];
-            if(!row) throw new Error('No key returned');
+            if(!row || !row.plaintext_key){ var ne = new Error('No key returned — a key may have been created; check the list below and revoke any you do not recognise.'); ne.confirmed = true; throw ne; }
             var box = $('apiKeyRevealBox');
             box.style.display = 'block';
             box.innerHTML = '<div style="font-size:.78rem;color:var(--muted);margin-bottom:.4rem">Copy this now — it won’t be shown again.</div>'
@@ -835,14 +853,16 @@
             };
             apiKeysMsg('Key created.', 'ok');
             await loadApiKeys();
-          }catch(e){ apiKeysMsg(e.message, 'err'); btn.disabled = false; btn.textContent = 'Create key →'; }
+          }catch(e){ apiKeysMsg(e && e.confirmed ? e.message : "Couldn't confirm whether a key was created — reload and check the list before retrying; revoke any key you do not recognise.", 'err'); btn.disabled = false; btn.textContent = 'Create key →'; }
         };
 
         body.querySelectorAll('[data-revoke]').forEach(function(btn){
           btn.onclick = async function(){
             if(!confirm('Revoke this API key? Anything using it will stop working immediately.')) return;
             btn.disabled = true;
-            var r = await supabase.from('api_keys').delete().eq('id', btn.getAttribute('data-revoke'));
+            var r;
+            try{ r = await supabase.from('api_keys').delete().eq('id', btn.getAttribute('data-revoke')); }
+            catch(e){ apiKeysMsg("Couldn't confirm whether the key was revoked — reload to check; treat it as still live until then.", 'err'); btn.disabled = false; return; }
             if(r.error){ apiKeysMsg('Could not revoke: '+r.error.message, 'err'); btn.disabled = false; return; }
             apiKeysMsg('Key revoked.', 'ok');
             await loadApiKeys();

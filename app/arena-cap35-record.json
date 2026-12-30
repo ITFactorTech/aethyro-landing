@@ -1,0 +1,138 @@
+{
+ "record": "arena.cap35.coding_theory",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap35.coding_theory",
+   "payload": {
+    "family": "arena.cap35.coding_theory",
+    "threshold_ref": "prereg-2026-12-29-arena-cap35-coding-theory#tcap",
+    "mechanism": "app/arena-cap35.js@sha256:34dc7e9ff07c47461906a9d5e5cb3c11ac1a0cec6a7b6b18fdad1ad7b37c60fd",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T21:18:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "acb0d6fb36ca41bb84dde10bb63a2a91ca5ec9c4628a32801677bbd6d0d15dd5",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap35.coding_theory",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "3570f53ec394e69a9d074e975e167a0fd9498582cf0d2d40e8515b02eaa16e1d",
+    "system": "arena-cap34@bc2f223c"
+   },
+   "timestamp": "2026-12-29T21:18:00-05:00",
+   "prev_hash": "acb0d6fb36ca41bb84dde10bb63a2a91ca5ec9c4628a32801677bbd6d0d15dd5",
+   "entry_hash": "8411866b40b1db0ee61e6b4f0b28e246e778d4de8bf4fe3344de86a587f72b2e",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap35.coding_theory",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "fa5e4fa212ee9c7d01b60556013aeb61f06a70026c1757df297e93787bc32a93",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "b1642afea6b2abb3d81b31594ab6bd0e1905c281faf967b1a421046325192071",
+     "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "5e26811b0f032c2943a129d1ca11b3526c570af35707a750ea200165f5d38566",
+     "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T21:18:00-05:00",
+   "prev_hash": "8411866b40b1db0ee61e6b4f0b28e246e778d4de8bf4fe3344de86a587f72b2e",
+   "entry_hash": "b87a97bcb4ec0f26d1a37de2b6e5deb23ca5a00a2c3272ff28f6cdab187e4de1",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap35.coding_theory",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T21:18:00-05:00",
+   "prev_hash": "b87a97bcb4ec0f26d1a37de2b6e5deb23ca5a00a2c3272ff28f6cdab187e4de1",
+   "entry_hash": "b6ee76e2b0dc2d16af3542c7e9480e9a874314c424d74901416de9a815ffbd3a",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap35.coding_theory",
+    "payload": {},
+    "timestamp": "2026-12-29T21:18:00-05:00",
+    "prev_hash": "b6ee76e2b0dc2d16af3542c7e9480e9a874314c424d74901416de9a815ffbd3a"
+   },
+   "payload_hash": "05c3706095d44bb0118eae0fd540179e1f976c96e1446d8047217508adf6ddda",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap35.coding_theory",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap35.coding_theory",
+  "threshold_ref": "prereg-2026-12-29-arena-cap35-coding-theory#tcap",
+  "mechanism": "app/arena-cap35.js@sha256:34dc7e9ff07c47461906a9d5e5cb3c11ac1a0cec6a7b6b18fdad1ad7b37c60fd"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

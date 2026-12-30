@@ -1,0 +1,307 @@
+{
+ "audit": "cross-family capture",
+ "seed_hash": "0a761e1240aedc269e3131296f7c804c21035618be0941b3f48bc7d3b6aebebb",
+ "families": [
+  "cap1",
+  "cap2",
+  "cap3",
+  "cap4",
+  "cap5",
+  "cap6",
+  "cap7",
+  "cap8",
+  "cap9",
+  "cap10",
+  "cap11",
+  "cap12",
+  "cap13",
+  "cap14",
+  "cap15",
+  "cap16",
+  "cap17",
+  "cap18",
+  "cap19",
+  "cap20",
+  "cap21",
+  "cap22",
+  "cap23",
+  "compose1",
+  "compose2",
+  "compose3",
+  "compose4",
+  "compose5"
+ ],
+ "corpus_tasks": 1400,
+ "per_family": 50,
+ "probes": [
+  "cap1",
+  "cap2",
+  "cap3",
+  "cap4",
+  "cap5",
+  "cap6",
+  "cap7",
+  "cap8",
+  "cap9",
+  "cap10",
+  "cap11",
+  "cap12",
+  "cap13",
+  "cap14",
+  "cap15",
+  "cap16",
+  "cap17",
+  "cap18",
+  "cap19",
+  "cap20",
+  "cap21",
+  "cap22",
+  "cap23"
+ ],
+ "probe_executions": 32200,
+ "probe_gap": "compose1-5 and core export no parse(); compose tasks are corpus rows only",
+ "own_parse_recall": {
+  "cap1": "50/50",
+  "cap2": "50/50",
+  "cap3": "50/50",
+  "cap4": "50/50",
+  "cap5": "50/50",
+  "cap6": "50/50",
+  "cap7": "50/50",
+  "cap8": "50/50",
+  "cap9": "50/50",
+  "cap10": "50/50",
+  "cap11": "50/50",
+  "cap12": "50/50",
+  "cap13": "50/50",
+  "cap14": "50/50",
+  "cap15": "50/50",
+  "cap16": "50/50",
+  "cap17": "50/50",
+  "cap18": "50/50",
+  "cap19": "50/50",
+  "cap20": "50/50",
+  "cap21": "50/50",
+  "cap22": "50/50",
+  "cap23": "50/50"
+ },
+ "foreign_parse_matches": 30,
+ "foreign_pairs": [
+  {
+   "pair": "cap22 <- cap16",
+   "count": 18,
+   "example": "(-2 - 2i) + (-9 + 8i) = (-10 + 6i)",
+   "consistent": false
+  },
+  {
+   "pair": "cap22 <- cap15",
+   "count": 12,
+   "example": "(0, 7) + (-5, 7) = (-5, 14)",
+   "consistent": true
+  }
+ ],
+ "harm": {
+  "chain_head": "arena-cap23",
+  "wrong": 0,
+  "wrong_pass": 0,
+  "abstained": 0,
+  "by_family": {
+   "cap1": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap2": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap3": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap4": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap5": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap6": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap7": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap8": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap9": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap10": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap11": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap12": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap13": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap14": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap15": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap16": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap17": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap18": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap19": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap20": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap21": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap22": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "cap23": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "compose1": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "compose2": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "compose3": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "compose4": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "compose5": {
+    "n": 50,
+    "correct": 50,
+    "wrong": 0,
+    "wrong_pass": 0,
+    "abstained": 0
+   }
+  }
+ }
+}

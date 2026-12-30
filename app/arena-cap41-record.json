@@ -1,0 +1,138 @@
+{
+ "record": "arena.cap41.optimization",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap41.optimization",
+   "payload": {
+    "family": "arena.cap41.optimization",
+    "threshold_ref": "prereg-2026-12-29-arena-cap41-optimization#tcap",
+    "mechanism": "app/arena-cap41.js@sha256:7674d6878debda574789b76c8ff7d5558378b47232ad29ae5dacbffac3a06fd9",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T21:32:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "690c9dca1e1dec9f2ef400df1ff1e130e572326a27969b1e9d1794e2277cd02a",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap41.optimization",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "0493f0a4abf6cbdbd8347213491e79e1b3c98072e86b2d9335f887e0e2845433",
+    "system": "arena-cap40@d66b29a2"
+   },
+   "timestamp": "2026-12-29T21:32:00-05:00",
+   "prev_hash": "690c9dca1e1dec9f2ef400df1ff1e130e572326a27969b1e9d1794e2277cd02a",
+   "entry_hash": "5c841d1350d91976e131f7e78a5767a9e4140abfa94e7c5fb8d31f04533f3cb2",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap41.optimization",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "3779adc8908d3cd8bcd149a6a67325299260324b31146192fe8d55888b7bc3ec",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "e98cdc07d50fb6c72b1ca98fbc042003294d97c6b49183520007b6cd83255d21",
+     "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "40be382405450f54f0ef8bd8004f3aaded7a8fcae7b0d47923643f6e2683a575",
+     "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T21:32:00-05:00",
+   "prev_hash": "5c841d1350d91976e131f7e78a5767a9e4140abfa94e7c5fb8d31f04533f3cb2",
+   "entry_hash": "e8b4a5e61c6b5ff6b55bcc6795e3cb92db1cf52733059e0f6acd8decc4e62cf3",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap41.optimization",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T21:32:00-05:00",
+   "prev_hash": "e8b4a5e61c6b5ff6b55bcc6795e3cb92db1cf52733059e0f6acd8decc4e62cf3",
+   "entry_hash": "b3f1cd2bb28f494687d653a332323ca4b9199d9fb5ccaf93d7164b313dc3dc3a",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap41.optimization",
+    "payload": {},
+    "timestamp": "2026-12-29T21:32:00-05:00",
+    "prev_hash": "b3f1cd2bb28f494687d653a332323ca4b9199d9fb5ccaf93d7164b313dc3dc3a"
+   },
+   "payload_hash": "6edd9d40650c27927f7493f31c06b68952eec1bf3e8526b365e59a14c1c28675",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap41.optimization",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap41.optimization",
+  "threshold_ref": "prereg-2026-12-29-arena-cap41-optimization#tcap",
+  "mechanism": "app/arena-cap41.js@sha256:7674d6878debda574789b76c8ff7d5558378b47232ad29ae5dacbffac3a06fd9"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}
