@@ -75,16 +75,22 @@
               : './dashboard.html';
   var nextAbs = window.location.origin + nextUrl.replace('./','/app/');
   if(nextParam) document.getElementById('signupAlt').href='./signup.html?next='+encodeURIComponent(nextParam)+(packParam?'&pack='+encodeURIComponent(packParam):'');
-  supabase.auth.getSession().then(function(r){ if(r.data && r.data.session) location.href=nextUrl; });
+  supabase.auth.getSession().then(function(r){ if(r.data && r.data.session) location.href=nextUrl; }).catch(function(){});
 
   document.getElementById('githubBtn').addEventListener('click', async function(){
-    var r=await supabase.auth.signInWithOAuth({provider:'github',options:{redirectTo:nextAbs}});
-    if(r.error) show(r.error.message);
+    var oauthBtn=document.getElementById('githubBtn'); oauthBtn.disabled=true;
+    try{
+      var r=await supabase.auth.signInWithOAuth({provider:'github',options:{redirectTo:nextAbs}});
+      if(r.error){ show(r.error.message); oauthBtn.disabled=false; }
+    }catch(e){ show('Could not reach the sign-in service — check your connection and try again.','err'); oauthBtn.disabled=false; }
   });
 
   document.getElementById('googleBtn').addEventListener('click', async function(){
-    var r=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:nextAbs}});
-    if(r.error) show(r.error.message);
+    var oauthBtn=document.getElementById('googleBtn'); oauthBtn.disabled=true;
+    try{
+      var r=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:nextAbs}});
+      if(r.error){ show(r.error.message); oauthBtn.disabled=false; }
+    }catch(e){ show('Could not reach the sign-in service — check your connection and try again.','err'); oauthBtn.disabled=false; }
   });
 
   document.getElementById('magicBtn').addEventListener('click', async function(){
@@ -94,7 +100,9 @@
     magicBtn.disabled=true; magicBtn.textContent='Sending…'; msg.className='msg';
     // shouldCreateUser:false -- logging in must not create accounts (new accounts go through sign-up, which
     // carries the human check).
-    var r=await supabase.auth.signInWithOtp({ email:email, options:{ emailRedirectTo:nextAbs, shouldCreateUser:false } });
+    var r;
+    try{ r=await supabase.auth.signInWithOtp({ email:email, options:{ emailRedirectTo:nextAbs, shouldCreateUser:false } }); }
+    catch(e){ show('We could not confirm whether a magic link was sent — check your inbox before retrying.','err'); magicBtn.disabled=false; magicBtn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg> Email me a magic link'; return; }
     if(r.error){ show(/signups? not allowed|user not found/i.test(r.error.message) ? 'No account found for that email. Create one on the sign-up page.' : r.error.message,'err'); magicBtn.disabled=false; magicBtn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg> Email me a magic link'; return; }
     if(typeof gtag!=='undefined'){ gtag('event','login',{method:'magic_link'}); }
     show('Magic link sent — check your inbox and click the link to log in.','ok');
@@ -138,6 +146,12 @@
     try{
       var r=await supabase.auth.signInWithPassword({ email:email, password:password });
       if(r.error){ show(r.error.message,'err'); btn.disabled=false; btn.textContent='Log in →'; return; }
+      if(!r.data || !r.data.session){
+        // No error, but no session either: nothing confirms sign-in, so
+        // do not fire the login event or redirect as if logged in.
+        show('We could not confirm that you are signed in — reload this page to check, or try again.','err');
+        btn.disabled=false; btn.textContent='Log in →'; return;
+      }
       if(typeof gtag!=='undefined'){ gtag('event','login',{method:'email', source: nextParam==='chat' ? 'chat_trial' : 'direct'}); }
       try{
         var leaked=await isPasswordLeaked(password);
@@ -147,7 +161,11 @@
         }
       }catch(e){}
       location.href=nextUrl;
-    }catch(err){ show((err&&err.message)||String(err),'err'); btn.disabled=false; btn.textContent='Log in →'; }
+    }catch(err){
+      // Thrown != refused and the raw error helps no one: outcome unknown.
+      show('We could not confirm whether you are signed in — reload this page to check, or try again.','err');
+      btn.disabled=false; btn.textContent='Log in →';
+    }
   });
 })();
 </script>

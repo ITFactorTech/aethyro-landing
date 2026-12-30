@@ -255,6 +255,7 @@
   .ref-copy-btn{padding:.55rem 1rem;background:var(--cyan);color:#000;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:var(--font);font-size:.82rem;transition:opacity .15s;white-space:nowrap}
   .ref-copy-btn:hover{opacity:.85}
   .ref-copy-btn.copied{background:var(--green);color:#fff}
+  .ref-copy-btn:disabled{opacity:.45;cursor:not-allowed}
 
   /* ── Tool call cards ── */
   .reasoning-panel{margin-bottom:.6rem;border:1px solid var(--b2);border-radius:8px;overflow:hidden}
@@ -629,6 +630,7 @@
 
 I often need help with: client quotes, contract review, business Instagram posts, and understanding invoices. When I ask for writing help, match a professional-but-approachable tone."></textarea>
     <div class="wm-counter" id="wmCounter">0 / 2000</div>
+    <div class="wm-counter" id="wmStatus" style="display:none"></div>
     <div class="wm-actions">
       <button class="wm-cancel" id="wmCancel">Cancel</button>
       <button class="wm-save" id="wmSave">Save context</button>
@@ -1037,6 +1039,9 @@ I often need help with: client quotes, contract review, business Instagram posts
     if(!el) return;
     var text=$('input').value.trim();
     if(!text){ el.textContent=''; return; }
+    /* Tier unknown: a number here would assert a rate we have not
+       verified (free accounts bill at the Haiku rate). */
+    if(session && !freeTierKnown){ el.textContent='cost depends on your account tier · '; return; }
     var em=effectiveModel();
     if(em==='auto'){
       /* Auto could route anywhere up to Opus -- show the true ceiling
@@ -1049,12 +1054,14 @@ I often need help with: client quotes, contract review, business Instagram posts
 
   /* ── Model selector ── */
   var isFreeTier=false;
+  var freeTierKnown=false; /* false until the ledger read or the server's cost.freeTier confirms the tier */
   /* No-purchase accounts are billed and served at the Haiku rate whatever model button is
      selected (server: freeTier forces haiku), so cost estimates and low-balance warnings
      must use that, not the picked model's rates. */
   function effectiveModel(){ return isFreeTier ? 'haiku' : currentModel; }
   function applyFreeTier(on){
     isFreeTier=!!on;
+    freeTierKnown=true;
     var bar=$('modelBar'); if(!bar) return;
     bar.classList.toggle('free-tier', isFreeTier);
     bar.querySelectorAll('.model-btn').forEach(function(b){
@@ -1067,11 +1074,20 @@ I often need help with: client quotes, contract review, business Instagram posts
   }
   /* One cheap RLS-scoped read: does this user have any purchase? (Team purchases are
      not visible here; the server's cost.freeTier on the first reply corrects the UI.) */
-  async function detectFreeTier(){
+  async function detectFreeTier(attempt){
     try{
       var r=await supabase.from('credit_ledger').select('id').eq('reason','purchase').limit(1);
-      if(!r.error) applyFreeTier(!(r.data&&r.data.length));
-    }catch(e){}
+      /* Only an actual row list proves purchase-or-not; null/non-array
+         data with no error confirms nothing either way. */
+      if(!r.error && Array.isArray(r.data)){ applyFreeTier(r.data.length===0); return; }
+      throw (r.error || new Error('credit_ledger read returned no rows'));
+    }catch(e){
+      /* Leave the tier unknown (note/estimate say so) rather than
+         defaulting to paid; one retry, then the server's
+         cost.freeTier on the first reply settles it. */
+      if(!attempt) setTimeout(function(){ detectFreeTier(1); }, 3000);
+      else { setCloudNote(); updateCostEstimate(); }
+    }
   }
   function setModel(key){
     if(isFreeTier && (key==='sonnet'||key==='opus'||key==='gpt'))
@@ -1094,7 +1110,9 @@ I often need help with: client quotes, contract review, business Instagram posts
   }
   function setCloudNote(){
     var names={auto:'Auto', haiku:'Haiku', sonnet:'Sonnet', opus:'Opus'};
-    $('cloudNote').textContent = isFreeTier
+    $('cloudNote').textContent = (session && !freeTierKnown)
+      ? '// Aethyro Cloud — checking your account tier: free-credit accounts are served by OpenAI, paid tiers by the model you pick · credits billed per token'
+      : isFreeTier
       ? '// Aethyro Cloud — free credits run on OpenAI GPT-6.1 Terra: your messages are sent to OpenAI, not Anthropic · any credit pack unlocks the premium Sonnet and Opus tiers'
       : currentModel==='auto'
       ? '// Aethyro Cloud — Auto routing (Haiku/Sonnet/Opus by message) · credits billed per token'
@@ -1171,19 +1189,37 @@ I often need help with: client quotes, contract review, business Instagram posts
     if(outcome==='success'){
       /* The webhook credits the account asynchronously, so poll rather than
          reading the balance once and reporting nothing. */
-      var before=parseInt($('balanceVal').textContent)||0;
+      /* balanceVal starts as a placeholder; if the initial balance read
+         failed, "before" is unknown — never count the whole existing
+         balance as newly added credits. */
+      var beforeText=$('balanceVal').textContent.trim();
+      var beforeKnown=/^\d+$/.test(beforeText);
+      var before=beforeKnown?parseInt(beforeText,10):0;
       var wasDepleted=depleted;
+      var sawBalance=false;
       showToast('Payment received — adding credits…','ok');
       for(var i=0;i<10;i++){
         await new Promise(function(r){ setTimeout(r,1500); });
-        await refreshBalance();
-        var now=parseInt($('balanceVal').textContent)||0;
-        if(now>before){
+        if(!(await refreshBalance())) continue;
+        sawBalance=true;
+        var now=parseInt($('balanceVal').textContent,10)||0;
+        if(beforeKnown&&now>before){
           track('checkout_completed',{credits_added:now-before,was_depleted:wasDepleted});
           showToast((now-before).toLocaleString()+' credits added','ok');
           if(depleted) unlockDepleted();
           return;
         }
+        if(!beforeKnown){
+          /* Balance confirmed, but with no known starting point the
+             added amount cannot be stated honestly. */
+          showToast('Your credit balance is up to date — see the balance above.','ok');
+          if(depleted) unlockDepleted();
+          return;
+        }
+      }
+      if(!sawBalance){
+        showToast('We could not check your credit balance — reload to see whether your credits have landed.','err');
+        return;
       }
       showToast('Payment received. Credits can take a moment to land — reload if they have not appeared.','ok');
       return;
@@ -1232,12 +1268,15 @@ I often need help with: client quotes, contract review, business Instagram posts
   }
 
   /* ── Balance ── */
+  /* Returns true only when a numeric balance was actually applied, so
+     callers can tell a failed check from a confirmed balance. */
   async function refreshBalance(){
     try{
       var r=await supabase.rpc('get_credit_balance');
-      if(!r.error) setBalance(r.data);
-    }catch(e){}
-    /* returns undefined — caller can chain .then() safely */
+      if(r.error||typeof r.data!=='number'||!isFinite(r.data)) return false;
+      setBalance(r.data);
+      return true;
+    }catch(e){ return false; }
   }
 
   var sessionCostTotal = 0;
@@ -1385,13 +1424,18 @@ I often need help with: client quotes, contract review, business Instagram posts
       titleSpan.title=newTitle;
       c.title=newTitle;
       if(currentConvId===c.id) $('chatTitle').textContent=newTitle;
-      var r=await supabase.from('conversations').update({title:newTitle}).eq('id',c.id);
-      if(r.error){
+      /* Confirm a returned row: a 0-row update (RLS/gone) has no error
+         but saved nothing, so the optimistic title must not stay. */
+      var r=null;
+      try{ r=await supabase.from('conversations').update({title:newTitle}).eq('id',c.id).select('id'); }
+      catch(e){ r={error:e,thrown:true}; }
+      if(r.error||!r.data||!r.data.length){
         titleSpan.textContent=oldTitle;
         titleSpan.title=oldTitle;
         c.title=oldTitle;
         if(currentConvId===c.id) $('chatTitle').textContent=oldTitle;
-        showToast('Couldn\'t rename that conversation — check your connection and try again.','err');
+        if(r.thrown) showToast('Could not confirm whether that conversation was renamed — the old title is shown; reload to check.','err');
+        else showToast('Couldn\'t rename that conversation — its old title is still saved. Try again.','err');
       }
     }
     input.addEventListener('blur',commit);
@@ -1584,11 +1628,11 @@ I often need help with: client quotes, contract review, business Instagram posts
   /* ── Persist a message ── */
   async function saveMessage(convId, role, content){
     try{
-      var r=await supabase.from('messages').insert({conversation_id:convId, role:role, content:content});
-      if(r.error) throw r.error;
+      var r=await supabase.from('messages').insert({conversation_id:convId, role:role, content:content}).select('id').single();
+      if(r.error||!r.data||!r.data.id) throw new Error('unconfirmed');
       return true;
     }catch(e){
-      showToast('Couldn\'t save that message — it may not appear when you reopen this conversation.','err');
+      showToast('Couldn\'t confirm that message saved — it may not appear when you reopen this conversation.','err');
       return false;
     }
   }
@@ -1902,6 +1946,10 @@ I often need help with: client quotes, contract review, business Instagram posts
       while(true){
         var chunk=await reader.read(); if(chunk.done) break;
         raw+=decoder.decode(chunk.value,{stream:true});
+        /* An empty chunk must not decide prefix state: with raw='' the
+           checks below match nothing yet would mark both prefixes parsed,
+           so a prefix arriving next chunk would leak into the reply text. */
+        if(!raw) continue;
 
         /* Parse \x01{tool_events}\x01 prefix exactly once */
         if(!toolsParsed){
@@ -1910,8 +1958,18 @@ I often need help with: client quotes, contract review, business Instagram posts
             if(endMark===-1) continue; /* wait for full prefix */
             try{
               var evts=JSON.parse(raw.slice(1,endMark));
+              if(!Array.isArray(evts)) throw new Error('tool events not an array');
               renderToolCards(toolsDiv,evts);
-            }catch(e){}
+            }catch(e){
+              /* The server emits this prefix only when tools actually ran,
+                 so a parse failure must not silently erase that disclosure:
+                 the reply may rest on web/GitHub/Notion results. */
+              toolsDiv.innerHTML='';
+              var toolWarn=document.createElement('div');
+              toolWarn.className='tool-card';
+              toolWarn.textContent='Tools were used for this reply, but their details couldn’t be read.';
+              toolsDiv.appendChild(toolWarn);
+            }
             raw=raw.slice(endMark+1);
           }
           toolsParsed=true;
@@ -1944,16 +2002,23 @@ I often need help with: client quotes, contract review, business Instagram posts
       while(true){ var c2=await reader.read(); if(c2.done) break; raw+=decoder.decode(c2.value,{stream:true}); }
       cursor.remove();
       var mi2=raw.indexOf(USAGE_MARK);
+      /* Both chat and trial-chat always append a USAGE_MARK meta object,
+         so a missing/unparseable one means a truncated/corrupt stream:
+         balance/cost/remaining were NOT updated and must not read as
+         current. Track that explicitly instead of swallowing the parse. */
+      var meta=null, metaOk=false;
       if(mi2!==-1){
         try{
-          var meta=JSON.parse(raw.slice(mi2+1));
+          meta=JSON.parse(raw.slice(mi2+1));
+          if(!meta||typeof meta!=='object') throw new Error('meta not an object');
+          metaOk=true;
           if(session){ if(typeof meta.balance==='number') setBalance(meta.balance); }
           else if(typeof meta.remaining==='number'){
             if(meta.remaining<=0) lockForSignup();
             else $('trialBadge').textContent='● '+meta.remaining+' free left today';
           }
           if(meta.error){ bubble.classList.add('error'); if(!full) bubble.textContent=meta.error; }
-        }catch(e){}
+        }catch(e){ meta=null; metaOk=false; }
       }
       if(full){
         /* Render markdown now that streaming is done */
@@ -1997,15 +2062,28 @@ I often need help with: client quotes, contract review, business Instagram posts
           requestAnimationFrame(function(){ costEl.classList.add('show'); });
           addSessionCost(mc.credits);
         }
+        if(!metaOk && bubble.parentNode){
+          var metaWarn=document.createElement('div');
+          metaWarn.className='msg-cost show';
+          metaWarn.textContent=session
+            ? 'Reply received, but its cost/balance update didn’t arrive — the balance shown may be stale. Refresh before relying on it.'
+            : 'Reply received, but its free-remaining update didn’t arrive — the count shown may be stale.';
+          bubble.parentNode.appendChild(metaWarn);
+        }
         maybeShowPostReplyNudge(message);
         /* Auto-title: server generates a smart title on the first exchange */
         if(session && convId && meta && meta.title){
           var aiTitle=meta.title;
-          supabase.from('conversations').update({title:aiTitle}).eq('id',convId);
-          var sidebarTitle=document.querySelector('.conv-item.active .conv-title');
-          if(sidebarTitle) sidebarTitle.textContent=aiTitle;
-          if(sidebarTitle) sidebarTitle.title=aiTitle;
-          $('chatTitle').textContent=aiTitle;
+          (async function(){
+            try{
+              var tr=await supabase.from('conversations').update({title:aiTitle}).eq('id',convId).select('id');
+              if(tr.error||!tr.data||!tr.data.length) return; /* keep existing title; never show an unconfirmed one */
+              var sidebarTitle=document.querySelector('.conv-item.active .conv-title');
+              if(sidebarTitle) sidebarTitle.textContent=aiTitle;
+              if(sidebarTitle) sidebarTitle.title=aiTitle;
+              if(currentConvId===convId) $('chatTitle').textContent=aiTitle;
+            }catch(e){ /* background nicety: existing title stands */ }
+          })();
         }
       } else if(!bubble.classList.contains('error')){
         /* Last-resort fallback -- normally meta.error (set server-side for a
@@ -2013,7 +2091,9 @@ I often need help with: client quotes, contract review, business Instagram posts
            this above. Kept actionable rather than a bare dead-end in case
            the USAGE_MARK JSON ever fails to parse. */
         bubble.classList.add('error');
-        bubble.textContent="Aethyro didn't generate a reply to that — try rephrasing your question or sending it again.";
+        bubble.textContent=metaOk
+          ? "Aethyro didn't generate a reply to that — try rephrasing your question or sending it again."
+          : "Aethyro's reply didn't arrive complete, and whether it was charged is unconfirmed — check your balance/history before sending again, so you aren't charged twice.";
       }
     }catch(err){
       bubble.classList.add('error');
@@ -2097,17 +2177,25 @@ I often need help with: client quotes, contract review, business Instagram posts
 
   /* ── Workspace Context ── */
   var workspaceContext = null;
+  var workspaceContextUnknown = false;
   var WM_MAX = 2000;
 
   async function loadWorkspaceContext(){
     if(!session) return;
     try{
       var r = await supabase.from('profiles').select('workspace_context').eq('id', session.user.id).single();
+      /* A failed load is not "no context saved": keep the prior value,
+         flag unknown, and never nudge or invite a blind overwrite.
+         PGRST116 (no profile row) is a confirmed empty. */
+      if(r.error && r.error.code!=='PGRST116') throw r.error;
       workspaceContext = (r.data && r.data.workspace_context) ? r.data.workspace_context : null;
-    }catch(e){ workspaceContext = null; }
+      workspaceContextUnknown = false;
+    }catch(e){ workspaceContextUnknown = true; }
     setWorkspaceActive(!!workspaceContext);
-    /* Add nudge to empty state if no context set */
-    if(!workspaceContext){
+    var wbtn = $('workspaceBtn');
+    if(wbtn) wbtn.title = workspaceContextUnknown ? 'Workspace context could not load — open to retry' : '';
+    /* Add nudge to empty state only on a confirmed-empty context */
+    if(!workspaceContext && !workspaceContextUnknown){
       var emptyEl = $('emptyState');
       if(emptyEl && !emptyEl.querySelector('.context-nudge')) appendContextNudge(emptyEl);
     }
@@ -2133,8 +2221,14 @@ I often need help with: client quotes, contract review, business Instagram posts
     }
   }
 
-  function openWorkspaceModal(){
+  async function openWorkspaceModal(){
+    if(workspaceContextUnknown) await loadWorkspaceContext();
     $('workspaceInput').value = workspaceContext || '';
+    var st = $('wmStatus');
+    if(st){
+      st.style.display = workspaceContextUnknown ? '' : 'none';
+      st.textContent = workspaceContextUnknown ? "Couldn't load your saved context, so saving is paused — close and reopen to retry. Nothing you saved has been changed." : '';
+    }
     updateWmCounter();
     $('workspaceModal').classList.add('show');
     setTimeout(function(){ $('workspaceInput').focus(); }, 60);
@@ -2148,7 +2242,7 @@ I often need help with: client quotes, contract review, business Instagram posts
     var len = ($('workspaceInput').value || '').length;
     $('wmCounter').textContent = len + ' / ' + WM_MAX;
     $('wmCounter').classList.toggle('over', len > WM_MAX);
-    $('wmSave').disabled = len > WM_MAX;
+    $('wmSave').disabled = len > WM_MAX || workspaceContextUnknown;
   }
 
   $('workspaceBtn').addEventListener('click', openWorkspaceModal);
@@ -2157,15 +2251,19 @@ I often need help with: client quotes, contract review, business Instagram posts
   $('workspaceInput').addEventListener('input', updateWmCounter);
 
   $('wmSave').addEventListener('click', async function(){
+    if(workspaceContextUnknown){ showToast("Couldn't load your saved context — reopen to retry before saving", 'err'); return; }
     var text = ($('workspaceInput').value || '').trim().slice(0, WM_MAX);
     $('wmSave').disabled = true;
     $('wmSave').textContent = 'Saving…';
+    var confirmedError = false;
     try{
       var r = await supabase.from('profiles').update({
         workspace_context: text || null,
         updated_at: new Date().toISOString()
-      }).eq('id', session.user.id);
-      if(r.error) throw r.error;
+      }).eq('id', session.user.id).select('id');
+      if(r.error){ confirmedError = true; throw r.error; }
+      /* 0 rows updated = nothing persisted; never toast saved. */
+      if(!r.data || !r.data.length){ showToast('Could not save — your profile row was not found, so nothing was stored', 'err'); return; }
       workspaceContext = text || null;
       setWorkspaceActive(!!workspaceContext);
       closeWorkspaceModal();
@@ -2176,44 +2274,82 @@ I often need help with: client quotes, contract review, business Instagram posts
         if(nudge) nudge.remove();
       }
     }catch(e){
-      showToast('Could not save — please try again', 'err');
+      if(confirmedError) showToast('Could not save — please try again', 'err');
+      else { showToast('Save outcome unknown — reopening Workspace will show what is actually saved', 'err'); loadWorkspaceContext(); }
     }finally{
-      $('wmSave').disabled = false;
       $('wmSave').textContent = 'Save context';
+      updateWmCounter();
     }
   });
 
   /* ── Referral ── */
   var userReferralCode = null;
+  var referralCodeUnknown = false;
 
   async function tryRedeemReferral(){
     if(!session) return;
     var ref;
     try{ ref=localStorage.getItem('aethyro_ref'); }catch(e){ return; }
     if(!ref) return;
-    try{ localStorage.removeItem('aethyro_ref'); }catch(e){}
+    /* Do NOT clear the stored code before the fetch: redeem-referral
+       is retry-designed (503/429/500 = retry, a 409 heal re-attempts
+       the idempotent grants), and this localStorage copy is the only
+       one — deleting it up front strands both 100cr bonuses on any
+       transient failure. Clear only on a confirmed terminal outcome. */
+    function clearRef(){ try{ localStorage.removeItem('aethyro_ref'); }catch(e){} }
     try{
       var r=await fetch(window.AETHYRO_FN_URL+'/redeem-referral',{
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
         body:JSON.stringify({code:ref})
       });
-      if(r.ok){ showToast('Referral redeemed — 100 bonus credits added!','ok'); await refreshBalance(); }
-    }catch(e){}
+      var d=await r.json().catch(function(){ return {}; });
+      if(r.ok){ clearRef(); showToast('Referral redeemed — 100 bonus credits added!','ok'); await refreshBalance(); return; }
+      if(r.status===409 && d.credits_applied!==false){
+        /* Already redeemed; the heal applied any stranded grants. */
+        clearRef(); await refreshBalance(); return;
+      }
+      if(r.status===400||r.status===403||r.status===404){
+        /* Invalid/expired/self/blocked: retrying can never succeed. */
+        clearRef();
+        showToast(d.error||'That referral code could not be redeemed','err');
+        return;
+      }
+      /* 401/409-unhealed/429/5xx: keep the code, next visit retries. */
+      showToast('Referral bonus could not be applied yet — it will retry on your next visit','err');
+    }catch(e){
+      showToast('Referral bonus could not be applied yet — it will retry on your next visit','err');
+    }
   }
 
   async function loadReferralCode(){
     if(!session) return;
     try{
       var r=await supabase.from('referral_codes').select('code').eq('user_id',session.user.id).single();
-      if(r.data&&r.data.code) userReferralCode=r.data.code;
-    }catch(e){}
+      if(r.error && r.error.code!=='PGRST116') throw r.error;
+      /* PGRST116 = confirmed no code row; anything else is unknown. */
+      userReferralCode=(r.data&&r.data.code)||null;
+      referralCodeUnknown=false;
+    }catch(e){ referralCodeUnknown=true; }
   }
 
-  function openReferralModal(){
-    var code=userReferralCode||'…';
-    $('refLinkInput').value='https://aethyro.com/?ref='+code;
+  async function openReferralModal(){
     $('referralModal').classList.add('show');
+    if(!userReferralCode){
+      $('refLinkInput').value='Loading…';
+      $('refCopyBtn').disabled=true;
+      await loadReferralCode();
+    }
+    if(userReferralCode){
+      $('refLinkInput').value='https://aethyro.com/?ref='+userReferralCode;
+      $('refCopyBtn').disabled=false;
+    }else{
+      /* Never render/copy a placeholder ?ref=… link as if it works. */
+      $('refLinkInput').value=referralCodeUnknown
+        ? "Couldn't load your referral link — close and reopen to retry"
+        : 'No referral code found for this account yet';
+      $('refCopyBtn').disabled=true;
+    }
   }
 
   function closeReferralModal(){ $('referralModal').classList.remove('show'); }
@@ -2223,6 +2359,7 @@ I often need help with: client quotes, contract review, business Instagram posts
   $('referralModal').addEventListener('click',function(e){ if(e.target===this) closeReferralModal(); });
 
   $('refCopyBtn').addEventListener('click',function(){
+    if(!userReferralCode){ showToast("Your referral link hasn't loaded — reopen to retry",'err'); return; }
     var val=$('refLinkInput').value;
     copyTextHonest(val).then(function(ok){
       if(ok){ $('refCopyBtn').textContent='Copied!'; $('refCopyBtn').classList.add('copied'); }
@@ -2241,17 +2378,20 @@ I often need help with: client quotes, contract review, business Instagram posts
     currentWebhookRoutineId=routineId;
     $('webhookLinkInput').value='Loading…';
     $('webhookModal').classList.add('show');
-    var r=await supabase.from('routine_webhooks').select('token').eq('routine_id',routineId).maybeSingle();
+    var r; try{ r=await supabase.from('routine_webhooks').select('token').eq('routine_id',routineId).maybeSingle(); }catch(e){ r={error:e}; }
     if(seq!==_webhookSeq) return;
     /* A select error is not "no token": inserting here could mint a
        second token or fail on uniqueness while a live one exists. */
     if(r.error){ showToast('Could not load that webhook — try again.','err'); closeWebhookModal(); return; }
     var token=r.data&&r.data.token;
     if(!token){
-      var ins=await supabase.from('routine_webhooks').insert({routine_id:routineId}).select('token').single();
+      var ins; try{ ins=await supabase.from('routine_webhooks').insert({routine_id:routineId}).select('token').single(); }catch(e){ ins={error:e}; }
       if(seq!==_webhookSeq) return;
       if(ins.error){ showToast('Could not create webhook','err'); closeWebhookModal(); return; }
       token=ins.data.token;
+      /* Insert 'success' with no returned token must not present
+         a token=undefined URL as live. */
+      if(!token){ showToast('Could not create webhook','err'); closeWebhookModal(); return; }
     }
     $('webhookLinkInput').value=window.AETHYRO_FN_URL+'/webhook-routine-trigger?token='+token;
   }
@@ -2270,10 +2410,18 @@ I often need help with: client quotes, contract review, business Instagram posts
     if(!currentWebhookRoutineId) return;
     if(!confirm('Revoke this webhook URL? Any system using it will stop working until you get the new one.')) return;
     var routineId=currentWebhookRoutineId;
-    var dr=await supabase.from('routine_webhooks').delete().eq('routine_id',routineId);
+    var dr;
+    try{ dr=await supabase.from('routine_webhooks').delete().eq('routine_id',routineId).select('id'); }
+    catch(e){ dr={error:e,thrown:true}; }
     /* On failure do NOT reopen: re-selecting would re-present the same
-       live token as if rotated. Keep the modal on the still-valid URL. */
-    if(dr.error){ showToast('Could not revoke that webhook — the URL above still works. Try again.','err'); return; }
+       live token as if rotated. A 0-row delete (RLS refusal / row gone)
+       is not a revocation either — only a returned row confirms one.
+       Keep the modal on the still-valid URL. */
+    if(dr.error||!dr.data||!dr.data.length){
+      if(dr.thrown) showToast('Could not confirm whether that webhook was revoked — close and reopen this dialog to check which URL is live before trusting either.','err');
+      else showToast('Could not revoke that webhook — the URL above still works. Try again.','err');
+      return;
+    }
     openWebhookModal(routineId);
   });
 
@@ -2526,14 +2674,14 @@ I often need help with: client quotes, contract review, business Instagram posts
         schedule:'0 9 * * *',
         model:'haiku',
         email_on_result:true
-      });
-      if(r.error){ showToast(r.error.message,'err'); return; }
+      }).select('id').single();
+      if(r.error||!r.data||!r.data.id){ showToast('Could not schedule briefing — nothing was scheduled, try again','err'); return; }
       showToast('✓ Daily briefing scheduled — we\'ll email you each morning','ok');
       openIntelPanel();
       var rTab=document.querySelector('.intel-tab[data-tab="routines"]');
       if(rTab) rTab.click();
       loadRoutines();
-    }catch(e){ showToast('Could not schedule briefing','err'); }
+    }catch(e){ showToast('Briefing schedule unconfirmed — check Routines before retrying, it may already be scheduled','err'); openIntelPanel(); var rTab2=document.querySelector('.intel-tab[data-tab="routines"]'); if(rTab2) rTab2.click(); loadRoutines(); }
     finally{ if(btn){ btn.disabled=false; btn.innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h13l3 3v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1Z"/><path d="M7 9.5h8M7 13h10M7 16.5h6"/></svg> Try it: daily AI briefing →'; } }
   }
   var tryDailyBriefingBtn=$('tryDailyBriefing'), tryUploadDocBtn=$('tryUploadDoc'), tryRoutineBtn=$('tryRoutine');
@@ -2683,9 +2831,9 @@ I often need help with: client quotes, contract review, business Instagram posts
           headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
           body:JSON.stringify({goal:goal,model:$('taskModel').value})
         });
-        var d=await r.json();
+        var d=await r.json().catch(function(){ return null; });
         if(!r.ok){
-          var msg=d.error||'Task failed';
+          var msg=(d&&typeof d.error==='string')?d.error:'Task failed — check Tasks before retrying, it may have run';
           showToast(msg,'err');
           if(msg.toLowerCase().indexOf('credit')!==-1||msg.toLowerCase().indexOf('insufficient')!==-1){
             var lb=$('lowBalance'); lb.style.display='';
@@ -2698,11 +2846,12 @@ I often need help with: client quotes, contract review, business Instagram posts
           }
           return;
         }
+        if(!d||typeof d.credits_used!=='number'){ showToast('Task result unconfirmed — check Tasks before retrying, it may have completed and charged credits','err'); loadTasks(); return; }
         $('taskGoal').value='';
         showToast('Task completed — '+d.credits_used+' cr used','ok');
         if(typeof d.balance==='number') setBalance(d.balance);
         loadTasks();
-      }catch(e){ showToast('Network error','err'); }
+      }catch(e){ showToast('Task result unconfirmed — check Tasks before retrying, it may have completed and charged credits','err'); }
       finally{ btn.disabled=false; btn.textContent='Run Task'; }
     });
     /* Knowledge tab */
@@ -2720,11 +2869,11 @@ I often need help with: client quotes, contract review, business Instagram posts
       var chainTo=$('routineChainSelect').value||null;
       var btn=$('routineSaveBtn'); btn.disabled=true; btn.textContent='Saving…';
       try{
-        var r=await supabase.from('user_routines').insert({user_id:session.user.id,name:name,prompt:prompt,schedule:schedule,model:$('routineModel').value,next_routine_id:chainTo,email_on_result:$('routineEmailOnResult').checked});
-        if(r.error){ showToast(r.error.message,'err'); return; }
+        var r=await supabase.from('user_routines').insert({user_id:session.user.id,name:name,prompt:prompt,schedule:schedule,model:$('routineModel').value,next_routine_id:chainTo,email_on_result:$('routineEmailOnResult').checked}).select('id').single();
+        if(r.error||!r.data||!r.data.id){ showToast('Could not save routine — nothing was saved, your entries are kept','err'); return; }
         $('routineName').value=''; $('routinePrompt').value=''; $('routineSchedule').value='0 9 * * 1-5'; $('routineChainSelect').value=''; $('routineEmailOnResult').checked=false;
         showToast('Routine "'+name+'" created','ok'); loadRoutines();
-      }catch(e){ showToast('Could not save routine','err'); }
+      }catch(e){ showToast('Routine save unconfirmed — check the list below before retrying, it may already be saved','err'); loadRoutines(); }
       finally{ btn.disabled=false; btn.textContent='Save Routine'; }
     });
     /* Integrations forms */
@@ -2738,12 +2887,14 @@ I often need help with: client quotes, contract review, business Instagram posts
           headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
           body:JSON.stringify({action:'connect',provider:'github',token:token})
         });
-        var d=await r.json();
-        if(!r.ok){ showToast(d.error||'Connection failed','err'); return; }
+        var d=await r.json().catch(function(){ return null; });
+        if(!r.ok){ showToast((d&&typeof d.error==='string')?d.error:'Connection failed — check status below before retrying','err'); return; }
         $('ghTokenInput').value='';
-        showToast('GitHub connected as '+(d.metadata&&d.metadata.login||''),'ok');
+        if(!d){ showToast('GitHub connection unconfirmed — check status below before retrying','err'); loadIntegrations(); return; }
+        var ghLogin=d.metadata&&d.metadata.login;
+        showToast(ghLogin?'GitHub connected as '+ghLogin:'GitHub connected','ok');
         loadIntegrations();
-      }catch(e){ showToast('Network error','err'); }
+      }catch(e){ $('ghTokenInput').value=''; showToast('GitHub connection unconfirmed — check status below before retrying','err'); }
       finally{ btn.disabled=false; btn.textContent='Connect'; }
     });
     $('ghDisconnect').addEventListener('click',async function(){
@@ -2755,9 +2906,11 @@ I often need help with: client quotes, contract review, business Instagram posts
           headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
           body:JSON.stringify({action:'disconnect',provider:'github'})
         });
-        if(!r.ok){ var d=await r.json().catch(function(){return{};}); showToast(d.error||'Disconnect failed','err'); return; }
+        var d=await r.json().catch(function(){ return null; });
+        if(!r.ok){ showToast((d&&typeof d.error==='string')?d.error:'Disconnect failed — check status below before retrying','err'); return; }
+        if(!d||d.disconnected!==true){ showToast('GitHub disconnect unconfirmed — check status below before retrying','err'); loadIntegrations(); return; }
         showToast('GitHub disconnected','ok'); loadIntegrations();
-      }catch(e){ showToast('Error','err'); }
+      }catch(e){ showToast('GitHub disconnect unconfirmed — check status below before retrying','err'); loadIntegrations(); }
       finally{ this.disabled=false; }
     });
     $('ntConnectForm').addEventListener('submit',async function(e){
@@ -2770,11 +2923,12 @@ I often need help with: client quotes, contract review, business Instagram posts
           headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
           body:JSON.stringify({action:'connect',provider:'notion',token:token})
         });
-        var d=await r.json();
-        if(!r.ok){ showToast(d.error||'Connection failed','err'); return; }
+        var d=await r.json().catch(function(){ return null; });
+        if(!r.ok){ showToast((d&&typeof d.error==='string')?d.error:'Connection failed — check status below before retrying','err'); return; }
         $('ntTokenInput').value='';
+        if(!d){ showToast('Notion connection unconfirmed — check status below before retrying','err'); loadIntegrations(); return; }
         showToast('Notion connected','ok'); loadIntegrations();
-      }catch(e){ showToast('Network error','err'); }
+      }catch(e){ $('ntTokenInput').value=''; showToast('Notion connection unconfirmed — check status below before retrying','err'); }
       finally{ btn.disabled=false; btn.textContent='Connect'; }
     });
     $('ntDisconnect').addEventListener('click',async function(){
@@ -2786,9 +2940,11 @@ I often need help with: client quotes, contract review, business Instagram posts
           headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
           body:JSON.stringify({action:'disconnect',provider:'notion'})
         });
-        if(!r.ok){ var d=await r.json().catch(function(){return{};}); showToast(d.error||'Disconnect failed','err'); return; }
+        var d=await r.json().catch(function(){ return null; });
+        if(!r.ok){ showToast((d&&typeof d.error==='string')?d.error:'Disconnect failed — check status below before retrying','err'); return; }
+        if(!d||d.disconnected!==true){ showToast('Notion disconnect unconfirmed — check status below before retrying','err'); loadIntegrations(); return; }
         showToast('Notion disconnected','ok'); loadIntegrations();
-      }catch(e){ showToast('Error','err'); }
+      }catch(e){ showToast('Notion disconnect unconfirmed — check status below before retrying','err'); loadIntegrations(); }
       finally{ this.disabled=false; }
     });
   }
@@ -2931,8 +3087,9 @@ I often need help with: client quotes, contract review, business Instagram posts
       delBtn.addEventListener('click',async function(){
         if(!confirm('Remove "'+doc.name+'" from your knowledge base?')) return;
         delBtn.disabled=true; delBtn.textContent='Removing…';
-        var res=await supabase.from('user_documents').delete().eq('id',doc.id);
-        if(res.error){ showToast('Delete failed','err'); delBtn.disabled=false; delBtn.textContent='Remove'; return; }
+        var res; try{ res=await supabase.from('user_documents').delete().eq('id',doc.id).select('id'); }
+        catch(e){ showToast('Could not confirm whether that document was removed — reopen this panel to check before retrying.','err'); delBtn.disabled=false; delBtn.textContent='Remove'; return; }
+        if(res.error||!res.data||!res.data.length){ showToast('Delete failed — that document is still in your knowledge base.','err'); delBtn.disabled=false; delBtn.textContent='Remove'; return; }
         card.style.opacity='0'; card.style.transition='opacity .25s'; setTimeout(function(){ card.remove(); },260);
         loadIntelStats();
       });
@@ -3041,8 +3198,11 @@ I often need help with: client quotes, contract review, business Instagram posts
       pubBtn.addEventListener('click',async function(){
         pubBtn.disabled=true;
         var next=!rt.is_public;
-        var ur=await supabase.from('user_routines').update({is_public:next}).eq('id',rt.id);
-        if(ur.error){ showToast('Could not update','err'); pubBtn.disabled=false; return; }
+        /* .select('id') confirms a row actually changed: a 0-row write
+           (RLS / row gone) returns no error and must not toast success. */
+        var ur; try{ ur=await supabase.from('user_routines').update({is_public:next}).eq('id',rt.id).select('id'); }
+        catch(e){ showToast('Could not confirm that change — reopen this panel to see whether it went through.','err'); pubBtn.disabled=false; return; }
+        if(ur.error||!ur.data||!ur.data.length){ showToast('Could not update — that routine is unchanged.','err'); pubBtn.disabled=false; return; }
         rt.is_public=next;
         showToast(next?'Published to community gallery':'Made private','ok');
         loadRoutines();
@@ -3059,17 +3219,21 @@ I often need help with: client quotes, contract review, business Instagram posts
         var prev=rt.enabled, next=!prev;
         var paint=function(on){ togTrack.className='intel-toggle-track'+(on?' on':''); togLabel.textContent=on?'On':'Off'; togLabel.style.color=on?'var(--green)':'var(--t3)'; togWrap.title=on?'Click to disable':'Click to enable'; };
         rt.enabled=next; paint(next);
-        var ur=await supabase.from('user_routines').update({enabled:next}).eq('id',rt.id);
+        var ur=null, thrown=false;
+        try{ ur=await supabase.from('user_routines').update({enabled:next}).eq('id',rt.id).select('id'); }
+        catch(e){ thrown=true; }
         togBusy=false;
-        if(ur.error){ rt.enabled=prev; paint(prev); showToast('Could not '+(next?'enable':'disable')+' that routine — it is still '+(prev?'on':'off')+'.','err'); }
+        if(thrown){ rt.enabled=prev; paint(prev); showToast('Could not confirm whether that routine is now '+(next?'on':'off')+' — reopen this panel to check before relying on it.','err'); }
+        else if(ur.error||!ur.data||!ur.data.length){ rt.enabled=prev; paint(prev); showToast('Could not '+(next?'enable':'disable')+' that routine — it is still '+(prev?'on':'off')+'.','err'); }
       });
       var emailBtn=document.createElement('button'); emailBtn.className='intel-btn intel-btn-sm'; emailBtn.textContent=rt.email_on_result?'Email: on':'Email: off';
       emailBtn.title='Email you a short summary every time this routine produces a result';
       emailBtn.addEventListener('click',async function(){
         emailBtn.disabled=true;
         var next=!rt.email_on_result;
-        var ur=await supabase.from('user_routines').update({email_on_result:next}).eq('id',rt.id);
-        if(ur.error){ showToast('Could not update','err'); emailBtn.disabled=false; return; }
+        var ur; try{ ur=await supabase.from('user_routines').update({email_on_result:next}).eq('id',rt.id).select('id'); }
+        catch(e){ showToast('Could not confirm that change — reopen this panel to see whether it went through.','err'); emailBtn.disabled=false; return; }
+        if(ur.error||!ur.data||!ur.data.length){ showToast('Could not update — that routine is unchanged.','err'); emailBtn.disabled=false; return; }
         rt.email_on_result=next;
         emailBtn.textContent=next?'Email: on':'Email: off';
         showToast(next?'Will email you when this runs':'Email notifications off','ok');
@@ -3084,10 +3248,18 @@ I often need help with: client quotes, contract review, business Instagram posts
             headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
             body:JSON.stringify({routine_id:rt.id})
           });
-          var d=await resp.json();
-          if(!resp.ok){ showToast(d.error||'Run failed','err'); return; }
-          showToast('Routine complete','ok'); loadRoutines();
-        }catch(e){ showToast('Network error','err'); }
+          var d=await resp.json().catch(function(){ return null; });
+          if(!resp.ok){ showToast((d&&typeof d.error==='string')?d.error:'Run failed — check History before running again, it may have run','err'); return; }
+          var st=d&&Array.isArray(d.results)&&d.results[0]&&d.results[0].status;
+          if(st==='completed') showToast('Routine complete','ok');
+          else if(st==='skipped_no_credits') showToast('Routine skipped — not enough credits','err');
+          else if(st==='skipped_monthly_cap') showToast('Routine skipped — monthly spend cap reached','err');
+          else if(st==='skipped_prompt_too_long') showToast('Routine skipped — prompt too long','err');
+          else if(st==='skipped_already_claimed'||st==='skipped_claim_error') showToast('Routine already running — check History','err');
+          else if(st==='error') showToast('Routine run failed — see History','err');
+          else showToast('Routine run unconfirmed — check History before running again, it may have run','err');
+          loadRoutines();
+        }catch(e){ showToast('Routine run unconfirmed — check History before running again, it may have run','err'); }
         finally{ runBtn.disabled=false; runBtn.textContent='Run now'; }
       });
       var historyBtn=document.createElement('button'); historyBtn.className='intel-btn intel-btn-sm'; historyBtn.textContent='History';
@@ -3110,11 +3282,14 @@ I often need help with: client quotes, contract review, business Instagram posts
       chainSel.addEventListener('change',async function(){
         var newTarget=chainSel.value||null;
         chainSel.disabled=true;
-        var ur=await supabase.from('user_routines').update({next_routine_id:newTarget}).eq('id',rt.id);
+        var ur=null, thrown=false;
+        try{ ur=await supabase.from('user_routines').update({next_routine_id:newTarget}).eq('id',rt.id).select('id'); }
+        catch(e){ thrown=true; }
         chainSel.disabled=false;
         /* On failure revert the select: it must not keep showing a
            target the DB never accepted. */
-        if(ur.error){ chainSel.value=rt.next_routine_id||''; showToast('Could not update chain — it is unchanged.','err'); return; }
+        if(thrown){ chainSel.value=rt.next_routine_id||''; showToast('Could not confirm whether the chain changed — reopen this panel to check.','err'); return; }
+        if(ur.error||!ur.data||!ur.data.length){ chainSel.value=rt.next_routine_id||''; showToast('Could not update chain — it is unchanged.','err'); return; }
         rt.next_routine_id=newTarget;
         showToast(newTarget?'Chained to "'+intelEsc(routineNameById[newTarget])+'"':'Chain removed','ok');
         loadRoutines();
@@ -3123,8 +3298,9 @@ I often need help with: client quotes, contract review, business Instagram posts
       delBtn.addEventListener('click',async function(){
         if(!confirm('Delete routine "'+rt.name+'"?')) return;
         delBtn.disabled=true;
-        var dr=await supabase.from('user_routines').delete().eq('id',rt.id);
-        if(dr.error){ delBtn.disabled=false; showToast('Could not delete that routine — it still exists and may still run.','err'); return; }
+        var dr; try{ dr=await supabase.from('user_routines').delete().eq('id',rt.id).select('id'); }
+        catch(e){ delBtn.disabled=false; showToast('Could not confirm whether that routine was deleted — reopen this panel to check; it may still run.','err'); return; }
+        if(dr.error||!dr.data||!dr.data.length){ delBtn.disabled=false; showToast('Could not delete that routine — it still exists and may still run.','err'); return; }
         card.style.opacity='0'; card.style.transition='opacity .25s'; setTimeout(function(){ card.remove(); },260);
         loadIntelStats();
       });
@@ -3143,8 +3319,13 @@ I often need help with: client quotes, contract review, business Instagram posts
     /* Public routines from ALL users, not just the caller — readable via the
        "routines_public_read" RLS policy (is_public = true), which is additive
        to the owner-only ALL policy and never exposes non-public rows. */
-    var r=await supabase.from('user_routines').select('id,name,prompt,schedule,model,fork_count,user_id')
-      .eq('is_public',true).neq('user_id',session.user.id).order('fork_count',{ascending:false}).limit(20);
+    var r;
+    try{
+      r=await supabase.from('user_routines').select('id,name,prompt,schedule,model,fork_count,user_id')
+        .eq('is_public',true).neq('user_id',session.user.id).order('fork_count',{ascending:false}).limit(20);
+    }catch(e){ r={data:null,error:e}; }
+    /* A thrown failure is not an empty gallery: same couldn't-load
+       wording as a confirmed error, never stuck on Loading. */
     if(r.error){
       list.innerHTML='<div class="intel-empty" style="padding:2rem 1rem">Couldn\'t load the community gallery — check your connection and reopen this panel.</div>';
       return;
@@ -3164,10 +3345,24 @@ I often need help with: client quotes, contract review, business Instagram posts
       var forkBtn=document.createElement('button'); forkBtn.className='intel-btn intel-btn-sm'; forkBtn.textContent='Fork';
       forkBtn.addEventListener('click',async function(){
         forkBtn.disabled=true; forkBtn.textContent='Forking…';
-        var fr=await supabase.rpc('fork_routine',{p_routine_id:rt.id});
-        if(fr.error){ showToast(fr.error.message||'Could not fork routine','err'); forkBtn.disabled=false; forkBtn.textContent='Fork'; return; }
-        showToast('Forked into your routines (disabled by default)','ok');
-        loadRoutines(); loadIntelStats();
+        var confirmedError=false;
+        try{
+          var fr=await supabase.rpc('fork_routine',{p_routine_id:rt.id});
+          if(fr.error){ confirmedError=true; throw fr.error; }
+          /* fork_routine returns the new routine uuid; no-error with
+             null data is unconfirmed, never a claimed fork. */
+          if(!fr.data || typeof fr.data !== 'string'){
+            showToast('We could not confirm whether that fork went through — check your routines before forking again, or you may get a duplicate.','err');
+            forkBtn.disabled=false; forkBtn.textContent='Fork'; return;
+          }
+          showToast('Forked into your routines (disabled by default)','ok');
+          forkBtn.textContent='Forked ✓';
+          loadRoutines(); loadIntelStats();
+        }catch(e){
+          showToast(confirmedError ? ((e&&e.message)||'Could not fork routine')
+            : 'We could not confirm whether that fork went through — check your routines before forking again, or you may get a duplicate.','err');
+          forkBtn.disabled=false; forkBtn.textContent='Fork';
+        }
       });
       actions.appendChild(forkBtn);
       card.appendChild(actions); list.appendChild(card);
@@ -3181,9 +3376,9 @@ I often need help with: client quotes, contract review, business Instagram posts
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
         body:JSON.stringify({action:'list_integrations'})
       });
-      var d=await r.json();
-      if(!r.ok) throw new Error(d.error||'Failed to load integrations');
-      var integrations=d.integrations||[];
+      var d=await r.json().catch(function(){ return null; });
+      if(!r.ok||!d||!Array.isArray(d.integrations)) throw new Error('Failed to load integrations');
+      var integrations=d.integrations;
       var github=integrations.find(function(i){ return i.provider==='github'; });
       var notion=integrations.find(function(i){ return i.provider==='notion'; });
       var ghBadge=$('ghStatus');
@@ -3300,8 +3495,9 @@ I often need help with: client quotes, contract review, business Instagram posts
         del.addEventListener('click',async function(){
           del.disabled=true;
           var next=Object.assign({},facts); delete next[k];
-          var ur=await supabase.from('profiles').update({memory:next}).eq('id',session.user.id);
-          if(ur.error){ del.disabled=false; showToast('Could not forget that — it is still saved.','err'); return; }
+          var ur; try{ ur=await supabase.from('profiles').update({memory:next}).eq('id',session.user.id).select('id'); }
+          catch(e){ del.disabled=false; showToast('Could not confirm whether that was forgotten — reopen this panel to check.','err'); return; }
+          if(ur.error||!ur.data||!ur.data.length){ del.disabled=false; showToast('Could not forget that — it is still saved.','err'); return; }
           delete facts[k]; chip.remove();
           if(!Object.keys(facts).length) grid.innerHTML='<p style="font-size:.75rem;color:var(--t3)">Nothing learned yet.</p>';
         });
@@ -3335,8 +3531,9 @@ I often need help with: client quotes, contract review, business Instagram posts
         '<div class="intel-mem-text">'+intelEsc(shortContent)+'</div>';
       entry.querySelector('.intel-mem-del').addEventListener('click',async function(){
         entry.style.opacity='.4';
-        var dr=await supabase.from('memory_embeddings').delete().eq('id',mem.id);
-        if(dr.error){ entry.style.opacity=''; showToast('Could not delete memory','err'); return; }
+        var dr; try{ dr=await supabase.from('memory_embeddings').delete().eq('id',mem.id).select('id'); }
+        catch(e){ entry.style.opacity=''; showToast('Could not confirm whether that memory was deleted — reopen this panel to check.','err'); return; }
+        if(dr.error||!dr.data||!dr.data.length){ entry.style.opacity=''; showToast('Could not delete that memory — it is still saved.','err'); return; }
         entry.remove();
         var cur=parseInt($('statMems').textContent,10);
         if(!isNaN(cur)) $('statMems').textContent=Math.max(0,cur-1);
@@ -3358,16 +3555,25 @@ I often need help with: client quotes, contract review, business Instagram posts
     var out=$('searchResults');
     out.innerHTML='<div class="intel-loading">Searching…</div>';
     var headers={'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY};
-    var memResults=[], docResults=[];
-    try{
-      var results=await Promise.all([
-        fetch(window.AETHYRO_FN_URL+'/embed-content',{method:'POST',headers:headers,body:JSON.stringify({type:'search',query:query,limit:8})}).then(function(r){return r.json();}).catch(function(){return {results:[]};}),
-        fetch(window.AETHYRO_FN_URL+'/embed-content',{method:'POST',headers:headers,body:JSON.stringify({type:'search',query:query,source:'documents',limit:8})}).then(function(r){return r.json();}).catch(function(){return {results:[]};})
-      ]);
-      memResults=(results[0]&&results[0].results)||[];
-      docResults=(results[1]&&results[1].results)||[];
-    }catch(e){
-      out.innerHTML='<div class="intel-empty">Search failed — try again.</div>';
+    var memResults=[], docResults=[], failedSources=0;
+    /* A failed source is NOT an empty source: HTTP/network failure and
+       the server's degraded:true (embedding provider or match RPC down)
+       must never render as "No matches" or as a complete result set. */
+    async function searchSource(extra){
+      try{
+        var payload={type:'search',query:query,limit:8};
+        if(extra) payload.source=extra;
+        var r=await fetch(window.AETHYRO_FN_URL+'/embed-content',{method:'POST',headers:headers,body:JSON.stringify(payload)});
+        var d=await r.json().catch(function(){ return null; });
+        if(!r.ok||!d||!Array.isArray(d.results)||d.degraded===true) return null;
+        return d.results;
+      }catch(e){ return null; }
+    }
+    var results=await Promise.all([searchSource(null),searchSource('documents')]);
+    if(results[0]===null) failedSources++; else memResults=results[0];
+    if(results[1]===null) failedSources++; else docResults=results[1];
+    if(failedSources===2){
+      out.innerHTML='<div class="intel-empty">Search unavailable right now — your history was not searched. Try again in a moment.</div>';
       return;
     }
     var merged=memResults.map(function(r){return {kind:'conversation',id:r.id,content:r.content,similarity:r.similarity,role:r.role};})
@@ -3375,6 +3581,10 @@ I often need help with: client quotes, contract review, business Instagram posts
       .sort(function(a,b){return b.similarity-a.similarity;})
       .slice(0,15);
 
+    if(!merged.length&&failedSources===1){
+      out.innerHTML='<div class="intel-empty">Part of your history could not be searched, and the rest had no matches — try again for a complete search.</div>';
+      return;
+    }
     if(!merged.length){
       out.innerHTML='<div class="intel-empty" style="padding:2rem 1rem"><div style="margin-bottom:.4rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.5rem;height:1.5rem"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></div><div style="font-weight:600;color:var(--text);margin-bottom:.3rem">No matches</div><div>Nothing in your history seems related to that — try rephrasing.</div></div>';
       return;
@@ -3382,12 +3592,21 @@ I often need help with: client quotes, contract review, business Instagram posts
 
     /* Resolve document names for any document hits not already cached */
     var missingDocIds=merged.filter(function(r){return r.kind==='document'&&!docNameCache[r.document_id];}).map(function(r){return r.document_id;});
+    var docNamesFailed=false;
     if(missingDocIds.length){
-      var dn=await supabase.from('user_documents').select('id,name').in('id',missingDocIds);
-      (dn.data||[]).forEach(function(d){ docNameCache[d.id]=d.name; });
+      try{
+        var dn=await supabase.from('user_documents').select('id,name').in('id',missingDocIds);
+        if(dn.error) docNamesFailed=true;
+        else (dn.data||[]).forEach(function(d){ docNameCache[d.id]=d.name; });
+      }catch(e){ docNamesFailed=true; }
     }
 
-    out.innerHTML='';
+    out.innerHTML=(failedSources===1
+      ? '<div class="intel-empty" style="padding:.6rem 1rem">Partial results — part of your history could not be searched.</div>'
+      : '')
+      +(docNamesFailed
+      ? '<div class="intel-empty" style="padding:.6rem 1rem">Document names could not be loaded — document results are shown without their names.</div>'
+      : '');
     merged.forEach(function(r){
       var card=document.createElement('div'); card.className='search-result';
       var pct=Math.round(r.similarity*100);
@@ -3401,10 +3620,14 @@ I often need help with: client quotes, contract review, business Instagram posts
           /* memory_embeddings.conversation_id is a text column, not a strict FK
              (see CLAUDE.md schema gotchas) — guard against stale/missing ids */
           supabase.from('memory_embeddings').select('conversation_id').eq('id',r.id).single().then(function(mr){
+            /* PGRST116 = .single() matched no row: genuinely no linked
+               conversation. Any other error means the lookup failed —
+               do not claim the memory has no conversation. */
+            if(mr.error&&mr.error.code!=='PGRST116'){ showToast('Could not open that conversation — try again','err'); return; }
             var convId=mr.data&&mr.data.conversation_id;
             if(convId){ loadConversation(convId); closeIntelPanel(); }
             else showToast('This memory has no linked conversation','err');
-          });
+          },function(){ showToast('Could not open that conversation — try again','err'); });
         } else {
           document.querySelector('.intel-tab[data-tab="knowledge"]').click();
           showToast('Opened in Knowledge tab — see "'+metaLabel+'"','ok');
@@ -3430,7 +3653,7 @@ I often need help with: client quotes, contract review, business Instagram posts
       $('statMems').textContent='0';
       showToast('All conversation memories deleted','ok');
       loadMemories();
-    }catch(e){ showToast('Could not delete your memories — they are still saved.','err'); }
+    }catch(e){ showToast('Could not confirm whether your memories were deleted — reopen this panel to check before retrying.','err'); }
     finally{ this.disabled=false; }
   });
 
@@ -3577,11 +3800,12 @@ I often need help with: client quotes, contract review, business Instagram posts
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},
         body:JSON.stringify({pack:pack,attempt_id:checkoutAttemptId(pack)})
       });
-      var d=await r.json();
-      if(!r.ok||!d.url){ showToast(d.error||'Could not start checkout','err'); checkoutBusy=false; return; }
+      var d=await r.json().catch(function(){ return null; });
+      if(!r.ok&&d&&typeof d.error==='string'){ showToast(d.error,'err'); checkoutBusy=false; return; }
+      if(!d||typeof d.url!=='string'||d.url.indexOf('https://')!==0){ showToast('Could not confirm checkout started — nothing was charged, try again','err'); checkoutBusy=false; return; }
       location.href=d.url;
     }catch(e){
-      showToast('Network error starting checkout','err');
+      showToast('Could not confirm checkout started — nothing was charged, try again','err');
       checkoutBusy=false;
     }
   }

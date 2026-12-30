@@ -13,11 +13,11 @@ const save = slice("async function saveMessage(convId, role, content)", "/* â”€â
 
 t("rename update result is checked, unchecked await gone", () => {
   assert.doesNotMatch(ren, /^\s*await supabase\.from\('conversations'\)\.update/m);
-  assert.match(ren, /var r=await supabase\.from\('conversations'\)\.update\(\{title:newTitle\}\)\.eq\('id',c\.id\);/);
-  assert.match(ren, /if\(r\.error\)\{/);
+  assert.match(ren, /r=await supabase\.from\('conversations'\)\.update\(\{title:newTitle\}\)\.eq\('id',c\.id\)\.select\('id'\);/);
+  assert.match(ren, /if\(r\.error\|\|!r\.data\|\|!r\.data\.length\)\{/);
 });
 t("rename failure reverts sidebar, model, and header, then toasts", () => {
-  const err = ren.slice(ren.indexOf("if(r.error)"));
+  const err = ren.slice(ren.indexOf("if(r.error||"));
   assert.match(err, /titleSpan\.textContent=oldTitle;/);
   assert.match(err, /c\.title=oldTitle;/);
   assert.match(err, /if\(currentConvId===c\.id\) \$\('chatTitle'\)\.textContent=oldTitle;/);
@@ -31,8 +31,10 @@ t("commit runs once; Escape cannot re-enter via blur", () => {
 t("saveMessage checks insert error and returns false instead of throwing", () => {
   assert.doesNotMatch(save, /^\s*await supabase\.from\('messages'\)\.insert/m);
   assert.match(save, /var r=await supabase\.from\('messages'\)\.insert/);
-  assert.match(save, /if\(r\.error\) throw r\.error;/);
-  assert.match(save, /catch\(e\)\{[\s\S]*showToast\('Couldn\\'t save that message[^']*','err'\);[\s\S]*return false;/);
+  // Strengthened 2026-12-30 (message-persist arm): returned id required,
+  // failure wording unconfirmed rather than claimed unsaved.
+  assert.match(save, /if\(r\.error\|\|!r\.data\|\|!r\.data\.id\) throw/);
+  assert.match(save, /catch\(e\)\{[\s\S]*showToast\('Couldn\\'t confirm that message saved[^']*','err'\);[\s\S]*return false;/);
   assert.match(save, /return true;/);
 });
 t("both saveMessage call sites still await it (user pre-send, assistant post-bill)", () => {

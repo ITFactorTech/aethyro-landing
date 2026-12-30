@@ -109,9 +109,12 @@ a:hover{text-decoration:underline}
   if(!window.AETHYRO){ document.getElementById('loading').style.display='none'; document.getElementById('error').style.display=''; return; }
   var supabase=window.AETHYRO.supabase;
 
+  function escText(text){ return String(text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function renderMarkdown(text){
-    if(!window.marked || !window.DOMPurify) return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    try{ return DOMPurify.sanitize(marked.parse(text||'')); }catch(e){ return text; }
+    if(!window.marked || !window.DOMPurify) return escText(text);
+    /* Never return raw text here: the result goes into innerHTML, so a
+       marked/DOMPurify throw must fall back to escaped text, not markup. */
+    try{ return DOMPurify.sanitize(marked.parse(text||'')); }catch(e){ return escText(text); }
   }
 
   var token=new URLSearchParams(location.search).get('t');
@@ -123,10 +126,20 @@ a:hover{text-decoration:underline}
        they would have listed EVERY shared conversation). The only read path is
        the get_shared_conversation(p_token) RPC, which returns the one conversation
        whose unguessable token the caller already holds. */
-    var rpcR=await supabase.rpc('get_shared_conversation',{p_token:token});
+    var rpcR;
+    try{ rpcR=await supabase.rpc('get_shared_conversation',{p_token:token}); }
+    catch(e){ rpcR={error:e,data:null}; }
     var conv=rpcR.data;
     var msgs=conv&&conv.messages;
-    if(rpcR.error||!conv||!msgs||!msgs.length){
+    if(rpcR.error){
+      /* An outage is not a dead link: say retry, not "not found". */
+      document.getElementById('loading').style.display='none';
+      var errEl=document.getElementById('error');
+      errEl.textContent='Could not load this conversation right now — check your connection and reload to retry.';
+      errEl.style.display='';
+      return;
+    }
+    if(!conv||!msgs||!msgs.length){
       document.getElementById('loading').style.display='none';
       document.getElementById('error').style.display='';
       return;
@@ -140,7 +153,7 @@ a:hover{text-decoration:underline}
     var list=document.getElementById('msgsList');
     msgs.forEach(function(m){
       var row=document.createElement('div');
-      row.className='msg-row '+m.role;
+      row.className='msg-row '+(m.role==='user'?'user':'assistant');
       var who=document.createElement('div');
       who.className='msg-who';
       who.textContent=m.role==='user'?'User':'Aethyro';
