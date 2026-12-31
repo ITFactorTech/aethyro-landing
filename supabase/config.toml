@@ -41,6 +41,9 @@ verify_jwt = true
 [functions.customer-portal]
 verify_jwt = true
 
+[functions.github-oauth]
+verify_jwt = false
+
 [functions.embed-content]
 verify_jwt = true
 

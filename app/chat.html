@@ -827,6 +827,10 @@ I often need help with: client quotes, contract review, business Instagram posts
         <span class="intel-conn-badge disconnected" id="ghStatus">Not connected</span>
         <button class="intel-btn intel-btn-sm intel-btn-danger" id="ghDisconnect" style="display:none">Disconnect</button>
       </div>
+      <div class="intel-btn-row" style="margin-bottom:.75rem">
+        <button class="intel-btn" type="button" id="ghOAuthBtn">Connect with GitHub (OAuth)</button>
+      </div>
+      <p style="font-size:.69rem;color:var(--t3);line-height:1.5;margin-bottom:.75rem">OAuth pilot: read-only scopes (read:user, repo:status, read:org), your own account only. Until the OAuth app is registered this reports not configured — PAT below still works.</p>
       <form id="ghConnectForm">
         <div class="intel-form-group">
           <label class="intel-label" for="ghTokenInput">Personal Access Token</label>
@@ -2985,6 +2989,16 @@ I often need help with: client quotes, contract review, business Instagram posts
         loadIntegrations();
       }catch(e){ $('ghTokenInput').value=''; showToast('GitHub connection unconfirmed — check status below before retrying','err'); }
       finally{ btn.disabled=false; btn.textContent='Connect'; }
+    });
+    $('ghOAuthBtn').addEventListener('click',async function(){
+      this.disabled=true;
+      try{
+        var r=await fetch(window.AETHYRO_FN_URL+'/github-oauth',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':window.AETHYRO_ANON_KEY},body:JSON.stringify({action:'begin'})});
+        var d=await r.json().catch(function(){ return null; });
+        if(r.ok&&d&&typeof d.authorize_url==='string'&&d.authorize_url.indexOf('https://github.com/login/oauth/authorize?')===0){ window.location.href=d.authorize_url; return; }
+        showToast((d&&d.error==='oauth_not_configured')?'GitHub OAuth not configured yet — use a PAT below':((d&&typeof d.error==='string')?d.error:'GitHub OAuth unavailable'),'err');
+      }catch(e){ showToast('GitHub OAuth unavailable — use a PAT below','err'); }
+      finally{ this.disabled=false; }
     });
     $('ghDisconnect').addEventListener('click',async function(){
       if(!confirm('Disconnect GitHub?')) return;
