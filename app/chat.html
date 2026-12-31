@@ -1179,13 +1179,13 @@ I often need help with: client quotes, contract review, business Instagram posts
   var VALID_PACKS=['starter','value','power','pro_7k'];
   async function handlePurchaseReturn(){
     var params=new URLSearchParams(location.search);
-    var outcome=params.get('purchase'), wanted=params.get('buy');
+    var outcome=params.get('purchase'), wanted=params.get('buy')||params.get('pack');
     if(!outcome && !wanted) return;
-    params.delete('purchase'); params.delete('buy');
+    params.delete('purchase'); params.delete('buy'); params.delete('pack');
     var q=params.toString();
     window.history.replaceState({},'',location.pathname+(q?'?'+q:''));
 
-    if(outcome==='cancelled'){ track('checkout_cancelled',{}); showToast('Checkout cancelled — you were not charged','err'); return; }
+    if(outcome==='cancelled'){ track('checkout_cancelled',{pack:VALID_PACKS.indexOf(wanted)!==-1?wanted:'unknown'}); showToast('Checkout cancelled — you were not charged. Your pack is still selected if you want to retry.','err'); if(VALID_PACKS.indexOf(wanted)!==-1) openCreditModal('checkout_cancelled',wanted); return; }
     if(outcome==='success'){
       /* The webhook credits the account asynchronously, so poll rather than
          reading the balance once and reporting nothing. */
@@ -4089,6 +4089,7 @@ I often need help with: client quotes, contract review, business Instagram posts
       var d=await r.json().catch(function(){ return null; });
       if(!r.ok&&d&&typeof d.error==='string'){ showToast(d.error,'err'); checkoutBusy=false; return; }
       if(!d||typeof d.url!=='string'||d.url.indexOf('https://')!==0){ showToast('Could not confirm checkout started — nothing was charged, try again','err'); checkoutBusy=false; return; }
+      track('checkout_redirect',{pack:pack,surface:surface||creditModalSurface||'unknown'});
       location.href=d.url;
     }catch(e){
       showToast('Could not confirm checkout started — nothing was charged, try again','err');

@@ -147,8 +147,8 @@ serve(async (req) => {
         mode: "payment",
         line_items: [{ price: selected.priceId, quantity: 1 }],
         allow_promotion_codes: true,
-        success_url: "https://aethyro.com/app/chat.html?purchase=success",
-        cancel_url: "https://aethyro.com/app/chat.html?purchase=cancelled",
+        success_url: `https://aethyro.com/app/chat.html?purchase=success&pack=${pack}`,
+        cancel_url: `https://aethyro.com/app/chat.html?purchase=cancelled&pack=${pack}`,
         // stripe-webhook requires all three to credit the account.
         metadata: {
           supabase_user_id: user.id,

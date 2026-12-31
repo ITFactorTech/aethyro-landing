@@ -74,6 +74,12 @@
   var nextAbs = window.location.origin + nextUrl.replace('./','/app/');
   var nextQs = nextParam ? '?next='+encodeURIComponent(nextParam)+(packParam?'&pack='+encodeURIComponent(packParam):'') : '';
   if(nextParam) document.getElementById('loginAlt').href='./login.html'+nextQs;
+  if(nextParam==='buy' && packParam){
+    var packs={starter:'Starter — 200 credits for $4',value:'Standard — 600 credits for $10',power:'Power — 2,000 credits for $30',pro_7k:'Pro — 7,000 credits for $90'};
+    document.querySelector('h1').textContent='Almost there';
+    document.querySelector('.sub').textContent='Create your free account, then continue to secure Stripe checkout for '+packs[packParam]+'. You also get 100 free credits. No charge until you confirm on Stripe.';
+    if(typeof gtag!=='undefined') gtag('event','buy_signup_viewed',{pack:packParam});
+  }
   // An already-signed-in visitor landing here (e.g. a returning, depleted
   // user clicking "Top up credits" from the low-credit email, through the
   // homepage pricing grid's signup.html?next=buy&pack=... link) should go
@@ -228,7 +234,7 @@
       var r=await supabase.auth.signUp({ email:email, password:password, options:{ emailRedirectTo:confirmUrl, data:humanData({ signup_referrer:signupAttribution.referrer, signup_utm:signupAttribution.utm }) } });
       humanReset();
       if(r.error){ show(authMsg(r.error),'err'); btn.disabled=false; btn.textContent='Create account →'; return; }
-      if(typeof gtag!=='undefined'){ gtag('event','sign_up',{method:'email', source: nextParam==='chat' ? 'chat_trial' : 'direct'}); gtag('event','begin_checkout',{currency:'USD',value:0}); }
+      if(typeof gtag!=='undefined'){ gtag('event','sign_up',{method:'email', source: nextParam==='chat' ? 'chat_trial' : 'direct'}); }
       if(r.data && r.data.session){ location.href=nextUrl; return; }
       if(r.data && r.data.user){ show('Account created — check your email to confirm, then log in to claim your 100 free credits.','ok'); btn.textContent='Check your email ✓'; return; }
       // No error, but also no user/session: nothing confirms creation.
