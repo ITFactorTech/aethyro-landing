@@ -11,7 +11,7 @@ let n = 0; const t = (name, fn) => { fn(); n++; console.log(`ok ${n} - ${name}`)
 t("no unchecked await .json() at mutation/checkout sites", () => {
   assert.ok(!chat.includes("await r.json();"));
   assert.ok(!chat.includes("await resp.json();"));
-  assert.equal((chat.match(/\.json\(\)\.catch\(function\(\)\{ return null; \}\)/g) || []).length, 9);
+  assert.equal((chat.match(/\.json\(\)\.catch\(function\(\)\{ return null; \}\)/g) || []).length, 10) // +1 github-oauth begin checked parse 2026-12-31;
 });
 t("task: success only on numeric credits_used, unknown otherwise", () => {
   assert.match(chat, /typeof d\.credits_used!=='number'/);
