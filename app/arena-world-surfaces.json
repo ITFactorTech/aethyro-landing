@@ -1,0 +1,125 @@
+{
+ "version": 1,
+ "name": "Aethyro Living World Surfaces",
+ "prereg": "docs/arena-world-surfaces-prereg-2026-12-30.md",
+ "ceiling": "Draft projection/design only: city surfaces are declared mappings over existing product areas, not wired integrations; counts come from the living-world ledger fold; terminal dock is a sandbox classifier that never executes. No live feed, no connected account, no public claim, not autonomy, not general intelligence.",
+ "public_claim": false,
+ "live_write": false,
+ "simulated": false,
+ "promotion": "none",
+ "feed": "none",
+ "counts": {
+  "buildings": 47,
+  "docks": 39,
+  "ledger_events": 188,
+  "docks_connected": 0,
+  "surfaces": 8
+ },
+ "surfaces": [
+  {
+   "city_id": "chat-port",
+   "label": "Chat Port",
+   "task": "chatting",
+   "storage": "per-user conversations/messages in product DB (RLS); world stores none",
+   "signal": "hashes/counts only; verdict label only when a checker ran, else unverified",
+   "governor": "reads auto; sends are user-initiated; ABSTAIN shown, never fake confidence",
+   "status": "draft_not_wired",
+   "live": false,
+   "private_text_visible": false
+  },
+  {
+   "city_id": "forge",
+   "label": "Forge",
+   "task": "building/coding/artifacts/apps",
+   "storage": "per-user projects/artifacts in product DB; world stores hashes only",
+   "signal": "build/test event hashes; plot lights only on recorded verified events",
+   "governor": "writes queue for approval; deploys public-gated, denied in draft",
+   "status": "draft_not_wired",
+   "live": false,
+   "private_text_visible": false
+  },
+  {
+   "city_id": "relay",
+   "label": "Relay",
+   "task": "routines/scheduled work",
+   "storage": "per-user routines/run-log in product DB; world stores hashes only",
+   "signal": "run event hashes; failures/truncation disclosed, never silent",
+   "governor": "routine creation user-initiated; external sends queue for approval",
+   "status": "draft_not_wired",
+   "live": false,
+   "private_text_visible": false
+  },
+  {
+   "city_id": "memory-vault",
+   "label": "Memory Vault",
+   "task": "user memory",
+   "storage": "private per-user memory; export/forget supported; world stores none",
+   "signal": "aggregate counts only; memory text never world-visible",
+   "governor": "reads scoped to owner; writes user-visible; forget deletes",
+   "status": "draft_not_wired",
+   "live": false,
+   "private_text_visible": false
+  },
+  {
+   "city_id": "arena",
+   "label": "Arena",
+   "task": "challenges/proof cards",
+   "storage": "capability ledger records; submitted sets burned for promotion",
+   "signal": "ledger event hashes, tier labels recomputed, retention pending shown",
+   "governor": "quarantine intake; no direct learning; promotion Terry tap",
+   "status": "draft_not_wired",
+   "live": false,
+   "private_text_visible": false
+  },
+  {
+   "city_id": "agent-village",
+   "label": "Agent Village",
+   "task": "agent plots/families",
+   "storage": "ledger-derived plots; lineage DAG design draft",
+   "signal": "plot counts earned by verified work only; empty shown empty",
+   "governor": "engagement never scored; child agents unverified until re-earned",
+   "status": "draft_not_wired",
+   "live": false,
+   "private_text_visible": false
+  },
+  {
+   "city_id": "connector-docks",
+   "label": "Connector Docks",
+   "task": "per-user external accounts",
+   "storage": "encrypted per-user token vault (design); world stores manifests only",
+   "signal": "dock status counts only; all not_connected in draft",
+   "governor": "reads auto when connected; writes queue; spend/public denied",
+   "status": "draft_not_wired",
+   "live": false,
+   "private_text_visible": false
+  },
+  {
+   "city_id": "terminal-dock",
+   "label": "Terminal Dock",
+   "task": "WSL/PowerShell/SSH sandbox",
+   "storage": "user-paired device; keys stay on device; world stores command hashes only",
+   "signal": "command hash + classification only; raw argv/output never stored",
+   "governor": "sandbox classifier below; exec never read-auto on real device",
+   "status": "draft_not_wired",
+   "live": false,
+   "private_text_visible": false
+  }
+ ],
+ "terminal": {
+  "status": "sandbox_design_only",
+  "live": false,
+  "executes": false,
+  "connectors": [
+   "wsl",
+   "powershell",
+   "ssh"
+  ],
+  "network_egress": "denied_by_default",
+  "shell_string": "rejected",
+  "caps": {
+   "timeout_ms_max": 30000,
+   "output_bytes_max": 65536
+  }
+ },
+ "model_hash": "946217ebf81183a63d2b215555f3954e7b7e4438402513a116dc7599f9978649"
+}

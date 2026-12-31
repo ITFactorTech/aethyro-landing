@@ -1,0 +1,136 @@
+{
+ "record": "arena.cap13.matrices",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap13.matrices",
+   "payload": {
+    "family": "arena.cap13.matrices",
+    "threshold_ref": "prereg-2026-12-29-arena-cap13-matrices-challenge-design#tcap",
+    "mechanism": "app/arena-cap13.js@sha256:693225f816e1130c16400a85b275f3a0cf0818941c99fa143554595e693b62ec",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T20:34:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "27fd9ee9b46128c72c174694ce57730f4432caffec7ec1f5da91567d5cc04ee9",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap13.matrices",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "a2c77ab17a87d055a1343af1eb7d582b9d611cf1b01c45a97ca5f655b5a81072",
+    "system": "arena-cap12@68ed58c7"
+   },
+   "timestamp": "2026-12-29T20:34:00-05:00",
+   "prev_hash": "27fd9ee9b46128c72c174694ce57730f4432caffec7ec1f5da91567d5cc04ee9",
+   "entry_hash": "d65b31c4945531880cbd6d570247e8c96dc8f9b6d9662b1672841a156ad25efa",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap13.matrices",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "1c378b04867eea1f094279f7daaa32abce977055d7efe7c1cce9eeccd58c08e4",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "9e342bf806297336f41b676f6158d5918e4962bee2c5b6a2ca916b9210f4146d",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive only"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "cb82d9b89d0e46b3a69c1d46247efd9367468bd3a5774420b3fe2775a8694b1d",
+     "note": "fresh set; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T20:34:00-05:00",
+   "prev_hash": "d65b31c4945531880cbd6d570247e8c96dc8f9b6d9662b1672841a156ad25efa",
+   "entry_hash": "9559a09e0602f671ada7268b84ee620c0833afe6cbb32346f6e6087f8d33e2e0",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap13.matrices",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T20:34:00-05:00",
+   "prev_hash": "9559a09e0602f671ada7268b84ee620c0833afe6cbb32346f6e6087f8d33e2e0",
+   "entry_hash": "0a56721f38657f5b2c72c66c50fe435dba61f8f0ac832b896169ebb41c4fb5dc",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap13.matrices",
+    "payload": {},
+    "timestamp": "2026-12-29T20:34:00-05:00",
+    "prev_hash": "0a56721f38657f5b2c72c66c50fe435dba61f8f0ac832b896169ebb41c4fb5dc"
+   },
+   "payload_hash": "eddb212683dce9d0e39704d565c34637ccc54869e174839080ef2a1468b991bc",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap13.matrices",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap13.matrices",
+  "threshold_ref": "prereg-2026-12-29-arena-cap13-matrices-challenge-design#tcap",
+  "mechanism": "app/arena-cap13.js@sha256:693225f816e1130c16400a85b275f3a0cf0818941c99fa143554595e693b62ec"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

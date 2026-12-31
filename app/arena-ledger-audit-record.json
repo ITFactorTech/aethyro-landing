@@ -1,0 +1,705 @@
+{
+ "audit": "arena ledger audit all records",
+ "prereg": "prereg-2026-12-29-arena-cap28-formal-languages-ledger-audit#arm-b",
+ "date": "2026-12-29",
+ "input_exclusion": "arena-ledger-audit-record.json (own output, excluded from input set)",
+ "capability_records": 33,
+ "capability_pass": 33,
+ "non_capability_records": 4,
+ "total_events_replayed": 132,
+ "gate": "PASS",
+ "ceiling": "record integrity/consistency only; pilot tier unchanged; not promotion-tier evidence, no public claim",
+ "live_write": false,
+ "capability": [
+  {
+   "file": "arena-cap1-record.json",
+   "record": "arena.cap1.two_step_percent",
+   "events": 4,
+   "head": "78abd98fd5c257ff098b800d08de965a8654bd377ebfd56e4de1ef2abe0a3847",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap10-record.json",
+   "record": "arena.cap10.sequences",
+   "events": 4,
+   "head": "1276cd403df19897e47b40948749a4e6edd560c193e243f1c92a70972deb3983",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap11-record.json",
+   "record": "arena.cap11.logarithms",
+   "events": 4,
+   "head": "aedba199e363d7a3d7a421daf65d3607f4237c473978bc5985bd4b787822e672",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap12-record.json",
+   "record": "arena.cap12.combinatorics",
+   "events": 4,
+   "head": "d46236551de527ab6b87baa687f4330eab9d83f96da43c3a34c107071a0cb1b6",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap13-record.json",
+   "record": "arena.cap13.matrices",
+   "events": 4,
+   "head": "0a56721f38657f5b2c72c66c50fe435dba61f8f0ac832b896169ebb41c4fb5dc",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap14-record.json",
+   "record": "arena.cap14.trigonometry_exact",
+   "events": 4,
+   "head": "3ba094d559e11525a9cc21a08b77c2d1ed922309a771d79ccac3ea39dab69a4e",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap15-record.json",
+   "record": "arena.cap15.vectors",
+   "events": 4,
+   "head": "6d9d7ad4a54897683f7a35906dae15e886eb61a00b325f1795f36f31b0363c01",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap16-record.json",
+   "record": "arena.cap16.complex_numbers",
+   "events": 4,
+   "head": "c206946dfd40e9294511fae112b55ffbe615f7a3b1f5e3b2ca9f514c42821a64",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap17-record.json",
+   "record": "arena.cap17.sets",
+   "events": 4,
+   "head": "91a3805d00b4681e3742c28bb2f4153942249701adfe7bd66662649450373096",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap18-record.json",
+   "record": "arena.cap18.logic",
+   "events": 4,
+   "head": "f31c8af31d64d9b23b8b916745aa4f3792ae5763e769df959adf5b5b6c5ed737",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap19-record.json",
+   "record": "arena.cap19.number_theory",
+   "events": 4,
+   "head": "af738061c8a6fcf7641ac5a7ca42f81824b487e2898f6c72b49566a0cb8936d8",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap2-record.json",
+   "record": "arena.cap2.fraction_arithmetic",
+   "events": 4,
+   "head": "794f6da904dac2582603144a6c9a060036f31e6a388f1e778352d84158ca5477",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap20-record.json",
+   "record": "arena.cap20.linear_inequalities",
+   "events": 4,
+   "head": "a9d54becb0f803397d6baa124bf1cb4de887bc6a014f8e2b7783f1a684fb198f",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap21-record.json",
+   "record": "arena.cap21.modular_arithmetic",
+   "events": 4,
+   "head": "7cd2f21a36130e72f53d8b23a0d5206088920f0ceb730cb38828fb1f303f533f",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap22-record.json",
+   "record": "arena.cap22.polynomials",
+   "events": 4,
+   "head": "5e19310b826b40c0cb4b1e4a68a3c11cd0af13803d4cb59cae832a88909e4860",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap23-record.json",
+   "record": "arena.cap23.calculus_limits",
+   "events": 4,
+   "head": "4e8f267dc2a0cd02da2f3da7897ba7842ece07eb6d31c1596d5349414db27053",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap24-record.json",
+   "record": "arena.cap24.integrals",
+   "events": 4,
+   "head": "c35f198e0d95c096d185c179e3cb675b85120f4c7e9cefda03707c6b295bff26",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap25-record.json",
+   "record": "arena.cap25.differential_equations",
+   "events": 4,
+   "head": "a6116353e36f97094c0640217cc5ff93c6ab23fcfea9c00a732d45e53b562ca2",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap26-record.json",
+   "record": "arena.cap26.linear_algebra_systems",
+   "events": 4,
+   "head": "3dc6825288d7d8cbdb33addb520eb3232b16e5c9734ab0a07b3462aa5927f276",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap27-record.json",
+   "record": "arena.cap27.graph_theory",
+   "events": 4,
+   "head": "4e506e3afffa50dc3acce8b0e3877d150b031d17877773501538dbef5c21eea8",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap28-record.json",
+   "record": "arena.cap28.formal_languages",
+   "events": 4,
+   "head": "46257e4fbd942f34cc841dea879043b2200d13122c0908d9b09040044cdd9702",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap3-record.json",
+   "record": "arena.cap3.exponentiation",
+   "events": 4,
+   "head": "cd1c3963468726203241040b4dd826476611893f13d81fcfa14c6229a8f002bc",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap4-record.json",
+   "record": "arena.cap4.unit_conversion",
+   "events": 4,
+   "head": "7197f70ee67779a2abe78c7b4a80c103e5bf281324c2e64e4825c1386ac9f8ca",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap5-record.json",
+   "record": "arena.cap5.linear_equation",
+   "events": 4,
+   "head": "6ed1f644448a6fc3be86fd5302ea2b67e258bd2b5b36a5d022e5d000b5aadf1f",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap6-record.json",
+   "record": "arena.cap6.ratio_proportion",
+   "events": 4,
+   "head": "178c42356458bfc545c4ce587977ca595697446bf2fecc91181f487910c6e56a",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap7-record.json",
+   "record": "arena.cap7.geometry",
+   "events": 4,
+   "head": "05484dfa89a9ce90c7e68ffab86eaf0e28978faf2edac5be2e86f26692f72123",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap8-record.json",
+   "record": "arena.cap8.probability",
+   "events": 4,
+   "head": "c489caa1fa37786fe0159538f9a051ebb9a08cf326afef7e24a2e7b05f11e66d",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-cap9-record.json",
+   "record": "arena.cap9.statistics",
+   "events": 4,
+   "head": "78203f034b6de384f8d4c4419ef0ecfd492f9961d58a99bcd6e43293f7c4da1a",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-compose-record.json",
+   "record": "arena.compose.bundle2_3",
+   "events": 4,
+   "head": "293f5d080a6295e6a162b6d0f1199ca6a1200a9e5cf256ea2787a8104291a53a",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-compose2-record.json",
+   "record": "arena.compose2.chained_result",
+   "events": 4,
+   "head": "b8e5b46d10fe82db4b7f9d430cc5bfb24a9faf314832e9298590ac48456b1e16",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-compose3-record.json",
+   "record": "arena.compose3.branching_join",
+   "events": 4,
+   "head": "db4565819114fc428f82b4235056ee2cb240e175cb3254db7a718d207b1d3909",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-compose4-record.json",
+   "record": "arena.compose4.nested_fork_join",
+   "events": 4,
+   "head": "43ab32559d9840a064d5b43ebd293016c1dccd2d0c312ed7b219e3b2c63b9087",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  },
+  {
+   "file": "arena-compose5-record.json",
+   "record": "arena.compose5.double_nested_fork_join",
+   "events": 4,
+   "head": "580b945b2a18f1ef071bb4b2ac56f6de9aa35db0a6cf16460b58412b1e6c4da0",
+   "replay_ok": true,
+   "chain_ok": true,
+   "projection_ok": true,
+   "negative_control_ok": true,
+   "outcome_ok": true,
+   "tier": "pilot",
+   "determinations_recomputed": {
+    "BASELINE_EVALUATED": "baseline_lacked",
+    "CANDIDATE_EVALUATED": "candidate_acquired"
+   },
+   "mechanism_ok": true,
+   "budget_ok": true,
+   "failures": [],
+   "pass": true
+  }
+ ],
+ "non_capability": [
+  {
+   "file": "arena-capture-audit-record.json",
+   "classification": "non-capability record",
+   "has_events": false,
+   "has_outcome_claim": false,
+   "excluded_from_capability_gates": true
+  },
+  {
+   "file": "arena-custody-rehearsal-record.json",
+   "classification": "non-capability record",
+   "has_events": false,
+   "has_outcome_claim": false,
+   "excluded_from_capability_gates": true
+  },
+  {
+   "file": "arena-multidecider-record.json",
+   "classification": "non-capability record",
+   "has_events": false,
+   "has_outcome_claim": false,
+   "excluded_from_capability_gates": true
+  },
+  {
+   "file": "arena-specificity-record.json",
+   "classification": "non-capability record",
+   "has_events": false,
+   "has_outcome_claim": false,
+   "excluded_from_capability_gates": true
+  }
+ ]
+}

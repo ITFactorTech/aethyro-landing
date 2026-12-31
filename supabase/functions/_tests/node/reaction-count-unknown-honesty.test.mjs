@@ -27,7 +27,9 @@ t("optimistic increment only from a known base", () => {
   assert.match(src, /if\(cur!==null\) countEl\.textContent=cur\+1;/);
 });
 t("server number wins on confirm; rollback restores prior text", () => {
-  assert.match(src, /if\(typeof r\.data==='number'\) countEl\.textContent=r\.data;/);
+  // Strengthened 2026-12-31 q30 0006: only a contract-valid count
+  // (validReactionResult) confirms, not any typeof-number reply.
+  assert.match(src, /if\(r&&!r\.error&&validReactionResult\(r\.data,cur\)\)\{\s*confirmed=true; countEl\.textContent=r\.data;\s*\}/);
   assert.match(src, /countEl\.textContent=prior;/);
 });
 console.log(`${n}/${n} PASS`);

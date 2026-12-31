@@ -28,7 +28,7 @@ t("tasks: error branch precedes empty state", () => {
   assert.match(s, /if\(!r\.data\.length\)\{/);
 });
 t("task steps: query error is an err toast, not 'No steps recorded yet'", () => {
-  assert.match(src, /if\(sr\.error\)\{ showToast\('Couldn\\'t load steps — try again','err'\); return; \}/);
+  assert.match(src, /if\(sr\.error\|\|!Array\.isArray\(sr\.data\)\)\{ stepsBtn\.textContent='Steps'; showToast\('Couldn\\'t load steps — try again','err'\); return; \}/);
   assert.ok(src.indexOf("Couldn't load steps") < src.indexOf("No steps recorded yet"));
 });
 t("own routines: error distinct, gallery still loads on both branches", () => {

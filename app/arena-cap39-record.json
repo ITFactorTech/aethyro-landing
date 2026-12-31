@@ -1,0 +1,138 @@
+{
+ "record": "arena.cap39.markov_chains",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap39.markov_chains",
+   "payload": {
+    "family": "arena.cap39.markov_chains",
+    "threshold_ref": "prereg-2026-12-29-arena-cap39-markov-chains#tcap",
+    "mechanism": "app/arena-cap39.js@sha256:347a6bc2e188d06ccaf537af25e6928f6824d6de10a4a074a4f2ac8cdd9690b0",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T21:27:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "a636014ea1df6bd3f29006a6fff15f03e1c8f5a2a8f792b2641ee043fea8d864",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap39.markov_chains",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "6c332b94f43b03a1e1a12a0b75dda6e92d4e8f8d26555401c144acdba5301464",
+    "system": "arena-cap38@921f7f6f"
+   },
+   "timestamp": "2026-12-29T21:27:00-05:00",
+   "prev_hash": "a636014ea1df6bd3f29006a6fff15f03e1c8f5a2a8f792b2641ee043fea8d864",
+   "entry_hash": "9b917c515b3ac926481a0430344c2176cb9521ff0a16acd959edacab9b617e89",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap39.markov_chains",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "234eb5c375119be794d4b86690575d5a0f35719aa27aec968122842179e2c025",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "b44e52c1ab530184835065f40c6e176eedc1669e20dc603c6e1d025af5cf6d0e",
+     "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "87de632a915e00c440be1b6da95a77d611b3d7bc69c67325d36a5ae1bf3be61c",
+     "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T21:27:00-05:00",
+   "prev_hash": "9b917c515b3ac926481a0430344c2176cb9521ff0a16acd959edacab9b617e89",
+   "entry_hash": "f0ab49d9aac4cdef0ab9e15238d4f96c721367904ad8dbdd0c01cc803ab431a2",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap39.markov_chains",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T21:27:00-05:00",
+   "prev_hash": "f0ab49d9aac4cdef0ab9e15238d4f96c721367904ad8dbdd0c01cc803ab431a2",
+   "entry_hash": "5b674f554b3ae1cc7f13f6f694826b4fdfa60c0225444abc4df76406329d2b45",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap39.markov_chains",
+    "payload": {},
+    "timestamp": "2026-12-29T21:27:00-05:00",
+    "prev_hash": "5b674f554b3ae1cc7f13f6f694826b4fdfa60c0225444abc4df76406329d2b45"
+   },
+   "payload_hash": "1da6e31e89674a6aaca31133d12339e635b18826110d915617f5c9acf7a149d6",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap39.markov_chains",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap39.markov_chains",
+  "threshold_ref": "prereg-2026-12-29-arena-cap39-markov-chains#tcap",
+  "mechanism": "app/arena-cap39.js@sha256:347a6bc2e188d06ccaf537af25e6928f6824d6de10a4a074a4f2ac8cdd9690b0"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

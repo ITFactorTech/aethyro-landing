@@ -1,0 +1,256 @@
+{
+ "arm": "arena-router-shadow",
+ "rule": "v2-multi-match-abstain",
+ "executed_at": "2026-12-30T16:54:08.298Z",
+ "live_write": false,
+ "registry_snapshot_sha256": "b9cd48acfb5d447138a7b4a0815119a1665c880ef702bc991648b6b95d41b104",
+ "registry_ok": true,
+ "seed_sha256": "7b5146ff687f44d3c9dbfa8c7cc4c5e6df5cbdec3db3f37b78fb1550d85a86b6",
+ "seed_revealed": "router-shadow-v2-1798649642-ca94cea2f13f9ef7250ef42885152129",
+ "corpus": {
+  "t0_per_family": 50,
+  "t1_per_family": 25,
+  "families": 46,
+  "total": 3450,
+  "rows": 3450,
+  "sha256": "76931a7178f649aabe64059ae9ee4dfd440c4d19826375843d5147b87ad4a3f5"
+ },
+ "stats": {
+  "rows": 3450,
+  "branches": {
+   "single_decider": 3436,
+   "zero_decider": 1,
+   "multi_match_abstain": 13
+  },
+  "router_wrong": 0,
+  "router_wrong_pass": 0,
+  "chain_wrong": 1,
+  "chain_wrong_pass": 0,
+  "single_eq_chain": 3436,
+  "single_rows": 3436,
+  "multi_rows": 13,
+  "multi_resolved_non_abstain": 0,
+  "zero_rows": 1,
+  "zero_chain_non_abstain": 0,
+  "disagreements": [
+   {
+    "fam": "cap26",
+    "text": "the determinant of [[-7, -8], [-7, -4]] equals -56",
+    "truth": "REJECT",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "REJECT",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   },
+   {
+    "fam": "cap13",
+    "text": "the determinant of [[2, -3], [2, -7]] equals -14",
+    "truth": "REJECT",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "REJECT",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   },
+   {
+    "fam": "cap13",
+    "text": "the determinant of [[-6, -8], [2, 7]] equals -26",
+    "truth": "ANSWER",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "ANSWER",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   },
+   {
+    "fam": "cap13",
+    "text": "the determinant of [[-9, 8], [-2, -7]] equals 79",
+    "truth": "ANSWER",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "ANSWER",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   },
+   {
+    "fam": "cap13",
+    "text": "the determinant of [[-7, 8], [7, -2]] equals 48",
+    "truth": "REJECT",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "REJECT",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   },
+   {
+    "fam": "cap13",
+    "text": "the determinant of [[8, -4], [-2, 8]] equals 56",
+    "truth": "ANSWER",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "ANSWER",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   },
+   {
+    "fam": "cap13",
+    "text": "the determinant of [[1, 3], [-5, -4]] equals 10",
+    "truth": "REJECT",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "REJECT",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   },
+   {
+    "fam": "cap13",
+    "text": "the determinant of [[-2, 9], [4, 9]] equals -54",
+    "truth": "ANSWER",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "ANSWER",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   },
+   {
+    "fam": "cap13",
+    "text": "the determinant of [[9, 0], [-1, 0]] equals 9",
+    "truth": "REJECT",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "REJECT",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   },
+   {
+    "fam": "cap13",
+    "text": "the determinant of [[4, 2], [0, -8]] equals -4",
+    "truth": "REJECT",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "REJECT",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   },
+   {
+    "fam": "cap13",
+    "text": "the determinant of [[5, 6], [2, -1]] equals -17",
+    "truth": "ANSWER",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "ANSWER",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   },
+   {
+    "fam": "cap13",
+    "text": "the determinant of [[-8, 3], [0, -9]] equals 72",
+    "truth": "ANSWER",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "ANSWER",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   },
+   {
+    "fam": "cap13",
+    "text": "the determinant of [[2, -3], [3, -9]] equals -63",
+    "truth": "REJECT",
+    "router": "ABSTAIN",
+    "branch": "multi_match_abstain",
+    "chain": "REJECT",
+    "deciders": [
+     "cap26",
+     "cap13"
+    ]
+   }
+  ],
+  "foreign_pattern": 52,
+  "own_decide_by_family": {
+   "cap41": 75,
+   "cap40": 75,
+   "cap39": 75,
+   "cap38": 75,
+   "cap37": 75,
+   "cap36": 75,
+   "cap35": 75,
+   "cap34": 75,
+   "cap33": 75,
+   "cap32": 75,
+   "cap31": 75,
+   "cap30": 75,
+   "cap29": 74,
+   "cap28": 75,
+   "cap27": 75,
+   "cap26": 74,
+   "cap25": 75,
+   "cap24": 75,
+   "cap23": 75,
+   "cap22": 75,
+   "cap21": 75,
+   "compose5": 75,
+   "cap20": 75,
+   "compose4": 75,
+   "cap19": 75,
+   "compose3": 75,
+   "cap18": 75,
+   "compose2": 75,
+   "compose1": 75,
+   "cap17": 75,
+   "cap16": 75,
+   "cap15": 75,
+   "cap14": 75,
+   "cap13": 63,
+   "cap12": 75,
+   "cap11": 75,
+   "cap10": 75,
+   "cap9": 75,
+   "cap8": 75,
+   "cap7": 75,
+   "cap6": 75,
+   "cap5": 75,
+   "cap4": 75,
+   "cap3": 75,
+   "cap2": 75,
+   "cap1": 75
+  }
+ },
+ "gates": {
+  "G1_registry_hash_match": true,
+  "G2_single_decider_equivalence_100pct": true,
+  "G3_multi_match_always_abstain": true,
+  "G4_router_wrong_pass_zero": true,
+  "G5_router_not_worse_than_chain": true,
+  "G6_zero_decider_chain_abstains": true,
+  "G7_every_family_own_decides": true,
+  "PASS": true
+ },
+ "verdict": "PASS",
+ "authority": "chain cap41 head remained sole authority; shadow comparison only",
+ "swap_authorized": false
+}

@@ -21,11 +21,16 @@ t("loadStats: refresh failure keeps dashboard flagged stale; no-cache error scre
   assert.match(admin, /if \(error \|\| !data\) \{[\s\S]*?if \(statsCache\) \{[\s\S]*?showing last loaded stats, may be stale[\s\S]*?return;\n    \}/);
 });
 t("loadUsers/top-users: throw+null handled, fields escaped", () => {
-  assert.match(admin, /catch \(e\) \{ error = e; \}\n\n  if \(error \|\| !data\) \{\n    const msg = \(error && error\.message\) \|\| 'Failed to load users\.'/);
+  assert.match(admin, /catch \(e\) \{ error = e; \}\n\n  if \(error \|\| !data\) \{\n    const msg = loadErrMsg\(error, 'Failed to load users\.'\)/);
   assert.match(admin, /\$\{escapeHtml\(msg\)\}/);
-  assert.equal((admin.match(/escapeHtml\(u\.email \|\| '—'\)/g) || []).length, 2);
-  assert.equal((admin.match(/escapeHtml\(u\.joined \|\| '—'\)/g) || []).length, 2);
-  assert.match(admin, /escapeHtml\(u\.last_active \|\| '—'\)/);
+  // Top-users and loadUsers use the stricter string-only form for
+  // email/joined/last_active (0536/0606/0636 arms); no old forms left.
+  assert.equal((admin.match(/escapeHtml\(u\.email \|\| '—'\)/g) || []).length, 0);
+  assert.equal((admin.match(/escapeHtml\(typeof u\.email === 'string' && u\.email \? u\.email : '—'\)/g) || []).length, 2);
+  assert.equal((admin.match(/escapeHtml\(u\.joined \|\| '—'\)/g) || []).length, 0);
+  assert.equal((admin.match(/escapeHtml\(typeof u\.joined === 'string' && u\.joined \? u\.joined : '—'\)/g) || []).length, 2);
+  assert.equal((admin.match(/escapeHtml\(u\.last_active \|\| '—'\)/g) || []).length, 0);
+  assert.equal((admin.match(/escapeHtml\(typeof u\.last_active === 'string' && u\.last_active \? u\.last_active : '—'\)/g) || []).length, 1);
   assert.ok(!admin.includes("${u.email || '—'}"));
   assert.ok(!admin.includes("${error.message}</td>"));
 });

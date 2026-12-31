@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>Aethyro Arena — Submit a real problem (local draft, commit then reveal)</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0b0e14;color:#e6e6e6;margin:0;padding:2rem 1rem}
+  .wrap{max-width:760px;margin:0 auto;line-height:1.55}
+  .banner{border:1px solid #f59e0b;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem}
+  .step{border:1px solid #2a3242;border-radius:12px;padding:1rem 1.25rem;margin:1.25rem 0}
+  label{display:block;margin:1rem 0 .3rem;font-weight:600}
+  textarea{width:100%;box-sizing:border-box;background:#11161f;color:#e6e6e6;
+    border:1px solid #2a3242;border-radius:8px;padding:.6rem;font:inherit}
+  .hint{color:#9aa7ba;font-size:.88rem}
+  .mono{font-family:ui-monospace,monospace;word-break:break-all;background:#11161f;
+    border:1px solid #2a3242;border-radius:8px;padding:.6rem;margin-top:.4rem;white-space:pre-wrap}
+  button{background:#1d4ed8;color:#fff;border:0;border-radius:8px;
+    padding:.65rem 1.2rem;font:inherit;font-weight:700;cursor:pointer;margin:.4rem .4rem 0 0}
+  button[disabled]{background:#334155;cursor:not-allowed}
+  button.secondary{background:#334155}
+  a{color:#7dd3fc}
+  :focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+</style>
+<link rel="stylesheet" href="./arena-polish.css"/>
+</head>
+<body>
+<main class="wrap">
+<div class="banner"><strong>Local draft — not public, noindex.</strong>
+This page runs entirely on your device: no network, no storage,
+<code>live_write=false</code>. It never runs the checker and never shows a
+verdict — the system does not see your problem until you reveal it in
+Step 2, after your hash commitment is recorded. Nothing here learns from
+your submission; submitted problems are burned for promotion and count
+toward no sample size. <a href="./arena-index.html">All Arena draft surfaces</a>.</div>
+
+<h1>Submit a real problem — commit first, reveal second</h1>
+<p>Use a problem you actually ran into, in your own words. Do <strong>not</strong>
+include names, emails, phone numbers, addresses, account numbers, keys, or
+links — screening is fail-closed and such submissions are rejected with
+nothing stored.</p>
+
+<label for="problem">Your real problem (max 2000 chars)</label>
+<textarea id="problem" rows="4" maxlength="2000"></textarea>
+
+<label for="claimed">Your claimed answer (max 500 chars)</label>
+<textarea id="claimed" rows="2" maxlength="500"></textarea>
+
+<label for="claimLine">One-line checkable claim (optional, max 500 chars)</label>
+<textarea id="claimLine" rows="2" maxlength="500"></textarea>
+<p class="hint">If your problem reduces to one checkable line, state it here,
+e.g. <code>speed 120 km in 2 h = 60</code> or <code>15% of 200 = 30</code>.
+If it doesn't, leave this blank — an ABSTAIN on the problem text still
+becomes a deficit candidate for human review.</p>
+
+<label for="context">Context (optional, max 1000 chars)</label>
+<textarea id="context" rows="2" maxlength="1000"></textarea>
+
+<div class="step">
+<h2>Attestation + consent</h2>
+<label><input type="checkbox" id="attReal"/> This is a real problem I actually encountered.</label>
+<label><input type="checkbox" id="attAuthor"/> I authored this submission myself.</label>
+<label><input type="checkbox" id="attAgent"/> No agent or model authored it for me.</label>
+<label><input type="checkbox" id="consent"/> I consent to <strong>research-quarantine only</strong> handling:
+no direct learning, never in evaluation sets, burned for promotion,
+deficit-candidate only, no public display.</label>
+</div>
+
+<div class="step">
+<h2>Step 1 — Commit (hash only, send this to Mira first)</h2>
+<p>Generates a random nonce on this device and a commitment file containing
+only a SHA-256 hash — no problem text. Send the commitment to Mira and wait
+for confirmation that it was recorded <strong>before</strong> Step 2.</p>
+<button type="button" id="makeCommit" disabled>Generate commitment</button>
+<button type="button" id="dlCommit" class="secondary" disabled>Download commitment file</button>
+<button type="button" id="copyCommit" class="secondary" disabled>Copy commitment</button>
+<div class="mono" id="commitOut">— not generated yet —</div>
+</div>
+
+<div class="step">
+<h2>Step 2 — Reveal (only after Mira confirms the commitment)</h2>
+<label><input type="checkbox" id="confirmed" disabled/>
+ Mira confirmed receipt of my commitment (hash recorded, timestamp noted).</label>
+<p class="hint">Changing any field above after Step 1 invalidates the
+commitment: generate and send a new commitment first. Revealing without a
+prior recorded commitment does not count toward <code>organic_new</code>.</p>
+<button type="button" id="dlPayload" disabled>Download payload file (send to Mira)</button>
+<div class="mono" id="payloadOut">— locked until Step 1 + confirmation —</div>
+</div>
+</main>
+
+<script src="arena-organic-intake.js"></script>
+<script src="arena-organic-activation.js"></script>
+<script>
+(function () {
+  'use strict';
+  var A = window.ArenaOrganicActivation;
+  var el = {};
+  ['problem','claimed','claimLine','context','attReal','attAuthor','attAgent',
+   'consent','makeCommit','dlCommit','copyCommit','commitOut','confirmed',
+   'dlPayload','payloadOut'].forEach(function (id) {
+    el[id] = document.getElementById(id);
+  });
+  var commitmentFile = null, payload = null, committedFields = null;
+
+  function fields() {
+    return { problem: el.problem.value, claimed_answer: el.claimed.value,
+      context: el.context.value || null,
+      claim_line: el.claimLine.value || null };
+  }
+  function ready() {
+    return el.problem.value.trim() && el.claimed.value.trim() &&
+      el.attReal.checked && el.attAuthor.checked && el.attAgent.checked &&
+      el.consent.checked;
+  }
+  function refresh() {
+    el.makeCommit.disabled = !ready();
+    var unchanged = commitmentFile &&
+      JSON.stringify(fields()) === committedFields;
+    if (commitmentFile && !unchanged) {
+      el.payloadOut.textContent = 'Fields changed after Step 1 — commitment ' +
+        'invalidated. Generate and send a new commitment first.';
+    }
+    el.dlPayload.disabled = !(unchanged && el.confirmed.checked);
+    if (unchanged && el.confirmed.checked)
+      el.payloadOut.textContent = 'Ready: download the payload and send it to Mira.';
+  }
+  function download(name, obj) {
+    var blob = new Blob([JSON.stringify(obj, null, 2) + '\n'],
+      { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function nonce() {
+    var bytes = (window.crypto && crypto.getRandomValues)
+      ? crypto.getRandomValues(new Uint8Array(16))
+      : Array.prototype.map.call(new Uint8Array(16),
+          function () { return Math.floor(Math.random() * 256); });
+    return Array.prototype.map.call(bytes, function (b) {
+      return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+
+  el.makeCommit.addEventListener('click', function () {
+    var f = fields(), n = nonce(), now = new Date().toISOString();
+    commitmentFile = A.buildCommitmentFile(f, n, now);
+    payload = A.buildPayload(f, n, now);
+    committedFields = JSON.stringify(f);
+    el.commitOut.textContent = JSON.stringify(commitmentFile, null, 2);
+    el.dlCommit.disabled = false; el.copyCommit.disabled = false;
+    el.confirmed.checked = false; el.confirmed.disabled = false;
+    el.payloadOut.textContent = 'Send the commitment to Mira. Do not reveal ' +
+      'the payload until she confirms receipt.';
+    refresh();
+  });
+  el.dlCommit.addEventListener('click', function () {
+    if (commitmentFile) download('arena-organic-commitment.json', commitmentFile);
+  });
+  el.copyCommit.addEventListener('click', function () {
+    if (commitmentFile && navigator.clipboard)
+      navigator.clipboard.writeText(JSON.stringify(commitmentFile, null, 2));
+  });
+  el.dlPayload.addEventListener('click', function () {
+    if (payload) download('arena-organic-payload.json', payload);
+  });
+  ['problem','claimed','claimLine','context','attReal','attAuthor','attAgent',
+   'consent','confirmed'].forEach(function (id) {
+    el[id].addEventListener('input', refresh);
+    el[id].addEventListener('change', refresh);
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

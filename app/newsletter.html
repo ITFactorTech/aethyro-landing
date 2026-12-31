@@ -114,7 +114,7 @@
     .issue-view-header h1{font-size:1.3rem}
   }
 </style>
-</head>
+<link rel="stylesheet" href="../holographic-theme.css"/></head>
 <body>
 <div class="nl-wrap">
   <div class="topbar">
@@ -150,6 +150,49 @@
   }
 
   function esc(s){ var d=document.createElement('div'); d.textContent=s==null?'':s; return d.innerHTML; }
+  /* newsletter_index rows are rendered as real issues (and numbered
+     by position), so validate shape before trusting them: a null row
+     throws, a missing slug links to ?i=undefined, an invalid date
+     prints "Invalid Date", and a truthy non-boolean is_premium
+     mislabels free vs subscriber. The RPC returns no body/total, so
+     read-time stays null and a server row cap truncating the oldest
+     issues cannot be detected here — numbering completeness is
+     unverifiable until the RPC returns a total. */
+  function validIssueRow(it){
+    return !!it && typeof it==='object'
+      && typeof it.slug==='string' && it.slug!==''
+      && typeof it.title==='string' && it.title!==''
+      && (it.summary==null || typeof it.summary==='string')
+      && typeof it.is_premium==='boolean'
+      && typeof it.published_at==='string' && !isNaN(Date.parse(it.published_at))
+      && (it.body==null || typeof it.body==='string');
+  }
+  function validIssueIndex(rows){
+    if(!Array.isArray(rows)) return false;
+    var seen={};
+    for(var i=0;i<rows.length;i++){
+      if(!validIssueRow(rows[i]) || seen[rows[i].slug]) return false;
+      seen[rows[i].slug]=1;
+      if(i>0 && Date.parse(rows[i].published_at)>Date.parse(rows[i-1].published_at)) return false;
+    }
+    return true;
+  }
+  /* A visible newsletter_issues row is rendered as the issue itself,
+     so validate it too: a non-string body throws in readTime, a
+     missing title renders "undefined", an invalid date prints
+     "Invalid Date", and a truthy non-boolean is_premium mislabels
+     free vs subscriber. data===null is the separate premium-gate /
+     not-found path; a non-null row without a body is malformed, not
+     an empty issue. Slug is not selected, so the client cannot
+     verify this row is the requested slug or that the body is
+     complete vs the server. */
+  function validOpenIssue(data){
+    return !!data && typeof data==='object'
+      && typeof data.title==='string' && data.title!==''
+      && typeof data.body==='string' && data.body!==''
+      && typeof data.is_premium==='boolean'
+      && typeof data.published_at==='string' && !isNaN(Date.parse(data.published_at));
+  }
   function when(t){ return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}); }
   function readTime(body){
     if(!body) return null;
@@ -175,6 +218,16 @@
     }catch(e){}
   }
   function hasReacted(slug, emoji){ var s=getMyReactions(); return !!(s[slug]&&s[slug][emoji]); }
+  /* add_newsletter_reaction returns the post-increment integer count,
+     so a confirmed result is an integer >=1; against a known base cur
+     it must also be >=cur+1 (counts only increment and our vote just
+     added one). Anything else broke the RPC contract and confirms
+     nothing. Residual: the client cannot verify the returned count
+     belongs to this slug/emoji beyond that contract. */
+  function validReactionResult(data, cur){
+    return typeof data==='number'&&isFinite(data)&&Math.floor(data)===data
+      &&data>=1&&(cur===null||data>=cur+1);
+  }
   function unmarkReacted(slug, emoji){
     try{
       var s=getMyReactions(); if(s[slug]) delete s[slug][emoji];
@@ -238,8 +291,8 @@
 
   async function listIssues(){
     var r; try{ r=await sb.rpc('newsletter_index'); }catch(e){ r={error:e}; }
-    if(r.error||!Array.isArray(r.data)){ view.innerHTML='<p style="color:#fca5a5">Could not load issues right now — try refreshing.</p>'; return; }
-    var issues=r.data||[];
+    if(r.error||!validIssueIndex(r.data)){ view.innerHTML='<p style="color:#fca5a5">Could not load issues right now — try refreshing.</p>'; return; }
+    var issues=r.data;
 
     var html='<div class="nl-hero">'
       +'<h1>The Aethyro Dispatch</h1>'
@@ -307,8 +360,9 @@
         sb.from('newsletter_reactions').select('emoji,count').eq('issue_slug',slug)
       ]);
     }catch(e){ issueR={data:null,error:e}; reactR={data:null,error:e}; }
-    /* A load outage is not "not found" and not a premium gate. */
-    if(issueR.error){
+    /* A load outage is not "not found" and not a premium gate.
+       A malformed non-null row is a load failure too, not an issue. */
+    if(!issueR||issueR.error||(issueR.data!==null&&!validOpenIssue(issueR.data))){
       view.innerHTML='<a class="back-link" href="/app/newsletter.html">\u2190 All issues</a>'
         +'<p style="color:#fca5a5;margin-top:1rem">Could not load this issue right now \u2014 try refreshing.</p>';
       return;
@@ -316,8 +370,21 @@
 
     var data=issueR.data;
     var reactMap={};
-    var reactKnown=!reactR.error&&Array.isArray(reactR.data);
-    (reactR.data||[]).forEach(function(r){ reactMap[r.emoji]=r.count; });
+    var reactKnown=!!reactR&&!reactR.error&&Array.isArray(reactR.data);
+    /* Non-array data must reach the unknown-counts disclosure below,
+       not throw on forEach; a malformed/duplicate row means the counts
+       are not fully known, so disclose instead of rendering garbage. */
+    if(reactKnown){
+      reactR.data.forEach(function(r){
+        if(!r||typeof r.emoji!=='string'||!r.emoji
+          ||typeof r.count!=='number'||!isFinite(r.count)||r.count<0
+          ||Math.floor(r.count)!==r.count
+          ||Object.prototype.hasOwnProperty.call(reactMap,r.emoji)){
+          reactKnown=false; return;
+        }
+        reactMap[r.emoji]=r.count;
+      });
+    }
 
     var html='<a class="back-link" href="/app/newsletter.html">← All issues</a>';
 
@@ -355,7 +422,7 @@
     } else {
       /* premium gate — issue exists in index but body not visible */
       var idx; try{ idx=await sb.rpc('newsletter_index'); }catch(e){ idx={data:null,error:e}; }
-      if(idx.error||!Array.isArray(idx.data)){
+      if(idx.error||!validIssueIndex(idx.data)){
         html+='<p style="color:#fca5a5;margin-top:1rem">Could not load this issue right now \u2014 try refreshing.</p>';
         view.innerHTML=html; return;
       }
@@ -425,7 +492,14 @@
         var confirmed=false;
         try{
           var r=await sb.rpc('add_newsletter_reaction',{p_slug:slug,p_emoji:emoji});
-          if(!r.error){ confirmed=true; if(typeof r.data==='number') countEl.textContent=r.data; }
+          /* Confirmed only by a contract-valid count: a malformed or
+             non-monotonic reply confirms nothing and rolls back below,
+             same as an error. If the server committed but replied
+             malformed, a retry could double-count — the same residual
+             the network-error path already carries. */
+          if(r&&!r.error&&validReactionResult(r.data,cur)){
+            confirmed=true; countEl.textContent=r.data;
+          }
         }catch(e){}
         if(!confirmed){
           /* Vote not confirmed: roll back the optimistic claim so the
@@ -489,5 +563,5 @@
 
 })();
 </script>
-</body>
+<script src="../holographic-theme.js" defer></script></body>
 </html>

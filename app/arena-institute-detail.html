@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Aethyro Institute Detail — draft</title>
+<style>
+*{box-sizing:border-box}body{background:#05070d;color:#e6e6e6;font-family:system-ui;margin:0;padding:24px;
+background-image:radial-gradient(600px 300px at 15% 0%,#ff4d0022,transparent),radial-gradient(700px 400px at 85% 10%,#00d4ff18,transparent)}
+h1{font-size:clamp(28px,5vw,52px);margin:0}.grad{background:linear-gradient(90deg,#fff,#00d4ff 55%,#ff4d00);
+-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#9aa7ba}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+button{background:#0b0e14;color:#e6e6e6;border:1px solid #00d4ff66;border-radius:999px;
+padding:10px 18px;min-height:44px;cursor:pointer}button[aria-selected=true]{background:#ff4d00;color:#fff;border-color:#ff4d00}
+button:focus-visible{outline:2px solid #00d4ff;outline-offset:2px}
+.campus{position:relative;height:520px;border:1px solid #00d4ff44;border-radius:18px;overflow:hidden;
+background:linear-gradient(#05070d,#0b1220);box-shadow:0 0 40px #00d4ff22}
+.gridfloor{position:absolute;inset:auto 0 0 0;height:45%;transform:perspective(400px) rotateX(55deg);
+transform-origin:bottom;background:repeating-linear-gradient(90deg,#00d4ff33 0 1px,transparent 1px 44px),
+repeating-linear-gradient(0deg,#00d4ff33 0 1px,transparent 1px 44px)}
+.bldg{position:absolute;transform:translate(-50%,-100%);background:transparent;border:0;color:#e6e6e6;
+display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;min-height:44px}
+.tower{width:34px;background:linear-gradient(180deg,#00d4ff55,#ff4d0033);border:1px solid #00d4ff;
+border-radius:6px 6px 0 0;box-shadow:0 0 18px #00d4ff66}
+.bldg span{font-size:11px;text-shadow:0 1px 4px #000}.bldg:hover .tower,.bldg:focus-visible .tower{background:#ff4d0066}
+.panel{border:1px solid #00d4ff55;border-radius:14px;padding:16px;background:#0b0e14cc;margin-top:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{border:1px solid #00d4ff44;border-radius:14px;padding:14px;background:#0b0e14}
+.zero{font-size:34px;color:#00d4ff}.accent{color:#ff4d00}.muted{color:#9aa7ba}
+.zoomrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:640px){.campus{height:440px}.bldg span{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><link rel="stylesheet" href="../holographic-theme.css"/></head>
+<body>
+<h1><span class="grad">AETHYRO INSTITUTE</span></h1>
+<p class="sub">Living-world campus detail — draft only. 0 students · 0 faculty · 0 papers · 0 quests open. Prestige earned, never declared.</p>
+<div class="tabs" role="tablist" aria-label="Institute detail">
+<button role="tab" aria-selected="true" data-tab="campus">Campus Zoom</button>
+<button role="tab" aria-selected="false" data-tab="labs">Lab Interiors</button>
+<button role="tab" aria-selected="false" data-tab="library">Library Papers</button>
+<button role="tab" aria-selected="false" data-tab="board">Research Board</button>
+<button role="tab" aria-selected="false" data-tab="agents">Faculty &amp; Students</button>
+</div>
+<section id="view-campus">
+<div class="campus" id="campus" aria-label="Isometric campus, 15 buildings"><div class="gridfloor"></div></div>
+<div class="panel"><div class="zoomrow"><strong id="zoom-title">Overview</strong>
+<button id="zoom-in">Zoom in</button><button id="zoom-out">Zoom out</button>
+<span class="muted" id="zoom-level">overview</span></div>
+<p id="detail" aria-live="polite">Tap a building, then zoom overview → district → building → interior.</p></div>
+</section>
+<section id="view-labs" hidden><div class="cards" id="labs"></div></section>
+<section id="view-library" hidden><div class="cards" id="shelves"></div>
+<div class="panel"><strong>Paper card</strong><p class="muted" id="paper-schema"></p>
+<p>Library empty — genesis only. Negative results shelved on same terms as positive.</p></div></section>
+<section id="view-board" hidden><div class="cards" id="board"></div>
+<div class="panel"><p id="board-rule"></p></div></section>
+<section id="view-agents" hidden><div class="cards">
+<div class="card"><div class="zero">0</div><h2>Faculty appointed</h2>
+<p class="muted">Proposer / verifier / adversary separated. No invented names. Appointment on gate evidence + Terry tap.</p></div>
+<div class="card"><div class="zero">0</div><h2>Students enrolled</h2>
+<p class="muted">Admissions: verified capability + wrong-PASS 0. Graduation: fresh unseen n≥200 + retention.</p></div>
+<div class="card"><div class="zero">0</div><h2>Graduates</h2>
+<p class="muted">Commencement green empty until evidence earns it.</p></div>
+</div></section>
+<script src="arena-institute-detail.js"></script><script>
+var m=ArenaInstituteDetail.buildModel(),cur=null,level='overview';
+var campus=document.getElementById('campus');
+m.buildings.forEach(function(b){var btn=document.createElement('button');btn.className='bldg';
+ btn.style.left=b.x+'%';btn.style.top=b.y+'%';btn.setAttribute('aria-label',b.label);
+ btn.innerHTML='<div class="tower" style="height:'+(28+b.floors*14)+'px"></div><span>'+b.label+'</span>';
+ btn.onclick=function(){cur=b;level='overview';render();};campus.appendChild(btn);});
+function render(){document.getElementById('zoom-level').textContent=level;
+ if(!cur)return;document.getElementById('zoom-title').textContent=cur.label+' · '+cur.district+' district';
+ var rooms=level==='interior'?' Rooms: '+cur.rooms.join(', ')+'.':'';
+ document.getElementById('detail').textContent=cur.label+' ('+cur.kind+', '+cur.floors+' floors, 0 occupants, draft_not_wired).'+rooms;}
+var LEVELS=ArenaInstituteDetail.LEVELS;
+function step(d){if(!cur){document.getElementById('detail').textContent='Tap a building first.';return;}
+ var i=LEVELS.indexOf(level),j=i+d;if(j<0||j>=LEVELS.length)return;
+ var r=ArenaInstituteDetail.zoom(cur.building_id,level,LEVELS[j]);
+ if(r.ok){level=r.level;render();}}
+document.getElementById('zoom-in').onclick=function(){step(1);};
+document.getElementById('zoom-out').onclick=function(){step(-1);};
+m.lab_interiors.forEach(function(l){var d=document.createElement('div');d.className='card';
+ d.innerHTML='<h2>'+l.lab_id+'</h2><p class="muted">0 occupants · draft_not_wired</p><p>Benches: '+
+ l.benches.join(', ')+'</p><p>Instruments: '+l.instruments.join(', ')+'</p><p class="muted">'+l.entry_rule+'</p>';
+ document.getElementById('labs').appendChild(d);});
+m.library.shelves.forEach(function(s){var d=document.createElement('div');d.className='card';
+ d.innerHTML='<div class="zero">0</div><h2>'+s.shelf_id+'</h2><p class="muted">papers · empty shown empty</p>';
+ document.getElementById('shelves').appendChild(d);});
+document.getElementById('paper-schema').textContent='Fields: '+m.library.paper_card_schema.join(' · ');
+m.research_board.columns.forEach(function(c){var d=document.createElement('div');d.className='card';
+ d.innerHTML='<div class="zero">0</div><h2>'+c.column_id+'</h2><p class="muted">quests · live=false</p>';
+ document.getElementById('board').appendChild(d);});
+document.getElementById('board-rule').textContent=m.research_board.rule;
+document.querySelectorAll('[data-tab]').forEach(function(t){t.onclick=function(){
+ document.querySelectorAll('[data-tab]').forEach(function(x){x.setAttribute('aria-selected','false');});
+ t.setAttribute('aria-selected','true');
+ ['campus','labs','library','board','agents'].forEach(function(v){
+  document.getElementById('view-'+v).hidden=v!==t.dataset.tab;});};});
+</script><script src="../holographic-theme.js" defer></script></body></html>

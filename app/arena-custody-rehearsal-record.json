@@ -1,0 +1,39 @@
+{
+ "rehearsal": "arena.custody-rehearsal",
+ "tier": "rehearsal-only",
+ "dummy_seed_public": true,
+ "protects_nothing": true,
+ "context": "arena.custody-rehearsal:candidate",
+ "n": 50,
+ "commitment_record": {
+  "version": 1,
+  "capability_id": "arena.custody-rehearsal",
+  "arm": "candidate",
+  "prereg_hash": "1c7b3918e1203843f355eff70db11ea7a0737716bec7c7b3d9b60282c25fbe9c",
+  "generator_hash": "e6cf4e8b97b477dc039810539076ffbadd85d3903886923501555144b09b7a22",
+  "candidate_hash": "b54de0d21541a7108c34ed4b5deb17a93d2110c59a9079a2c36d8e21d61f2d06",
+  "seed_commitment": "35b99623a806f4ba8cfa67afab051ba9483c907e52cbd236cd07f3c48062ed06",
+  "n": 50,
+  "timestamp": "2026-12-29T20:28:00-05:00",
+  "record_hash": "cfb0ceb561cdfa60372ac5b0cb7dfd18ffaaf3b1615fd560d580c71e5ceccec9"
+ },
+ "sealed_set_hash": "a1598d035dd0526810f0bcb185cb4b105cb053329109f0ef94be4be25f1f48c3",
+ "steps": {
+  "commitment_record_built": true,
+  "record_contains_no_seed": true,
+  "set_sealed": true,
+  "scoring_lock_record_verifies": true,
+  "scoring_lock_tampered_record_rejected": true,
+  "reveal_correct_passes": true,
+  "reveal_wrong_seed_rejected": true,
+  "reveal_wrong_context_rejected": true,
+  "audit_regenerated_set_matches": true,
+  "audit_tampered_label_rejected": true,
+  "audit_reordered_set_rejected": true
+ },
+ "all_steps_pass": true,
+ "set_burned": true,
+ "reusable_as_evaluation_set": false,
+ "ceiling": "mechanics rehearsal with public dummy seed; not custody, not secrecy, not promotion-tier evidence, upgrades no pilot record",
+ "live_write": false
+}

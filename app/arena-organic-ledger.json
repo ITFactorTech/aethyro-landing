@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "arena_organic_ledger",
+  "organic_new": 0,
+  "organic_new_processed_total": 0,
+  "deficit_candidates": 0,
+  "ceiling": "Diagnostic intake only: counts toward no evaluation n, establishes no baseline, licenses no capability or promotion claim. Provenance is Terry attestation only, not independently verified.",
+  "entries": [],
+  "live_write": false
+}

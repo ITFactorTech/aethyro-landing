@@ -1,0 +1,136 @@
+{
+ "record": "arena.cap25.differential_equations",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap25.differential_equations",
+   "payload": {
+    "family": "arena.cap25.differential_equations",
+    "threshold_ref": "prereg-2026-12-29-arena-cap25-diffeq-multidecider#tcap",
+    "mechanism": "app/arena-cap25.js@sha256:0e5fb5cece7f4405c48c3cbb532048cc14cf278de207c809b23e5c8bb3229dd2",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T20:58:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "6f039e2b16eb2113b1911f69f0ca658592b9ebd483612be7769b2b470fbdfa0f",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap25.differential_equations",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "44bd1e8761a6bf26eb15e41cd5d798688a5bfcdcf7e09a393aff08cb3cd0435c",
+    "system": "arena-cap24@4bda30e0"
+   },
+   "timestamp": "2026-12-29T20:58:00-05:00",
+   "prev_hash": "6f039e2b16eb2113b1911f69f0ca658592b9ebd483612be7769b2b470fbdfa0f",
+   "entry_hash": "580b8386dfa678bccb6608bc6d06de2b0564a3c84e9225197d0941696458fe91",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap25.differential_equations",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "e1e6e23b1056aa47cb86d4437317c7a6921d20336d7ea33ebf4f0fd0a3b0bbb5",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "9ea25d874b28bab3595066d89f425bea426dc332d7dd788aba78f8d255f534f5",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive only"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "210210fa6129d79a6595aadc1544d5987411882e88bf6569bad4d80c814d19d3",
+     "note": "fresh set; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T20:58:00-05:00",
+   "prev_hash": "580b8386dfa678bccb6608bc6d06de2b0564a3c84e9225197d0941696458fe91",
+   "entry_hash": "22f053428f69bad78efca0f680c4fbee7a94cf9441ef5da3e35c17635f3a0704",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap25.differential_equations",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T20:58:00-05:00",
+   "prev_hash": "22f053428f69bad78efca0f680c4fbee7a94cf9441ef5da3e35c17635f3a0704",
+   "entry_hash": "a6116353e36f97094c0640217cc5ff93c6ab23fcfea9c00a732d45e53b562ca2",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap25.differential_equations",
+    "payload": {},
+    "timestamp": "2026-12-29T20:58:00-05:00",
+    "prev_hash": "a6116353e36f97094c0640217cc5ff93c6ab23fcfea9c00a732d45e53b562ca2"
+   },
+   "payload_hash": "17d4825a3f963382b6c3907acad96e82f9b5730b9f4a85ea8df302117ad71095",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap25.differential_equations",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap25.differential_equations",
+  "threshold_ref": "prereg-2026-12-29-arena-cap25-diffeq-multidecider#tcap",
+  "mechanism": "app/arena-cap25.js@sha256:0e5fb5cece7f4405c48c3cbb532048cc14cf278de207c809b23e5c8bb3229dd2"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

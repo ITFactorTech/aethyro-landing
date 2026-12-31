@@ -1,0 +1,620 @@
+{
+  "version": 1,
+  "name": "Aethyro Institute Operations",
+  "prereg": "docs/arena-institute-operations-prereg-2026-12-31.md",
+  "ceiling": "Draft operations design only: 0 applicants/enrolled/taught/bookings/submissions/talks/alumni/ledger entries/endowment. Not accredited, not live.",
+  "public_claim": false,
+  "live_write": false,
+  "simulated": false,
+  "promotion": "none",
+  "feed": "none",
+  "accredited": false,
+  "theme": {
+    "bg": "#05070d",
+    "accent": "#ff4d00",
+    "cyan": "#00d4ff"
+  },
+  "counts": {
+    "terms": 4,
+    "labs": 6,
+    "journals": 4,
+    "conferences": 3,
+    "catalog_courses": 40,
+    "applicants": 0,
+    "admitted": 0,
+    "students_enrolled": 0,
+    "instructors_appointed": 0,
+    "sessions_taught": 0,
+    "lab_bookings": 0,
+    "submissions": 0,
+    "reviews_completed": 0,
+    "papers_published": 0,
+    "talks": 0,
+    "proceedings": 0,
+    "alumni": 0,
+    "ledger_entries": 0,
+    "endowment_credits": 0,
+    "credits_issued": 0,
+    "events_held": 0
+  },
+  "operations_calendar": {
+    "status": "draft_not_wired",
+    "live": false,
+    "terms": [
+      {
+        "term_id": "founding-term",
+        "sequence": 1,
+        "status": "draft_not_wired",
+        "live": false,
+        "events_held": 0,
+        "calendar_basis": "term-relative weeks (design); no real dates claimed",
+        "phases": [
+          {
+            "phase": "admissions-window",
+            "week_start": 1,
+            "week_end": 3,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "instruction",
+            "week_start": 4,
+            "week_end": 11,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "lab-rotations",
+            "week_start": 5,
+            "week_end": 12,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "sealed-exams",
+            "week_start": 13,
+            "week_end": 14,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "adversarial-review",
+            "week_start": 15,
+            "week_end": 15,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "commencement",
+            "week_start": 16,
+            "week_end": 16,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "retention-checkpoints",
+            "week_start": 17,
+            "week_end": 20,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          }
+        ]
+      },
+      {
+        "term_id": "spring-term",
+        "sequence": 2,
+        "status": "draft_not_wired",
+        "live": false,
+        "events_held": 0,
+        "calendar_basis": "term-relative weeks (design); no real dates claimed",
+        "phases": [
+          {
+            "phase": "admissions-window",
+            "week_start": 1,
+            "week_end": 3,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "instruction",
+            "week_start": 4,
+            "week_end": 11,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "lab-rotations",
+            "week_start": 5,
+            "week_end": 12,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "sealed-exams",
+            "week_start": 13,
+            "week_end": 14,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "adversarial-review",
+            "week_start": 15,
+            "week_end": 15,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "commencement",
+            "week_start": 16,
+            "week_end": 16,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "retention-checkpoints",
+            "week_start": 17,
+            "week_end": 20,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          }
+        ]
+      },
+      {
+        "term_id": "summer-research-term",
+        "sequence": 3,
+        "status": "draft_not_wired",
+        "live": false,
+        "events_held": 0,
+        "calendar_basis": "term-relative weeks (design); no real dates claimed",
+        "phases": [
+          {
+            "phase": "admissions-window",
+            "week_start": 1,
+            "week_end": 3,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "instruction",
+            "week_start": 4,
+            "week_end": 11,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "lab-rotations",
+            "week_start": 5,
+            "week_end": 12,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "sealed-exams",
+            "week_start": 13,
+            "week_end": 14,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "adversarial-review",
+            "week_start": 15,
+            "week_end": 15,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "commencement",
+            "week_start": 16,
+            "week_end": 16,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "retention-checkpoints",
+            "week_start": 17,
+            "week_end": 20,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          }
+        ]
+      },
+      {
+        "term_id": "autumn-term",
+        "sequence": 4,
+        "status": "draft_not_wired",
+        "live": false,
+        "events_held": 0,
+        "calendar_basis": "term-relative weeks (design); no real dates claimed",
+        "phases": [
+          {
+            "phase": "admissions-window",
+            "week_start": 1,
+            "week_end": 3,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "instruction",
+            "week_start": 4,
+            "week_end": 11,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "lab-rotations",
+            "week_start": 5,
+            "week_end": 12,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "sealed-exams",
+            "week_start": 13,
+            "week_end": 14,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "adversarial-review",
+            "week_start": 15,
+            "week_end": 15,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "commencement",
+            "week_start": 16,
+            "week_end": 16,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          },
+          {
+            "phase": "retention-checkpoints",
+            "week_start": 17,
+            "week_end": 20,
+            "status": "scheduled_design",
+            "live": false,
+            "held": 0
+          }
+        ]
+      }
+    ],
+    "rule": "phases sequential per term; retention checkpoints wall-clock, never faked; calendar design only until Terry opens a term"
+  },
+  "admissions_cycle": {
+    "status": "draft_not_wired",
+    "live": false,
+    "stages": [
+      "inquiry",
+      "application",
+      "evidence-review",
+      "adversarial-check",
+      "human-review",
+      "decision",
+      "enrollment"
+    ],
+    "applicants": 0,
+    "admitted": 0,
+    "enrolled": 0,
+    "rule": "sequential stages, skip denied; evidence verified capability + wrong-PASS 0 + human review; enrollment gated Terry tap; engagement/reputation never evidence",
+    "record_schema": [
+      "applicant_id",
+      "division_id",
+      "evidence_hash",
+      "stage",
+      "human_review",
+      "decision",
+      "enrollment_tap"
+    ]
+  },
+  "course_delivery": {
+    "status": "draft_not_wired",
+    "live": false,
+    "catalog_courses": 40,
+    "courses_taught": 0,
+    "sessions_taught": 0,
+    "instructors_appointed": 0,
+    "modes": [
+      "lecture",
+      "lab",
+      "seminar",
+      "studio"
+    ],
+    "cadence": "weekly design cadence per course; prerequisite DAG; office hours = verifier bench",
+    "rule": "instructor must be appointed (tenure evidence); assessment fresh-unseen + wrong-PASS 0; attendance/engagement never a grade; 0 taught"
+  },
+  "lab_scheduling": {
+    "status": "draft_not_wired",
+    "live": false,
+    "labs": [
+      {
+        "lab_id": "causal-lab",
+        "status": "draft_not_wired",
+        "live": false,
+        "bookings": 0,
+        "occupants": 0,
+        "rule": "booking requires preregistration + proposer!=verifier!=adversary + non-overlapping slot; self-grading denied"
+      },
+      {
+        "lab_id": "arena-lab",
+        "status": "draft_not_wired",
+        "live": false,
+        "bookings": 0,
+        "occupants": 0,
+        "rule": "booking requires preregistration + proposer!=verifier!=adversary + non-overlapping slot; self-grading denied"
+      },
+      {
+        "lab_id": "village-lab",
+        "status": "draft_not_wired",
+        "live": false,
+        "bookings": 0,
+        "occupants": 0,
+        "rule": "booking requires preregistration + proposer!=verifier!=adversary + non-overlapping slot; self-grading denied"
+      },
+      {
+        "lab_id": "proof-lab",
+        "status": "draft_not_wired",
+        "live": false,
+        "bookings": 0,
+        "occupants": 0,
+        "rule": "booking requires preregistration + proposer!=verifier!=adversary + non-overlapping slot; self-grading denied"
+      },
+      {
+        "lab_id": "terminal-lab",
+        "status": "draft_not_wired",
+        "live": false,
+        "bookings": 0,
+        "occupants": 0,
+        "rule": "booking requires preregistration + proposer!=verifier!=adversary + non-overlapping slot; self-grading denied"
+      },
+      {
+        "lab_id": "economy-lab",
+        "status": "draft_not_wired",
+        "live": false,
+        "bookings": 0,
+        "occupants": 0,
+        "rule": "booking requires preregistration + proposer!=verifier!=adversary + non-overlapping slot; self-grading denied"
+      }
+    ],
+    "bookings": 0,
+    "rule": "preregistration before booking; council separated; overlapping slot denied; hash-only booking record"
+  },
+  "journal_peer_review": {
+    "status": "draft_not_wired",
+    "live": false,
+    "journals": [
+      {
+        "journal_id": "aethyro-journal-verified-computation",
+        "status": "draft_not_wired",
+        "live": false,
+        "public": false,
+        "submissions": 0,
+        "reviews": 0,
+        "papers": 0,
+        "stages": [
+          "submitted",
+          "quarantine-screen",
+          "editor-triage",
+          "reviewer-assignment",
+          "adversarial-review",
+          "revision",
+          "decision",
+          "publish"
+        ],
+        "rule": "quarantine first; author!=reviewer!=adversary; adversarial review before decision; negative results same terms; publish gated Terry tap"
+      },
+      {
+        "journal_id": "aethyro-journal-causal-systems",
+        "status": "draft_not_wired",
+        "live": false,
+        "public": false,
+        "submissions": 0,
+        "reviews": 0,
+        "papers": 0,
+        "stages": [
+          "submitted",
+          "quarantine-screen",
+          "editor-triage",
+          "reviewer-assignment",
+          "adversarial-review",
+          "revision",
+          "decision",
+          "publish"
+        ],
+        "rule": "quarantine first; author!=reviewer!=adversary; adversarial review before decision; negative results same terms; publish gated Terry tap"
+      },
+      {
+        "journal_id": "aethyro-journal-agent-engineering",
+        "status": "draft_not_wired",
+        "live": false,
+        "public": false,
+        "submissions": 0,
+        "reviews": 0,
+        "papers": 0,
+        "stages": [
+          "submitted",
+          "quarantine-screen",
+          "editor-triage",
+          "reviewer-assignment",
+          "adversarial-review",
+          "revision",
+          "decision",
+          "publish"
+        ],
+        "rule": "quarantine first; author!=reviewer!=adversary; adversarial review before decision; negative results same terms; publish gated Terry tap"
+      },
+      {
+        "journal_id": "negative-results-review",
+        "status": "draft_not_wired",
+        "live": false,
+        "public": false,
+        "submissions": 0,
+        "reviews": 0,
+        "papers": 0,
+        "stages": [
+          "submitted",
+          "quarantine-screen",
+          "editor-triage",
+          "reviewer-assignment",
+          "adversarial-review",
+          "revision",
+          "decision",
+          "publish"
+        ],
+        "rule": "quarantine first; author!=reviewer!=adversary; adversarial review before decision; negative results same terms; publish gated Terry tap"
+      }
+    ],
+    "submissions": 0,
+    "reviews_completed": 0,
+    "papers_published": 0,
+    "rule": "quarantine screen before triage; author!=reviewer!=adversary; no decision before adversarial review; publish gated Terry tap"
+  },
+  "conference_proceedings": {
+    "status": "draft_not_wired",
+    "live": false,
+    "conferences": [
+      {
+        "conference_id": "verified-capability-symposium",
+        "status": "draft_not_wired",
+        "live": false,
+        "public": false,
+        "submissions": 0,
+        "talks": 0,
+        "proceedings": 0,
+        "rule": "accept only proof card + adversarial review; proceedings hash-chained; no pay-to-present"
+      },
+      {
+        "conference_id": "living-worlds-conference",
+        "status": "draft_not_wired",
+        "live": false,
+        "public": false,
+        "submissions": 0,
+        "talks": 0,
+        "proceedings": 0,
+        "rule": "accept only proof card + adversarial review; proceedings hash-chained; no pay-to-present"
+      },
+      {
+        "conference_id": "negative-results-workshop",
+        "status": "draft_not_wired",
+        "live": false,
+        "public": false,
+        "submissions": 0,
+        "talks": 0,
+        "proceedings": 0,
+        "rule": "accept only proof card + adversarial review; proceedings hash-chained; no pay-to-present"
+      }
+    ],
+    "submissions": 0,
+    "talks": 0,
+    "proceedings": 0,
+    "rule": "proof card + adversarial review to accept; proceedings append-only hash chain; public release gated Terry tap"
+  },
+  "alumni_endowment_ledger": {
+    "status": "draft_not_wired",
+    "live": false,
+    "alumni": 0,
+    "roster": [],
+    "entries": [],
+    "ledger_entries": 0,
+    "endowment_credits": 0,
+    "credits_issued": 0,
+    "balance_credits": 0,
+    "genesis": "empty (no entries); first entry requires verified work + Terry tap",
+    "rule": "append-only hash chain, prev-hash linked; credits only for verified work; spend/public/money denied without Terry tap; alumni only after degree + retention; capability never inherited",
+    "entry_schema": [
+      "entry_id",
+      "kind",
+      "agent_id",
+      "evidence_hash",
+      "credits",
+      "prev_hash",
+      "entry_hash"
+    ]
+  },
+  "living_world_integration": {
+    "status": "draft_not_wired",
+    "live": false,
+    "feed": "none",
+    "simulated": false,
+    "signals": [
+      {
+        "source": "institute-calendar",
+        "signal": "count",
+        "value": 0,
+        "live": false,
+        "rule": "events held count only"
+      },
+      {
+        "source": "admissions-cycle",
+        "signal": "count",
+        "value": 0,
+        "live": false,
+        "rule": "enrolled count only; applications private"
+      },
+      {
+        "source": "course-delivery",
+        "signal": "count",
+        "value": 0,
+        "live": false,
+        "rule": "sessions taught count only"
+      },
+      {
+        "source": "lab-scheduling",
+        "signal": "count",
+        "value": 0,
+        "live": false,
+        "rule": "bookings count only; contents private"
+      },
+      {
+        "source": "journal-peer-review",
+        "signal": "hash",
+        "value": null,
+        "live": false,
+        "rule": "published paper hash only after Terry tap"
+      },
+      {
+        "source": "conference-proceedings",
+        "signal": "hash",
+        "value": null,
+        "live": false,
+        "rule": "proceedings hash only after Terry tap"
+      },
+      {
+        "source": "alumni-endowment-ledger",
+        "signal": "hash",
+        "value": null,
+        "live": false,
+        "rule": "ledger head hash only; balances private"
+      }
+    ],
+    "rule": "hash/count signals only; private text, applications, reviews, balances never on world; no invented agents or activity"
+  },
+  "model_hash": "794b5969ab7d4d89242dc2e4def248b9a64ccaee907caaf2933aba6500cbb3e7"
+}

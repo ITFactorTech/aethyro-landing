@@ -1,0 +1,163 @@
+/* Aethyro holographic living-world theme — draft branch only.
+   Exact theme colours: near-black #05070d, orange #ff4d00, cyan #00d4ff.
+   Layered over existing pages: content/function preserved. */
+:root{--holo-bg:#05070d;--holo-orange:#ff4d00;--holo-cyan:#00d4ff;--holo-panel:rgba(11,18,32,.72);--holo-line:rgba(0,212,255,.28)}
+html{background:var(--holo-bg)}
+body{background:radial-gradient(1100px 620px at 78% -8%,rgba(0,212,255,.14),transparent 60%),radial-gradient(900px 560px at 8% 12%,rgba(255,77,0,.12),transparent 58%),linear-gradient(180deg,#05070d,#070b16 46%,#05070d)!important;color:#eef4ff}
+#holo-world-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.85}
+body>*{position:relative;z-index:1}
+body::before{content:"";position:fixed;inset:auto 0 0;height:42vh;z-index:0;pointer-events:none;background:linear-gradient(transparent,rgba(0,212,255,.05)),repeating-linear-gradient(90deg,rgba(0,212,255,.13) 0 1px,transparent 1px 72px),repeating-linear-gradient(0deg,rgba(0,212,255,.10) 0 1px,transparent 1px 44px);transform:perspective(720px) rotateX(62deg);transform-origin:bottom;mask-image:linear-gradient(transparent,#000 55%)}
+body::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px);mix-blend-mode:screen}
+nav,header{backdrop-filter:blur(16px) saturate(150%);background:rgba(5,7,13,.72)!important;border-bottom:1px solid var(--holo-line)!important;box-shadow:0 10px 40px rgba(0,212,255,.08)}
+h1,h2{letter-spacing:-.025em;text-shadow:0 0 28px rgba(0,212,255,.18)}
+h1{background:linear-gradient(92deg,#fff 18%,#bdefff 48%,var(--holo-orange) 92%);-webkit-background-clip:text;background-clip:text}
+@supports not ((-webkit-background-clip:text)){h1{color:#fff}}
+.card,[class*="card"],[class*="panel"],section article,details{background:linear-gradient(155deg,rgba(0,212,255,.09),rgba(11,18,32,.78) 42%,rgba(255,77,0,.06))!important;border:1px solid var(--holo-line)!important;border-radius:20px!important;box-shadow:0 18px 55px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08),0 0 28px rgba(0,212,255,.06);backdrop-filter:blur(12px)}
+.card:hover,[class*="card"]:hover{transform:translateY(-3px);border-color:rgba(0,212,255,.55)!important;box-shadow:0 24px 65px rgba(0,0,0,.5),0 0 38px rgba(0,212,255,.14)}
+button,.btn,[class*="btn"],a[class*="cta"]{border-radius:999px!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+button:hover,.btn:hover,[class*="btn"]:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(255,77,0,.24),0 0 24px rgba(0,212,255,.16)}
+input,textarea,select{background:rgba(5,10,20,.82)!important;border:1px solid var(--holo-line)!important;border-radius:14px!important;color:#eef4ff!important}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(0,212,255,.65);outline-offset:2px;box-shadow:0 0 0 5px rgba(0,212,255,.12)}
+a{color:var(--holo-cyan)} a:hover{text-shadow:0 0 16px rgba(0,212,255,.55)}
+main,section{scroll-margin-top:96px}
+.holo-orb{position:fixed;right:-130px;top:84px;width:380px;height:380px;border-radius:50%;z-index:0;pointer-events:none;opacity:.5;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.32),rgba(0,212,255,.20) 30%,rgba(255,77,0,.13) 58%,transparent 72%);border:1px solid rgba(0,212,255,.35);box-shadow:0 0 90px rgba(0,212,255,.20),inset 0 0 80px rgba(0,212,255,.16);animation:holoFloat 9s ease-in-out infinite}
+.holo-orb::before,.holo-orb::after{content:"";position:absolute;inset:-26px;border-radius:50%;border:1px solid rgba(255,77,0,.34);transform:rotateX(68deg) rotateZ(-14deg)}
+.holo-orb::after{inset:-52px;border-color:rgba(0,212,255,.28);transform:rotateX(74deg) rotateZ(18deg)}
+@keyframes holoFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-16px) rotate(2deg)}}
+@media(max-width:760px){.holo-orb{width:230px;height:230px;right:-110px;top:70px;opacity:.34}body{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.card:hover,button:hover{transform:none}}
+
+/* Reference match (Terry image 2026-12-30): gradient wordmark, top nav,
+   huge holographic Earth + orbital atom right, biosphere panels left, grid floor. */
+.ref-wordmark{display:flex!important;align-items:center;gap:.55rem;font-weight:800;letter-spacing:.04em;background:linear-gradient(92deg,#fff 10%,#00d4ff 52%,#ff4d00 96%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.ref-globe{width:30px;height:30px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#bdefff,#00d4ff 38%,#06384d 72%);border:1px solid rgba(0,212,255,.7);box-shadow:0 0 18px rgba(0,212,255,.65),inset 0 0 12px rgba(255,255,255,.35)}
+.ref-nav-active{color:#fff!important;border-bottom:2px solid #00d4ff}
+.hero{position:relative;min-height:92vh}
+.hero::after{content:"";position:absolute;inset:auto -10% 0;height:34%;pointer-events:none;background:linear-gradient(transparent,rgba(0,212,255,.07)),repeating-linear-gradient(90deg,rgba(0,212,255,.22) 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,rgba(0,212,255,.16) 0 1px,transparent 1px 38px);transform:perspective(700px) rotateX(64deg);transform-origin:bottom;mask-image:linear-gradient(transparent,#000 48%)}
+.ref-hero-title{font-size:clamp(4.2rem,10vw,9.5rem)!important;line-height:.92!important;font-weight:800;letter-spacing:-.035em;background:linear-gradient(92deg,#fff 8%,#9feaff 38%,#00d4ff 58%,#ff7a3d 82%,#ff4d00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(0,212,255,.28))}
+.ref-hero-kicker{font-family:var(--mono,monospace);letter-spacing:.14em;font-size:clamp(.72rem,1.4vw,1rem);color:#d9f4ff;margin:.4rem 0 .8rem}.ref-hero-kicker span{color:#ff4d00}
+.ref-hero-claim{font-size:clamp(1.5rem,3vw,2.4rem);font-weight:700;color:#fff}.ref-hero-claim span{background:linear-gradient(90deg,#00d4ff,#ff4d00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ref-earth{position:absolute;right:1%;top:7%;width:min(46vw,680px);aspect-ratio:1;pointer-events:none;z-index:0}
+.ref-earth-globe{position:absolute;inset:7%;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.5),rgba(0,212,255,.28) 28%,rgba(0,70,110,.38) 58%,rgba(255,77,0,.16) 88%);border:1px solid rgba(120,230,255,.75);box-shadow:0 0 90px rgba(0,212,255,.38),inset -50px -30px 90px rgba(0,0,0,.55),inset 30px 20px 70px rgba(0,212,255,.28);overflow:hidden;animation:holoFloat 11s ease-in-out infinite}
+.ref-earth-globe::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 24% 34%,rgba(140,255,230,.75) 0 2px,transparent 3px),radial-gradient(circle at 38% 58%,rgba(255,122,61,.9) 0 2px,transparent 3px),radial-gradient(circle at 58% 30%,rgba(0,212,255,.9) 0 2px,transparent 3px),radial-gradient(circle at 70% 52%,rgba(255,255,255,.85) 0 2px,transparent 3px);background-size:54px 54px,72px 72px,64px 64px,86px 86px;opacity:.65}
+.ref-earth-globe i{position:absolute;inset:8% -12%;border:1px solid rgba(0,212,255,.28);border-radius:50%;transform:rotateX(68deg)}
+.ref-earth-globe i:nth-child(2){transform:rotateX(72deg) rotateZ(24deg);border-color:rgba(255,77,0,.3)}
+.ref-earth-globe i:nth-child(3){inset:-4% 18%;transform:rotateY(64deg)}
+.ref-atom{position:absolute;right:-4%;top:2%;width:24%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0 3%,rgba(255,122,61,.75) 12%,rgba(0,212,255,.22) 48%,transparent 72%);box-shadow:0 0 55px rgba(255,77,0,.45)}
+.ref-atom::before,.ref-atom::after{content:"";position:absolute;inset:-22% -48%;border:1px solid rgba(255,122,61,.65);border-radius:50%;transform:rotateX(70deg) rotateZ(-24deg)}
+.ref-atom::after{transform:rotateX(70deg) rotateZ(38deg);border-color:rgba(0,212,255,.6)}
+.ref-tag{position:absolute;font-family:var(--mono,monospace);font-size:.62rem;letter-spacing:.12em;color:#bdefff;border-left:1px solid rgba(0,212,255,.6);padding-left:.6rem}.ref-tag-a{left:-4%;top:16%}.ref-tag-b{right:0;bottom:12%}
+.ref-panels{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(240px,340px));gap:1rem;margin:2rem 0 1rem}
+.ref-panel{background:linear-gradient(155deg,rgba(0,212,255,.12),rgba(8,15,28,.86) 48%,rgba(255,77,0,.08));border:1px solid rgba(0,212,255,.38);border-radius:18px;padding:1rem 1.1rem;box-shadow:0 22px 60px rgba(0,0,0,.5),0 0 34px rgba(0,212,255,.12);backdrop-filter:blur(14px)}
+.ref-panel h3{font-size:.78rem;letter-spacing:.08em;color:#fff}.ref-panel p{font-size:.72rem;color:#9fc6d8;margin:.2rem 0 .6rem}
+.ref-panel svg{width:100%;height:64px}.ref-panel polyline{fill:none;stroke:#00d4ff;stroke-width:2.5;filter:drop-shadow(0 0 6px rgba(0,212,255,.8))}
+.ref-nodes{display:flex;gap:1.4rem;padding:.5rem .4rem}.ref-nodes i{width:14px;height:14px;border-radius:50%;border:2px solid #00d4ff;box-shadow:0 0 14px rgba(0,212,255,.8)}.ref-nodes i:nth-child(even){border-color:#ff4d00;box-shadow:0 0 14px rgba(255,77,0,.8)}
+.ref-gauges{display:flex;gap:1rem}.ref-gauges i{width:42px;height:24px;border:3px solid rgba(0,212,255,.75);border-bottom:0;border-radius:42px 42px 0 0}
+.ref-bars{display:grid;gap:.45rem;margin:.6rem 0}.ref-bars i{display:block;height:7px;width:var(--w);border-radius:99px;background:linear-gradient(90deg,#00d4ff,#ff4d00);box-shadow:0 0 12px rgba(0,212,255,.45)}
+@media(max-width:900px){.ref-earth{opacity:.42;right:-28%;top:4%;width:88vw}.ref-panels{grid-template-columns:1fr}.ref-hero-title{font-size:clamp(3.4rem,16vw,5.5rem)!important}}
+
+/* Reference push-closer 2026-12-30 (side-by-side vs Terry image): homepage only.
+   Sparse title block + panels mid-left + continent Earth right + pill nav,
+   matching reference composition; sub/badge/CTAs/try-box/terminal preserved
+   in rows below the panels. */
+.ref-home{background:radial-gradient(760px 480px at 0% 0%,rgba(255,77,0,.28),transparent 58%),radial-gradient(900px 560px at 82% 18%,rgba(0,212,255,.13),transparent 60%),linear-gradient(180deg,#05070d,#04060c)!important}
+.ref-home .holo-orb{display:none}
+.ref-home nav{top:14px;margin:14px 28px 0;border:1px solid rgba(0,212,255,.30)!important;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 30px rgba(0,212,255,.10)}
+.ref-home .nav-inner{max-width:none;padding:.55rem 1.4rem}
+.ref-home .nav-links{gap:1.1rem;margin:0 auto}
+.ref-home .nav-link{font-size:.86rem;font-weight:500;padding:.45rem .2rem;border-radius:0}
+.ref-home .ref-wordmark{font-size:1.15rem}
+.ref-home .hero-horizon{display:none}
+.ref-continents{position:absolute;inset:0;width:100%;height:100%;opacity:.95}
+@media(min-width:1025px){
+.ref-home .hero{max-width:1560px;min-height:0;padding:2.4rem 3.4rem 4rem;grid-template-columns:1fr 1fr 1.05fr 1.05fr;gap:.55rem 1.2rem;align-items:start;grid-template-areas:"status status . ." "title title . ." "kicker kicker . ." "claim claim . ." "panels panels . ." "sub sub terminal terminal" "badge badge terminal terminal" "actions actions terminal terminal" "example example terminal terminal" "trybox trybox terminal terminal"}
+.ref-home .hero-left{display:contents}
+.ref-home .hero-status{grid-area:status;margin:0;justify-self:start}
+.ref-home .ref-hero-title{grid-area:title;font-size:clamp(4.6rem,7.2vw,7rem)!important;margin:.35rem 0 0}
+.ref-home .ref-hero-kicker{grid-area:kicker;margin:.55rem 0 0;font-size:clamp(.78rem,1.25vw,1.05rem)}
+.ref-home .ref-hero-claim{grid-area:claim;font-size:1.08rem;font-weight:600;margin:.45rem 0 1.4rem}
+.ref-home .hero-sub{grid-area:sub;margin-top:2.2rem}
+.ref-home .hero-left>*:nth-child(6){grid-area:badge}
+.ref-home .hero-actions{grid-area:actions;margin-bottom:.4rem}
+.ref-home .hero-left>*:nth-child(8){grid-area:example}
+.ref-home .hero-left>*:nth-child(9){grid-area:trybox}
+.ref-home .ref-panels{grid-area:panels;grid-template-columns:minmax(250px,300px) minmax(320px,390px);margin:0;align-items:start}
+.ref-home .ref-panel-sim{margin-top:6.2rem}
+.ref-home .ref-panel svg{height:52px}
+.ref-home .hero-terminal{grid-area:terminal;margin-top:2.2rem}
+.ref-home .ref-earth{right:5.5%;top:1%;width:min(42vw,640px)}
+.ref-home .ref-atom{right:-21%;top:-1%;width:27%}
+.ref-home .ref-tag-a{left:-13%;top:13%}
+.ref-home .ref-tag-b{right:-14%;bottom:9%}
+}
+
+/* Reference push-closer v2 2026-12-31: from screenshot side-by-side vs Terry
+   reference (both 1344x756). Title gradient reaches orange, atom/tag unclipped,
+   panels unboxed + taller, kicker one line, grid floor stronger. */
+.ref-home .ref-hero-title{width:fit-content;background:linear-gradient(92deg,#fff 4%,#aee9ff 30%,#00d4ff 52%,#ff8a4d 76%,#ff4d00 94%);-webkit-background-clip:text;background-clip:text}
+.ref-home .ref-wordmark{background:linear-gradient(92deg,#fff 25%,#00d4ff 82%,#ff4d00 135%);-webkit-background-clip:text;background-clip:text}
+.ref-home .ref-hero-kicker{white-space:nowrap;font-size:clamp(.7rem,1.02vw,.92rem);letter-spacing:.11em}
+.ref-home .ref-panels{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.ref-home .ref-panel{min-height:300px}
+.ref-home .ref-panel-sim{min-height:0}
+.ref-toggles{display:flex;flex-direction:column;gap:.55rem;align-items:flex-end;margin-top:.9rem}
+.ref-toggles i{width:34px;height:18px;border-radius:99px;border:1px solid rgba(0,212,255,.55);background:rgba(0,212,255,.14);position:relative}
+.ref-toggles i::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#bdefff;box-shadow:0 0 10px rgba(0,212,255,.9)}
+.ref-sim-row{display:grid;grid-template-columns:1.25fr 1fr;gap:.8rem;align-items:center}
+.ref-worldmap{width:100%;height:104px}
+.ref-home .hero::after{height:42%;background:linear-gradient(transparent,rgba(0,212,255,.10)),repeating-linear-gradient(90deg,rgba(0,212,255,.34) 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,rgba(0,212,255,.26) 0 1px,transparent 1px 38px)}
+.ref-home .ref-earth{right:7%;top:1.5%;width:min(40vw,600px)}
+.ref-home .ref-atom{right:-12%;top:0;width:22%;background:radial-gradient(circle,#fff 0 4%,rgba(255,150,80,.95) 14%,rgba(255,77,0,.45) 34%,rgba(0,212,255,.25) 58%,transparent 74%);box-shadow:0 0 70px rgba(255,77,0,.55),0 0 30px rgba(0,212,255,.35)}
+.ref-home .ref-tag-b{right:-5%}
+@media(max-width:1024px){.ref-home .ref-hero-kicker{white-space:normal}.ref-home .ref-panel{min-height:0}}
+.ref-home .ref-panel{display:flex;flex-direction:column}
+.ref-home .ref-panel .ref-toggles{margin-top:auto;padding-top:.9rem}
+.ref-home .ref-panel>svg{height:72px}
+.ref-worldmap{height:118px}
+.ref-home::before{background:linear-gradient(transparent,rgba(0,212,255,.09)),repeating-linear-gradient(90deg,rgba(0,212,255,.30) 0 1px,transparent 1px 72px),repeating-linear-gradient(0deg,rgba(0,212,255,.24) 0 1px,transparent 1px 44px);mask-image:linear-gradient(transparent,#000 38%)}
+.ref-home .ref-panel svg.ref-worldmap{height:118px}
+.ref-home::before{height:48vh;background:linear-gradient(transparent,rgba(0,212,255,.12)),repeating-linear-gradient(90deg,rgba(0,212,255,.45) 0 1px,transparent 1px 72px),repeating-linear-gradient(0deg,rgba(0,212,255,.36) 0 1px,transparent 1px 44px)}
+
+/* Fine-detail v3 2026-12-30: reference-grade micro-detail. Canvas Earth,
+   panel gauges/maps/charts/labels, atom electrons, finer grid. */
+.ref-earth-canvas{position:absolute;inset:0;width:100%;height:100%}
+.ref-earth-globe.holo-earth-live .ref-continents,.ref-earth-globe.holo-earth-live i{display:none}
+.ref-earth-globe.holo-earth-live{background:transparent;border-color:transparent;box-shadow:none;overflow:visible;animation:none}
+.ref-atom b{position:absolute;inset:38%;border-radius:50%;background:radial-gradient(circle,#fff,#ffb37a 55%,#ff4d00);box-shadow:0 0 26px rgba(255,122,61,.95)}
+.ref-atom b::before,.ref-atom b::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#bdefff;box-shadow:0 0 12px #00d4ff;animation:atomOrbit 3.4s linear infinite}
+.ref-atom b::after{background:#ffb37a;box-shadow:0 0 12px #ff4d00;animation-duration:5.1s;animation-direction:reverse}
+@keyframes atomOrbit{from{transform:rotate(0) translateX(64px) rotate(0)}to{transform:rotate(360deg) translateX(64px) rotate(-360deg)}}
+.ref-panel{position:relative}
+.ref-panel::before,.ref-panel::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none}
+.ref-panel::before{left:6px;top:6px;border-left:1.5px solid rgba(0,212,255,.8);border-top:1.5px solid rgba(0,212,255,.8)}
+.ref-panel::after{right:6px;bottom:6px;border-right:1.5px solid rgba(255,122,61,.8);border-bottom:1.5px solid rgba(255,122,61,.8)}
+.ref-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem}
+.ref-dots{display:flex;gap:.32rem;padding-top:.2rem}.ref-dots i{width:7px;height:7px;border-radius:50%;border:1.5px solid #00d4ff}.ref-dots i:nth-child(2){border-color:#ff4d00;background:rgba(255,77,0,.5)}.ref-dots i:nth-child(3){background:rgba(0,212,255,.55)}
+.ref-micro{font-family:var(--mono,monospace);font-size:.58rem;letter-spacing:.1em;color:#7fb8cc;text-transform:uppercase}
+.ref-chart{width:100%;height:66px}.ref-chart .grid{stroke:rgba(0,212,255,.14);stroke-width:1}
+.ref-chart .area{fill:rgba(0,212,255,.13);stroke:none}
+.ref-chart .line2{fill:none;stroke:#ff7a3d;stroke-width:1.8;filter:drop-shadow(0 0 5px rgba(255,77,0,.8))}
+.ref-nodegraph{width:100%;height:74px}.ref-nodegraph line{stroke:rgba(0,212,255,.45);stroke-width:1}
+.ref-nodegraph circle{fill:rgba(5,20,36,.9);stroke:#00d4ff;stroke-width:2;filter:drop-shadow(0 0 6px rgba(0,212,255,.8))}
+.ref-nodegraph circle.hot{stroke:#ff7a3d;filter:drop-shadow(0 0 6px rgba(255,77,0,.9))}
+.ref-gauge-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-top:.35rem}
+.ref-gauge{text-align:center}.ref-gauge svg{width:100%;height:34px}
+.ref-gauge .arc{fill:none;stroke:rgba(0,212,255,.28);stroke-width:3}
+.ref-gauge .val{fill:none;stroke:#00d4ff;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(0,212,255,.8))}
+.ref-gauge.hot .val{stroke:#ff7a3d;filter:drop-shadow(0 0 5px rgba(255,77,0,.8))}
+.ref-gauge .needle{stroke:#eaf7ff;stroke-width:1.6}
+.ref-gauge span{display:block;font-family:var(--mono,monospace);font-size:.54rem;letter-spacing:.08em;color:#8fc3d8}
+.ref-search{display:grid;gap:.5rem;margin-top:.8rem}
+.ref-search i{display:block;height:34px;border:1px solid rgba(0,212,255,.4);border-radius:10px;background:rgba(5,12,24,.75);position:relative}
+.ref-search i::before{content:"";position:absolute;left:12px;top:9px;width:12px;height:12px;border:2px solid rgba(160,225,255,.75);border-radius:50%}
+.ref-search i::after{content:"";position:absolute;left:24px;top:21px;width:8px;height:2px;background:rgba(160,225,255,.75);transform:rotate(45deg)}
+.ref-search i.sel::before{left:auto;right:14px;top:12px;width:9px;height:9px;border:0;border-right:2px solid rgba(160,225,255,.75);border-bottom:2px solid rgba(160,225,255,.75);border-radius:0;transform:rotate(45deg)}
+.ref-search i.sel::after{left:14px;top:15px;width:46%;height:4px;border-radius:99px;background:rgba(140,210,240,.35);transform:none}
+.ref-bar-row{display:grid;grid-template-columns:52px 1fr 30px;align-items:center;gap:.45rem;font-family:var(--mono,monospace);font-size:.56rem;letter-spacing:.06em;color:#8fc3d8}
+.ref-bar-row b{display:block;height:6px;border-radius:99px;background:linear-gradient(90deg,#00d4ff,#ff4d00);box-shadow:0 0 10px rgba(0,212,255,.45)}
+.ref-mini-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin-top:.55rem}
+.ref-mini-row svg{width:100%;height:44px}
+.ref-mini-row .bars rect{fill:rgba(0,212,255,.75)}.ref-mini-row .bars rect.hot{fill:#ff7a3d}
+.ref-home::before{background:linear-gradient(transparent,rgba(0,212,255,.13)),repeating-linear-gradient(90deg,rgba(0,212,255,.42) 0 1px,transparent 1px 52px),repeating-linear-gradient(0deg,rgba(0,212,255,.34) 0 1px,transparent 1px 32px)}
+.ref-home .hero::after{background:linear-gradient(transparent,rgba(0,212,255,.11)),repeating-linear-gradient(90deg,rgba(0,212,255,.36) 0 1px,transparent 1px 48px),repeating-linear-gradient(0deg,rgba(0,212,255,.28) 0 1px,transparent 1px 30px)}
+@media(prefers-reduced-motion:reduce){.ref-atom b::before,.ref-atom b::after{animation:none}}

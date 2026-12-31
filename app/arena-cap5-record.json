@@ -1,0 +1,144 @@
+{
+ "record": "arena.cap5.linear_equation",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap5.linear_equation",
+   "payload": {
+    "family": "arena.cap5.linear_equation",
+    "threshold_ref": "prereg-2026-12-29-arena-cap5-linear-equation#tcap",
+    "mechanism": "app/arena-cap5.js@sha256:89667db6c0ae32259528f544ad9dec888516e3d388fcb882f97c879d0e530284",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T20:25:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "538b0d6742e7c0af34f0b0b41f482b3afd42696f47e03ea95bcfe0c04ce9fca3",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap5.linear_equation",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "e14bb97668b888d419c54e5c0ade181a2ad88bb5acb35b472b246cc0a32f825a",
+    "system": "arena-cap4@657c404f"
+   },
+   "timestamp": "2026-12-29T20:25:00-05:00",
+   "prev_hash": "538b0d6742e7c0af34f0b0b41f482b3afd42696f47e03ea95bcfe0c04ce9fca3",
+   "entry_hash": "30b96661a9c00da5353762671ef5fa8ca7208d25b5dc8ea4ea59f04e3b0651a7",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap5.linear_equation",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "27825faaa8882c2f8c55074d812210ce38c764aaaaa4d242402ce0879babc0da",
+    "iteration1_fail": {
+     "n": 400,
+     "fully_completed": 387,
+     "abstained": 13,
+     "wrong_pass": 0,
+     "determination": "inconclusive",
+     "cause": "generator trap out of scope; set burned; see prereg amendment"
+    },
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "4eae05ff2166d35e1a23f303d4043a7dc8412ac4b4a9b5c7a0517ba0e197fd80",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive only"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "34b419f43f1831737a5393f310b5567668917c0c2ebadfe6bb65a3c355cfb47e",
+     "note": "fresh set; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T20:25:00-05:00",
+   "prev_hash": "30b96661a9c00da5353762671ef5fa8ca7208d25b5dc8ea4ea59f04e3b0651a7",
+   "entry_hash": "82570710de7232f7507db8a051615bee37fd893301a7236985d5ee33886c89c0",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap5.linear_equation",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T20:25:00-05:00",
+   "prev_hash": "82570710de7232f7507db8a051615bee37fd893301a7236985d5ee33886c89c0",
+   "entry_hash": "6ed1f644448a6fc3be86fd5302ea2b67e258bd2b5b36a5d022e5d000b5aadf1f",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap5.linear_equation",
+    "payload": {},
+    "timestamp": "2026-12-29T20:25:00-05:00",
+    "prev_hash": "6ed1f644448a6fc3be86fd5302ea2b67e258bd2b5b36a5d022e5d000b5aadf1f"
+   },
+   "payload_hash": "5b223d51dceb934b8ca16c1254e126cf00ffb154c95b3b88c358934e5c5fb73a",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap5.linear_equation",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap5.linear_equation",
+  "threshold_ref": "prereg-2026-12-29-arena-cap5-linear-equation#tcap",
+  "mechanism": "app/arena-cap5.js@sha256:89667db6c0ae32259528f544ad9dec888516e3d388fcb882f97c879d0e530284"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

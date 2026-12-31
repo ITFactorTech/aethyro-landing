@@ -1,0 +1,446 @@
+{
+ "format": "aethyro.arena.capability-ledger.checkpoint",
+ "version": 1,
+ "created_at": "2026-12-30T11:09:28-05:00",
+ "prev_checkpoint_digest": null,
+ "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b",
+ "ledger": {
+  "record_count": 50,
+  "event_count": 200,
+  "merkle_root": "c6629741db75b635a5cdee386effbe069774acb2a9085666d6d19b4971fef723",
+  "records": [
+   {
+    "record": "arena.cap1.two_step_percent",
+    "tier": "pilot",
+    "file": "app/arena-cap1-record.json",
+    "events": 4,
+    "head_hash": "78abd98fd5c257ff098b800d08de965a8654bd377ebfd56e4de1ef2abe0a3847",
+    "record_digest": "bf0e1664a57b8d0342ed90a3ac6b2e0836a48d05435ac0f3450b89a5f740057b"
+   },
+   {
+    "record": "arena.cap10.sequences",
+    "tier": "pilot",
+    "file": "app/arena-cap10-record.json",
+    "events": 4,
+    "head_hash": "1276cd403df19897e47b40948749a4e6edd560c193e243f1c92a70972deb3983",
+    "record_digest": "281515346f51c6ac91694a4b203c47bb3af4c655f08ad64df85328d54bf44357"
+   },
+   {
+    "record": "arena.cap11.logarithms",
+    "tier": "pilot",
+    "file": "app/arena-cap11-record.json",
+    "events": 4,
+    "head_hash": "aedba199e363d7a3d7a421daf65d3607f4237c473978bc5985bd4b787822e672",
+    "record_digest": "f8aa14711e52d96efec5d912c4653b4ce338ea897e6d6de58c5cc60ba7386816"
+   },
+   {
+    "record": "arena.cap12.combinatorics",
+    "tier": "pilot",
+    "file": "app/arena-cap12-record.json",
+    "events": 4,
+    "head_hash": "d46236551de527ab6b87baa687f4330eab9d83f96da43c3a34c107071a0cb1b6",
+    "record_digest": "ff266527a4383a67aeb238e38a9e049517c89bb6cc658ddf6f82d6bc1a49755e"
+   },
+   {
+    "record": "arena.cap13.matrices",
+    "tier": "pilot",
+    "file": "app/arena-cap13-record.json",
+    "events": 4,
+    "head_hash": "0a56721f38657f5b2c72c66c50fe435dba61f8f0ac832b896169ebb41c4fb5dc",
+    "record_digest": "7d4ad1b6ce877cd4204d22e324f859ddad7c051028259456afcae726e921b743"
+   },
+   {
+    "record": "arena.cap14.trigonometry_exact",
+    "tier": "pilot",
+    "file": "app/arena-cap14-record.json",
+    "events": 4,
+    "head_hash": "3ba094d559e11525a9cc21a08b77c2d1ed922309a771d79ccac3ea39dab69a4e",
+    "record_digest": "af49dd135bc199a8a11bd45ee92e26a4fcf1a4cfd11d588646b569bcf7a7db73"
+   },
+   {
+    "record": "arena.cap15.vectors",
+    "tier": "pilot",
+    "file": "app/arena-cap15-record.json",
+    "events": 4,
+    "head_hash": "6d9d7ad4a54897683f7a35906dae15e886eb61a00b325f1795f36f31b0363c01",
+    "record_digest": "217fcb8c2db377c643699d464ca30bf1e472cedda9f74c59867fea96c5a0788c"
+   },
+   {
+    "record": "arena.cap16.complex_numbers",
+    "tier": "pilot",
+    "file": "app/arena-cap16-record.json",
+    "events": 4,
+    "head_hash": "c206946dfd40e9294511fae112b55ffbe615f7a3b1f5e3b2ca9f514c42821a64",
+    "record_digest": "8acaab3a9f9f3647668d380405117395abe866f200253d2ec54458b16494e6bf"
+   },
+   {
+    "record": "arena.cap17.sets",
+    "tier": "pilot",
+    "file": "app/arena-cap17-record.json",
+    "events": 4,
+    "head_hash": "91a3805d00b4681e3742c28bb2f4153942249701adfe7bd66662649450373096",
+    "record_digest": "7155e7f52820bf985ac47ee080724c9371fbe0178b38bc9066c6addcfcc5483f"
+   },
+   {
+    "record": "arena.cap18.logic",
+    "tier": "pilot",
+    "file": "app/arena-cap18-record.json",
+    "events": 4,
+    "head_hash": "f31c8af31d64d9b23b8b916745aa4f3792ae5763e769df959adf5b5b6c5ed737",
+    "record_digest": "d4917d61e9169828337b3db984cacd35c304539bc077bdfdc50da84f3dcd6013"
+   },
+   {
+    "record": "arena.cap19.number_theory",
+    "tier": "pilot",
+    "file": "app/arena-cap19-record.json",
+    "events": 4,
+    "head_hash": "af738061c8a6fcf7641ac5a7ca42f81824b487e2898f6c72b49566a0cb8936d8",
+    "record_digest": "ff300d939a120681010cdf8c83d8e07269c8d9967de6ca2b0ecad4e8e369a6de"
+   },
+   {
+    "record": "arena.cap2.fraction_arithmetic",
+    "tier": "pilot",
+    "file": "app/arena-cap2-record.json",
+    "events": 4,
+    "head_hash": "794f6da904dac2582603144a6c9a060036f31e6a388f1e778352d84158ca5477",
+    "record_digest": "bd9cf3d2bd57099d6c0018a89e1d77c5c85fa6a23c367ef44dd4cd5107f8e1a4"
+   },
+   {
+    "record": "arena.cap20.linear_inequalities",
+    "tier": "pilot",
+    "file": "app/arena-cap20-record.json",
+    "events": 4,
+    "head_hash": "a9d54becb0f803397d6baa124bf1cb4de887bc6a014f8e2b7783f1a684fb198f",
+    "record_digest": "a2ada655645b620e330a8364668a0c90cf16e12e40454a7b31d5f067764093ab"
+   },
+   {
+    "record": "arena.cap21.modular_arithmetic",
+    "tier": "pilot",
+    "file": "app/arena-cap21-record.json",
+    "events": 4,
+    "head_hash": "7cd2f21a36130e72f53d8b23a0d5206088920f0ceb730cb38828fb1f303f533f",
+    "record_digest": "72567511021035c7a1bed02a40b61421be63bd96a9f9b843a10e43eef3103f46"
+   },
+   {
+    "record": "arena.cap22.polynomials",
+    "tier": "pilot",
+    "file": "app/arena-cap22-record.json",
+    "events": 4,
+    "head_hash": "5e19310b826b40c0cb4b1e4a68a3c11cd0af13803d4cb59cae832a88909e4860",
+    "record_digest": "f46367ba6c19a1dc7a895b2735617a6e536244e60da01d89b81ef28463fd6400"
+   },
+   {
+    "record": "arena.cap23.calculus_limits",
+    "tier": "pilot",
+    "file": "app/arena-cap23-record.json",
+    "events": 4,
+    "head_hash": "4e8f267dc2a0cd02da2f3da7897ba7842ece07eb6d31c1596d5349414db27053",
+    "record_digest": "a9e19c7a871d1b69e7d3038eca4abddacbe7177f87b8f4e02f3502084590df27"
+   },
+   {
+    "record": "arena.cap24.integrals",
+    "tier": "pilot",
+    "file": "app/arena-cap24-record.json",
+    "events": 4,
+    "head_hash": "c35f198e0d95c096d185c179e3cb675b85120f4c7e9cefda03707c6b295bff26",
+    "record_digest": "66c2072fb6556959319abfacd42fa54aaa0048828daadadac9512d34ddd9784e"
+   },
+   {
+    "record": "arena.cap25.differential_equations",
+    "tier": "pilot",
+    "file": "app/arena-cap25-record.json",
+    "events": 4,
+    "head_hash": "a6116353e36f97094c0640217cc5ff93c6ab23fcfea9c00a732d45e53b562ca2",
+    "record_digest": "f5375f0939bfe7c55648c4042e9bf26d025bf929902f66fb9977a6ae877b5db5"
+   },
+   {
+    "record": "arena.cap26.linear_algebra_systems",
+    "tier": "pilot",
+    "file": "app/arena-cap26-record.json",
+    "events": 4,
+    "head_hash": "3dc6825288d7d8cbdb33addb520eb3232b16e5c9734ab0a07b3462aa5927f276",
+    "record_digest": "da06e5b1e727a38232560b92a08c57c744b868d5f43271e069d06b1d60bf6da6"
+   },
+   {
+    "record": "arena.cap27.graph_theory",
+    "tier": "pilot",
+    "file": "app/arena-cap27-record.json",
+    "events": 4,
+    "head_hash": "4e506e3afffa50dc3acce8b0e3877d150b031d17877773501538dbef5c21eea8",
+    "record_digest": "fb502d65aafa664d064d90101b5c2e0698d04504a0f8797663916c54006515b1"
+   },
+   {
+    "record": "arena.cap28.formal_languages",
+    "tier": "pilot",
+    "file": "app/arena-cap28-record.json",
+    "events": 4,
+    "head_hash": "46257e4fbd942f34cc841dea879043b2200d13122c0908d9b09040044cdd9702",
+    "record_digest": "4ecd474390a155e20fd43125073220983761ffc1930a46e1a18439dd08fa6339"
+   },
+   {
+    "record": "arena.cap29.algorithms_complexity",
+    "tier": "pilot",
+    "file": "app/arena-cap29-record.json",
+    "events": 4,
+    "head_hash": "c3eea7fd9374d11631e62dbf5c8ae9d873536bffb77d4077cce2ff3ebf24b39a",
+    "record_digest": "0f32414d3be68ee6ec4df032497cd76250a92bbec2dec7ba34dd73cf6edc02aa"
+   },
+   {
+    "record": "arena.cap3.exponentiation",
+    "tier": "pilot",
+    "file": "app/arena-cap3-record.json",
+    "events": 4,
+    "head_hash": "cd1c3963468726203241040b4dd826476611893f13d81fcfa14c6229a8f002bc",
+    "record_digest": "8e958447105dfc5e98196b79b0ae1d2a9b806973f4c63dc6245c3867026b6d92"
+   },
+   {
+    "record": "arena.cap30.data_structures",
+    "tier": "pilot",
+    "file": "app/arena-cap30-record.json",
+    "events": 4,
+    "head_hash": "d988d3e7e4a27c22c31f2c7f64fffad7f5ef4bc1e86238bd65356f8c59f08d84",
+    "record_digest": "780e5a7d91c1d0c23ea7f677eb6cfccd657218e5b381d5371eb07a642a29f802"
+   },
+   {
+    "record": "arena.cap31.boolean_circuits",
+    "tier": "pilot",
+    "file": "app/arena-cap31-record.json",
+    "events": 4,
+    "head_hash": "a63810932a9d2ee5c92d89f0723f5a7b6fdbbc0d917ef62768ae33b6769cb5aa",
+    "record_digest": "d97283203464eeb2423572eec3fb16d6c95e4559b04cf28e5f655ef082cde0a5"
+   },
+   {
+    "record": "arena.cap32.binary_arithmetic",
+    "tier": "pilot",
+    "file": "app/arena-cap32-record.json",
+    "events": 4,
+    "head_hash": "01d413681e5e106c2e299f1074f079eb22d6eac30bd86dea5e6b1fabe529e506",
+    "record_digest": "e55adeaa63d41be1ac8b08c0c179881f99e690ce520e6854a6bbeb8522766eb7"
+   },
+   {
+    "record": "arena.cap33.finite_fields",
+    "tier": "pilot",
+    "file": "app/arena-cap33-record.json",
+    "events": 4,
+    "head_hash": "afaac10655904ed0902704908d8c9b0bc037e72be39b9137df23e54b2965b71b",
+    "record_digest": "bd06bc2a31a3ff91902ee65881051e6835168c66919fcbdbde26b664493c9bec"
+   },
+   {
+    "record": "arena.cap34.cryptography_arithmetic",
+    "tier": "pilot",
+    "file": "app/arena-cap34-record.json",
+    "events": 4,
+    "head_hash": "62a5f91c24ab2b660268c1733ce97b2e74ce4039d3c580a4417dcb8c2490acf1",
+    "record_digest": "d3e284371c6d6e3b8704ce446be1bbfdd0206cb7ff96bdd0eaaee762d1764b3e"
+   },
+   {
+    "record": "arena.cap35.coding_theory",
+    "tier": "pilot",
+    "file": "app/arena-cap35-record.json",
+    "events": 4,
+    "head_hash": "b6ee76e2b0dc2d16af3542c7e9480e9a874314c424d74901416de9a815ffbd3a",
+    "record_digest": "3e92a6f4e983d1de9bc2c69326fe2e0c1fae46e20edcc02f7e0d2021d6f78181"
+   },
+   {
+    "record": "arena.cap36.information_theory",
+    "tier": "pilot",
+    "file": "app/arena-cap36-record.json",
+    "events": 4,
+    "head_hash": "5acc454fe8f47c12f668853dc48e1fb996193186c6a5842578fb4b41b0990ea7",
+    "record_digest": "4a3560ef68b78d82bd8a0d93acfe645082ae2909a699a6b5e310f49fcb5efbfd"
+   },
+   {
+    "record": "arena.cap37.probability_distributions",
+    "tier": "pilot",
+    "file": "app/arena-cap37-record.json",
+    "events": 4,
+    "head_hash": "a1091f06f891eebd121b2753caacb11e5a3241c6c905efe5eb1802d2c71bb310",
+    "record_digest": "8e4dca28d426587b6422538617e68be77d7f8ae5afd8517a0b0eef1e167a548b"
+   },
+   {
+    "record": "arena.cap38.bayesian_inference",
+    "tier": "pilot",
+    "file": "app/arena-cap38-record.json",
+    "events": 4,
+    "head_hash": "e834af7025c0b680ff916101902765a072b637f6592d66fdf4227bc76ba69b8f",
+    "record_digest": "bc63aa65d565d7c00e8802573e92aac88c7cc9e205166cc7637ace1216c274b2"
+   },
+   {
+    "record": "arena.cap39.markov_chains",
+    "tier": "pilot",
+    "file": "app/arena-cap39-record.json",
+    "events": 4,
+    "head_hash": "5b674f554b3ae1cc7f13f6f694826b4fdfa60c0225444abc4df76406329d2b45",
+    "record_digest": "fee0345d5736a544f122cac038f0d009ea83f6a61735334789d8d8c6a7d60789"
+   },
+   {
+    "record": "arena.cap4.unit_conversion",
+    "tier": "pilot",
+    "file": "app/arena-cap4-record.json",
+    "events": 4,
+    "head_hash": "7197f70ee67779a2abe78c7b4a80c103e5bf281324c2e64e4825c1386ac9f8ca",
+    "record_digest": "e15a999a9fbe4c3aeeb7a45f24105af1162f8012f9bd7ccf091aa688e59dd73e"
+   },
+   {
+    "record": "arena.cap40.game_theory",
+    "tier": "pilot",
+    "file": "app/arena-cap40-record.json",
+    "events": 4,
+    "head_hash": "75d6478bc1aa7afe67e1929e89f1e5210704a4f56ed6841317dd4293e8db59a1",
+    "record_digest": "fa97e27c04bcb30770f5487aa710ed7c0d6606eea04bffb8f9d0dbeac0e96a96"
+   },
+   {
+    "record": "arena.cap41.optimization",
+    "tier": "pilot",
+    "file": "app/arena-cap41-record.json",
+    "events": 4,
+    "head_hash": "b3f1cd2bb28f494687d653a332323ca4b9199d9fb5ccaf93d7164b313dc3dc3a",
+    "record_digest": "d4e492a565ddfcfb5d840ec766d28343137e82852e636ed25a1141aba0a8e233"
+   },
+   {
+    "record": "arena.cap5.linear_equation",
+    "tier": "pilot",
+    "file": "app/arena-cap5-record.json",
+    "events": 4,
+    "head_hash": "6ed1f644448a6fc3be86fd5302ea2b67e258bd2b5b36a5d022e5d000b5aadf1f",
+    "record_digest": "c7871844fc998e7ee4f7a31d78c32fc70daa366f6dbe53a1533f8482ec5b2cd7"
+   },
+   {
+    "record": "arena.cap6.ratio_proportion",
+    "tier": "pilot",
+    "file": "app/arena-cap6-record.json",
+    "events": 4,
+    "head_hash": "178c42356458bfc545c4ce587977ca595697446bf2fecc91181f487910c6e56a",
+    "record_digest": "173c8bc36739947ec897d45476e73be7a319aee43c04c7ccb2929ee82e436ff8"
+   },
+   {
+    "record": "arena.cap7.geometry",
+    "tier": "pilot",
+    "file": "app/arena-cap7-record.json",
+    "events": 4,
+    "head_hash": "05484dfa89a9ce90c7e68ffab86eaf0e28978faf2edac5be2e86f26692f72123",
+    "record_digest": "22d46d222a215a27df9cdfe259e1cf599bb9e6d40069b45c8478652b24208e23"
+   },
+   {
+    "record": "arena.cap8.probability",
+    "tier": "pilot",
+    "file": "app/arena-cap8-record.json",
+    "events": 4,
+    "head_hash": "c489caa1fa37786fe0159538f9a051ebb9a08cf326afef7e24a2e7b05f11e66d",
+    "record_digest": "83b53487ea142e6e0af3535fd2aff2e51076f2e7777a0d3d08a3442322494b86"
+   },
+   {
+    "record": "arena.cap9.statistics",
+    "tier": "pilot",
+    "file": "app/arena-cap9-record.json",
+    "events": 4,
+    "head_hash": "78203f034b6de384f8d4c4419ef0ecfd492f9961d58a99bcd6e43293f7c4da1a",
+    "record_digest": "4a215e2c4832621f17ac247b25031bf25a0c12258dd38dd27766d3dbcd001c45"
+   },
+   {
+    "record": "arena.compose.bundle2_3",
+    "tier": "pilot",
+    "file": "app/arena-compose-record.json",
+    "events": 4,
+    "head_hash": "293f5d080a6295e6a162b6d0f1199ca6a1200a9e5cf256ea2787a8104291a53a",
+    "record_digest": "94ccf21ae70e098d3eba5706bda51d6ed7a28a7f8824171e7131d7fa0fc23e2a"
+   },
+   {
+    "record": "arena.compose2.chained_result",
+    "tier": "pilot",
+    "file": "app/arena-compose2-record.json",
+    "events": 4,
+    "head_hash": "b8e5b46d10fe82db4b7f9d430cc5bfb24a9faf314832e9298590ac48456b1e16",
+    "record_digest": "2f5648fbe27582744440ab7594172e5602d5d726eb739b083235500c5b1992de"
+   },
+   {
+    "record": "arena.compose3.branching_join",
+    "tier": "pilot",
+    "file": "app/arena-compose3-record.json",
+    "events": 4,
+    "head_hash": "db4565819114fc428f82b4235056ee2cb240e175cb3254db7a718d207b1d3909",
+    "record_digest": "bc6c3b090a3b547b41da09b36bcf8fde186af0583b4601202b7c8217f98b5d0b"
+   },
+   {
+    "record": "arena.compose4.nested_fork_join",
+    "tier": "pilot",
+    "file": "app/arena-compose4-record.json",
+    "events": 4,
+    "head_hash": "43ab32559d9840a064d5b43ebd293016c1dccd2d0c312ed7b219e3b2c63b9087",
+    "record_digest": "c241c7df149a825fac7761efe194947abf0cbcd17fd98ce40e678bc68f2331c1"
+   },
+   {
+    "record": "arena.compose5.double_nested_fork_join",
+    "tier": "pilot",
+    "file": "app/arena-compose5-record.json",
+    "events": 4,
+    "head_hash": "580b945b2a18f1ef071bb4b2ac56f6de9aa35db0a6cf16460b58412b1e6c4da0",
+    "record_digest": "c99b2b72d78e9f029a3ffd8a06d76aff9332e9be1505b2521749dc8be872bff6"
+   },
+   {
+    "record": "arena.promo1.two_step_percent",
+    "tier": "promotion",
+    "file": "app/arena-promo1-record.json",
+    "events": 4,
+    "head_hash": "7652732e345bfd0f0095aace0a234bbcdb4d00d7402f40a1d724d57e5b621e1f",
+    "record_digest": "82da34e22a95aa2e4e32eba91c215e84310fb1adb23f9e265872bf5cb9ecf7cf"
+   },
+   {
+    "record": "arena.promo2.heterogeneous_bundle3",
+    "tier": "promotion",
+    "file": "app/arena-promo2-record.json",
+    "events": 4,
+    "head_hash": "7785a240fb73d3e026ac96704d2f39409d2ccba9c704cf6f2b31058acfa35cdd",
+    "record_digest": "30f4214858581d84aabaa54641381926c353573299a20b3371930588e2d56504"
+   },
+   {
+    "record": "arena.promo3.learned_dependent_induction",
+    "tier": "promotion",
+    "file": "app/arena-promo3-record.json",
+    "events": 4,
+    "head_hash": "ccb72ffc5485ff9fa69a12819ea3158dde12a3b6bf25508362f420bfc4bd3280",
+    "record_digest": "01118b05c1a64e7561b2a264836a482cb667a543daaf6083471a50706eff4b8f"
+   },
+   {
+    "record": "arena.promo4.routed_composed_bundle",
+    "tier": "promotion",
+    "file": "app/arena-promo4-record.json",
+    "events": 4,
+    "head_hash": "d37f9ebfb97a2719db5e506ce22844f2ad7c30d847d5c9841ab65b204194483e",
+    "record_digest": "1a4d51acfdb6b62afd741f67fe268f6fb8df531fdba5bcae96b963de7de6527b"
+   }
+  ],
+  "excluded_non_capability": [
+   "app/arena-capture-audit-record.json",
+   "app/arena-custody-rehearsal-record.json",
+   "app/arena-ledger-audit-record.json",
+   "app/arena-multidecider-record.json",
+   "app/arena-specificity-record.json"
+  ]
+ },
+ "audit": {
+  "pilot_records": 46,
+  "promotion_records": 4,
+  "promo1": {
+   "record": "arena.promo1.two_step_percent",
+   "head_hash": "7652732e345bfd0f0095aace0a234bbcdb4d00d7402f40a1d724d57e5b621e1f",
+   "outcome": "acquisition",
+   "retention_status": "pending",
+   "promotion_state": "none"
+  },
+  "failures": []
+ },
+ "publication": {
+  "status": "local_draft_unpublished",
+  "public_chain": "none",
+  "live_write": false
+ },
+ "signer": {
+  "alg": "ed25519",
+  "status": "dummy_test_key_burned",
+  "key_id": "29fa45f4cf81fe13",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAE9Vzg2guSekVrQPmc3vxfAxx0B/7icF+ogNUAvQzrEc=\n-----END PUBLIC KEY-----\n"
+ },
+ "signature": "Ys9O2Oph3nrTL7YPyEiTi624r/t1stdWzer+DP3MmAdMvY45FU7D87Qt05ovab1E8tk/MkUHVQV8xzXjHHrgBQ==",
+ "checkpoint_digest": "518e808298f4d35444709e8530d249a89fd17e42a79d103c605bff6d6d5f7bde"
+}

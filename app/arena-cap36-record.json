@@ -1,0 +1,138 @@
+{
+ "record": "arena.cap36.information_theory",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap36.information_theory",
+   "payload": {
+    "family": "arena.cap36.information_theory",
+    "threshold_ref": "prereg-2026-12-29-arena-cap36-information-theory#tcap",
+    "mechanism": "app/arena-cap36.js@sha256:09106f2e809830a9fb0baebd9f507055be0cadee5e2e044c8dabb459a4a9399d",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T21:20:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "8b121b990aea78e7ebb1345aab2aa20bb1a6c53833d7d42636a1a7b8470c9ac9",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap36.information_theory",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "1e38da068a7eb16db9957e0939bfa5467d13771403fea37b2c47275d5564788b",
+    "system": "arena-cap35@34dc7e9f"
+   },
+   "timestamp": "2026-12-29T21:20:00-05:00",
+   "prev_hash": "8b121b990aea78e7ebb1345aab2aa20bb1a6c53833d7d42636a1a7b8470c9ac9",
+   "entry_hash": "4dcb7006e5266fcc36fe45dd4178736d07db54ee6d1a11b8eac67ac28cd23a92",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap36.information_theory",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "c8bf43c600758e687bd15a328a571d4df6ba4d349f1d1cc8438e86c8c74d0a3e",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "6df33878e84e78900c2982570770b3614e31fc6c06fddf01d0d928f3123518df",
+     "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "06e6065a18fb93074d8cd6f91cf338724e01339dd8993eaaeeae452e6c8fde0c",
+     "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T21:20:00-05:00",
+   "prev_hash": "4dcb7006e5266fcc36fe45dd4178736d07db54ee6d1a11b8eac67ac28cd23a92",
+   "entry_hash": "1285009debf166a9cb327f59c2aa2700e90f121243ba2422a82485c589b70a3b",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap36.information_theory",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T21:20:00-05:00",
+   "prev_hash": "1285009debf166a9cb327f59c2aa2700e90f121243ba2422a82485c589b70a3b",
+   "entry_hash": "5acc454fe8f47c12f668853dc48e1fb996193186c6a5842578fb4b41b0990ea7",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap36.information_theory",
+    "payload": {},
+    "timestamp": "2026-12-29T21:20:00-05:00",
+    "prev_hash": "5acc454fe8f47c12f668853dc48e1fb996193186c6a5842578fb4b41b0990ea7"
+   },
+   "payload_hash": "bbf6c0df0f6cea718ba003c62648cdce84e525f141d64cc4493e8e8fbe79a831",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap36.information_theory",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap36.information_theory",
+  "threshold_ref": "prereg-2026-12-29-arena-cap36-information-theory#tcap",
+  "mechanism": "app/arena-cap36.js@sha256:09106f2e809830a9fb0baebd9f507055be0cadee5e2e044c8dabb459a4a9399d"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

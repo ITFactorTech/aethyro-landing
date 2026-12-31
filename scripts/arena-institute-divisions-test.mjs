@@ -1,0 +1,45 @@
+import {createRequire} from 'module';import fs from 'fs';
+const require=createRequire(import.meta.url);
+const I=require('../app/arena-institute-divisions.js');
+let pass=0,fail=0;function t(n,c){if(c){pass++;console.log('PASS',n);}else{fail++;console.log('FAIL',n);}}
+const m=I.buildModel();
+t('model valid',I.validateModel(m).ok);
+t('flags draft not accredited',m.public_claim===false&&m.live_write===false&&m.accredited===false&&m.promotion==='none');
+t('5 divisions 15 departments',m.divisions.length===5&&m.counts.departments===15);
+t('40 catalog courses',m.counts.catalog_courses===40);
+t('deans chairs vacant',m.divisions.every(d=>d.dean.vacant&&d.departments.every(x=>x.chair.vacant)));
+t('honest zeros',Object.entries(m.counts).filter(([k])=>!['divisions','departments','catalog_courses','journals','conferences'].includes(k)).every(([,v])=>v===0));
+t('theme exact',m.theme.bg==='#05070d'&&m.theme.accent==='#ff4d00'&&m.theme.cyan==='#00d4ff');
+t('admissions evidence',I.admissions({verified_capability:true,wrong_pass:0,human_review:true}).ok);
+t('admissions denied',!I.admissions({verified_capability:true,wrong_pass:0}).ok);
+t('exam pass design',I.exam({proposer:'a',grader:'b',adversary:'c',sealed_custody:true,fresh_unseen_n:200,wrong_pass:0}).ok);
+t('exam self-grade denied',!I.exam({proposer:'a',grader:'a',adversary:'c',sealed_custody:true,fresh_unseen_n:200,wrong_pass:0}).ok);
+t('exam unsealed denied',!I.exam({proposer:'a',grader:'b',adversary:'c',fresh_unseen_n:200,wrong_pass:0}).ok);
+t('exam small n denied',!I.exam({proposer:'a',grader:'b',adversary:'c',sealed_custody:true,fresh_unseen_n:50,wrong_pass:0}).ok);
+t('dean appoint evidence',I.appoint('dean',{tenure_evidence:true,retention_30d:true,adversarial_review:true}).ok);
+t('chair appoint denied',!I.appoint('chair',{tenure_evidence:true}).ok);
+const H='d'.repeat(64);
+t('publish negative ok',I.publish({hypothesis_hash:H,preregistered:true,adversarial_review_passed:true,result:'negative'}).ok);
+t('publish no review denied',!I.publish({hypothesis_hash:H,preregistered:true,result:'positive'}).ok);
+t('spend denied',!I.spend({approved:true}).ok);
+t('journals conferences empty private',m.journals.every(j=>j.papers===0&&!j.public)&&m.conferences.every(c=>c.talks===0&&!c.public));
+t('alumni economy zero',m.alumni.members===0&&m.economy.endowment_credits===0);
+t('charter articles',m.governance.charter.length===8);
+t('accreditation gates',m.accreditation.gates.length===6&&m.accreditation.claimed===false);
+const html=fs.readFileSync(new URL('../app/arena-institute-divisions.html',import.meta.url),'utf8');
+t('html noindex theme tabs',html.includes('noindex')&&html.includes('#05070d')&&html.includes('data-tab="governance"'));
+t('html zero external',!/https?:\/\//.test(html));
+t('html honest zeros not accredited',html.includes('not accredited')&&html.includes('0 students'));
+function mut(fn){const c=JSON.parse(JSON.stringify(m));fn(c);const crypto=require('crypto');
+ function can(v){if(v===null||typeof v!=='object')return JSON.stringify(v);
+  if(Array.isArray(v))return '['+v.map(can).join(',')+']';
+  return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+can(v[k])).join(',')+'}';}
+ delete c.model_hash;c.model_hash=crypto.createHash('sha256').update(can(c)).digest('hex');return c;}
+t('mutation live division rejected',!I.validateModel(mut(c=>c.divisions[0].live=true)).ok);
+t('mutation dean invented rejected',!I.validateModel(mut(c=>{c.divisions[0].dean.vacant=false;c.divisions[0].dean.holder='x';})).ok);
+t('mutation students rejected',!I.validateModel(mut(c=>c.counts.students_enrolled=10)).ok);
+t('mutation endowment rejected',!I.validateModel(mut(c=>c.economy.endowment_credits=100)).ok);
+t('mutation alumni rejected',!I.validateModel(mut(c=>c.alumni.roster.push({agent_id:'x'}))).ok);
+t('mutation accredited rejected',!I.validateModel(mut(c=>c.accredited=true)).ok);
+t('mutation public journal rejected',!I.validateModel(mut(c=>c.journals[0].public=true)).ok);
+console.log(`institute-divisions ${pass}/${pass+fail}`);process.exit(fail?1:0);

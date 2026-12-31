@@ -16,7 +16,7 @@ t("silent error returns are gone", () => {
 });
 t("conversation failure toasts err, distinct from messages failure", () => {
   assert.match(s, /if\(convR\.error\|\|!convR\.data\)\{ showToast\('Couldn\\'t open that conversation[^']*','err'\); return; \}/);
-  assert.match(s, /if\(msgR\.error\)\{ showToast\('Couldn\\'t load that conversation\\'s messages[^']*','err'\); return; \}/);
+  assert.match(s, /if\(msgR\.error\|\|!msgValid\)\{ showToast\('Couldn\\'t load that conversation\\'s messages[^']*','err'\); return; \}/);
 });
 t("sequence token increments per call and guards both awaits", () => {
   assert.match(src, /var _loadConvSeq=0;/);

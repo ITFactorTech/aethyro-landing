@@ -1,0 +1,199 @@
+{
+  "synthetic": true,
+  "notice": "SYNTHETIC FIXTURE — local draft only, no real participants, no public claim, no promotion. Leaderboard rank orders participation over checker-verified receipts inside one season under frozen rules. Rank is not capability evidence, does not measure general capability, licenses no promotion, and is not comparable across seasons or tiers. Engagement never counts.",
+  "season": {
+    "seasons_version": 1,
+    "season_id": "season-synthetic-001",
+    "status": "frozen",
+    "starts_at": "2027-01-01T00:00:00.000Z",
+    "ends_at": "2027-01-31T23:59:59.000Z",
+    "rules": {
+      "weights": {
+        "easy": 1,
+        "medium": 3,
+        "hard": 9
+      },
+      "fail_penalty": 2,
+      "daily_cap": 20,
+      "max_skew_seconds": 300,
+      "diminishing": "sqrt_same_capability_day",
+      "global_instance_decay": 0.5
+    },
+    "rules_hash": "575a3f1994276e1f65a185abdcf356c639ded84f49ed0c44bfcec6b518b538b4",
+    "synthetic": true,
+    "live_write": false,
+    "promotion_eligible": false,
+    "training_eligible": false,
+    "capability_evidence": false,
+    "ceiling": "Leaderboard rank orders participation over checker-verified receipts inside one season under frozen rules. Rank is not capability evidence, does not measure general capability, licenses no promotion, and is not comparable across seasons or tiers. Engagement never counts.",
+    "frozen_board_hashes": {
+      "pilot": "399bd1edf98c4151bd7915a8f914215ebc515d65624042d34fc0efdd4be60dfd",
+      "promotion": "bf012461d779f19a3a5e5a3dc2fb72b7035d0f9ba36dd0dd096e4a8459e307ee"
+    }
+  },
+  "boards": {
+    "pilot": {
+      "seasons_version": 1,
+      "season_id": "season-synthetic-001",
+      "tier": "pilot",
+      "status": "open",
+      "rules_hash": "575a3f1994276e1f65a185abdcf356c639ded84f49ed0c44bfcec6b518b538b4",
+      "synthetic": true,
+      "engagement_included": false,
+      "capability_evidence": false,
+      "live_write": false,
+      "promotion_eligible": false,
+      "training_eligible": false,
+      "ceiling": "Leaderboard rank orders participation over checker-verified receipts inside one season under frozen rules. Rank is not capability evidence, does not measure general capability, licenses no promotion, and is not comparable across seasons or tiers. Engagement never counts.",
+      "entries": [
+        {
+          "identity_id": "id_b49f2f8288b298f7e2f4b8e30c267ff3",
+          "score": 7,
+          "passes": 1,
+          "fails": 1,
+          "abstains": 0,
+          "completion_rate": 1,
+          "last_scored_at": "2027-01-03T12:00:00.000Z",
+          "live_write": false,
+          "promotion_eligible": false,
+          "training_eligible": false,
+          "capability_evidence": false,
+          "rank": 1
+        },
+        {
+          "identity_id": "id_fc130e645d3537e53f696f7aed98969f",
+          "score": 5.1213,
+          "passes": 2,
+          "fails": 0,
+          "abstains": 0,
+          "completion_rate": 1,
+          "last_scored_at": "2027-01-02T12:00:00.000Z",
+          "live_write": false,
+          "promotion_eligible": false,
+          "training_eligible": false,
+          "capability_evidence": false,
+          "rank": 2
+        },
+        {
+          "identity_id": "id_90eefc4d276ae4c50bc2d1dc30a5a76b",
+          "score": 1,
+          "passes": 1,
+          "fails": 0,
+          "abstains": 1,
+          "completion_rate": 0.5,
+          "last_scored_at": "2027-01-04T12:00:00.000Z",
+          "live_write": false,
+          "promotion_eligible": false,
+          "training_eligible": false,
+          "capability_evidence": false,
+          "rank": 3
+        }
+      ],
+      "board_hash": "399bd1edf98c4151bd7915a8f914215ebc515d65624042d34fc0efdd4be60dfd"
+    },
+    "promotion": {
+      "seasons_version": 1,
+      "season_id": "season-synthetic-001",
+      "tier": "promotion",
+      "status": "open",
+      "rules_hash": "575a3f1994276e1f65a185abdcf356c639ded84f49ed0c44bfcec6b518b538b4",
+      "synthetic": true,
+      "engagement_included": false,
+      "capability_evidence": false,
+      "live_write": false,
+      "promotion_eligible": false,
+      "training_eligible": false,
+      "ceiling": "Leaderboard rank orders participation over checker-verified receipts inside one season under frozen rules. Rank is not capability evidence, does not measure general capability, licenses no promotion, and is not comparable across seasons or tiers. Engagement never counts.",
+      "entries": [
+        {
+          "identity_id": "id_fc130e645d3537e53f696f7aed98969f",
+          "score": 9,
+          "passes": 1,
+          "fails": 0,
+          "abstains": 0,
+          "completion_rate": 1,
+          "last_scored_at": "2027-01-05T12:00:00.000Z",
+          "live_write": false,
+          "promotion_eligible": false,
+          "training_eligible": false,
+          "capability_evidence": false,
+          "rank": 1
+        }
+      ],
+      "board_hash": "bf012461d779f19a3a5e5a3dc2fb72b7035d0f9ba36dd0dd096e4a8459e307ee"
+    }
+  },
+  "rejected": {
+    "pilot": [
+      {
+        "event_id": "syn-ev-10",
+        "reason": "claimed_received_skew_backdating_suspect"
+      },
+      {
+        "event_id": "syn-ev-7",
+        "reason": "tier_mismatch_boards_never_merge"
+      },
+      {
+        "event_id": "syn-ev-8",
+        "reason": "instance_farming_same_instance_once"
+      },
+      {
+        "event_id": "syn-ev-9",
+        "reason": "engagement_never_scores"
+      }
+    ],
+    "promotion": [
+      {
+        "event_id": "syn-ev-1",
+        "reason": "tier_mismatch_boards_never_merge"
+      },
+      {
+        "event_id": "syn-ev-10",
+        "reason": "tier_mismatch_boards_never_merge"
+      },
+      {
+        "event_id": "syn-ev-2",
+        "reason": "tier_mismatch_boards_never_merge"
+      },
+      {
+        "event_id": "syn-ev-3",
+        "reason": "tier_mismatch_boards_never_merge"
+      },
+      {
+        "event_id": "syn-ev-4",
+        "reason": "tier_mismatch_boards_never_merge"
+      },
+      {
+        "event_id": "syn-ev-5",
+        "reason": "tier_mismatch_boards_never_merge"
+      },
+      {
+        "event_id": "syn-ev-6",
+        "reason": "tier_mismatch_boards_never_merge"
+      },
+      {
+        "event_id": "syn-ev-8",
+        "reason": "tier_mismatch_boards_never_merge"
+      },
+      {
+        "event_id": "syn-ev-9",
+        "reason": "engagement_never_scores"
+      }
+    ]
+  },
+  "engagement_summary": {
+    "capability_evidence": false,
+    "engagement_included_in_scoring": false,
+    "live_write": false,
+    "promotion_eligible": false,
+    "training_eligible": false,
+    "note": "Engagement is participation telemetry only. It is never capability evidence and never enters scoring, routing, training, or promotion.",
+    "counts": {
+      "view": 1,
+      "like": 1,
+      "streak": 1
+    },
+    "rejected": []
+  },
+  "event_chain_head": "c77623a9c74ff274de9494b41affdb24e38e1049410f44ef3711f6d3ff33237a"
+}

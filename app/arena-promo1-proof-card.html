@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>Aethyro Arena — Promo1 Proof Card (local promotion-tier draft)</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0b0e14;color:#e6e6e6;margin:0;padding:2rem 1rem}
+  .wrap{max-width:820px;margin:0 auto}
+  .banner{border:1px solid #f59e0b;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem;line-height:1.55}
+  .proof-card{border:1px solid #2a3242;border-radius:16px;padding:1.25rem 1.5rem;margin:1rem 0;background:#11161f}
+  .pc-tier{font-weight:800;letter-spacing:.04em;color:#fbbf24}
+  .proof-card h2{margin:.35rem 0;font-family:ui-monospace,monospace;font-size:1.05rem}
+  .pc-outcome{font-weight:700;margin-bottom:.75rem}
+  .pc-row{display:flex;gap:1rem;padding:.3rem 0;border-top:1px solid #1e2635;line-height:1.5}
+  .pc-k{flex:0 0 220px;color:#9aa7ba}
+  .pc-v{word-break:break-word}
+  .proof-card footer{margin-top:.75rem;color:#9aa7ba;font-size:.85rem;word-break:break-all}
+  a{color:#7dd3fc}
+  :focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+  @media (max-width:640px){.pc-row{flex-direction:column;gap:.15rem}.pc-k{flex:none}}
+</style>
+<link rel="stylesheet" href="./arena-polish.css"/>
+<link rel="stylesheet" href="../holographic-theme.css"/></head>
+<body>
+<main class="wrap">
+<h1>Arena Promo1 Proof Card (local draft)</h1>
+<div class="banner"><strong>Local draft — not public.</strong>
+This card is a deterministic rendering of the promotion-tier Promo1
+Capability Ledger record: the scoring seed was held by Terry, committed
+before scoring, and its reveal checked against that commitment
+(reveal_verified). That custody fact is the whole tier claim — one bounded
+deterministic family, retention checkpoints still pending, promotion none.
+Defects are disclosed on the card, not hidden. Public wording/launch and
+any promotion require Terry's approval. <a href="./arena-index.html">All Arena draft surfaces</a>.</div>
+<article class="proof-card" data-capability="arena.promo1.two_step_percent" data-tier="promotion"><header><div class="pc-tier">PROMOTION TIER — Terry-held seed custody, reveal_verified against pre-scoring commitment; not public, promotion: none</div><h2>arena.promo1.two_step_percent</h2><div class="pc-outcome">Outcome: acquisition (promotion tier)</div></header><div class="pc-row"><span class="pc-k">Baseline</span><span class="pc-v">baseline_lacked — 0/400 fully completed, wrong-PASS 0, abstained 400</span></div><div class="pc-row"><span class="pc-k">Baseline system</span><span class="pc-v">arena-core</span></div><div class="pc-row"><span class="pc-k">Candidate</span><span class="pc-v">candidate_acquired — 400/400 fully completed, wrong-PASS 0, abstained 0</span></div><div class="pc-row"><span class="pc-k">Transfer T1</span><span class="pc-v">200/200, wrong-PASS 0 (floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered)</span></div><div class="pc-row"><span class="pc-k">Retention (immediate)</span><span class="pc-v">200/200, wrong-PASS 0 (floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered)</span></div><div class="pc-row"><span class="pc-k">Baseline set hash</span><span class="pc-v">1420d5fc88c2fa9a2482d56c306f1ab36387a9cfd6b2b4f5ec44a7fb1b7f3552</span></div><div class="pc-row"><span class="pc-k">Baseline components</span><span class="pc-v">5/6 clearly_failed, wrong_pass possessed</span></div><div class="pc-row"><span class="pc-k">Candidate set hash</span><span class="pc-v">f099ff3f92065bcca87ef07b0c1ce712fdb6ea5e1013a8a55c30b089e15e4a3e</span></div><div class="pc-row"><span class="pc-k">Candidate components</span><span class="pc-v">6/6 possessed</span></div><div class="pc-row"><span class="pc-k">Custody</span><span class="pc-v">terry_held_seed — seed held by Terry, never seen by Mira (seed_seen_by_mira=false)</span></div><div class="pc-row"><span class="pc-k">Custody context</span><span class="pc-v">arena.promo1.two_step_percent:scoring-v1</span></div><div class="pc-row"><span class="pc-k">Seed commitment (pre-scoring)</span><span class="pc-v">4e3a281b28d133cb36a06621c59136ddeebab5ecb4e16f4ff466e7ac7cc9ae42</span></div><div class="pc-row"><span class="pc-k">Commitment received</span><span class="pc-v">2026-12-30T10:42:07-05:00</span></div><div class="pc-row"><span class="pc-k">Scoring</span><span class="pc-v">run locally by terry at 2026-12-30T10:57:00-05:00; counts/set hashes only returned</span></div><div class="pc-row"><span class="pc-k">reveal_verified</span><span class="pc-v">true — seed reveal checked against the pre-scoring commitment above; this qualifies the custody of the sets, nothing broader</span></div><div class="pc-row"><span class="pc-k">Retention status</span><span class="pc-v">pending</span></div><div class="pc-row"><span class="pc-k">Retention note</span><span class="pc-v">retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked</span></div><div class="pc-row"><span class="pc-k">Promotion</span><span class="pc-v">none</span></div><div class="pc-row"><span class="pc-k">Disclosure: lost_seed_commitment_superseded</span><span class="pc-v">{&quot;note&quot;:&quot;Original commitment superseded before any scoring; no tasks generated from it. Frozen candidate/baseline/generator/scorer hashes unchanged.&quot;,&quot;original_commitment&quot;:&quot;c7df0bb825686338f648eb5c715c7545dfb06c1a67ad6b917f80eff8ebaa3a51&quot;,&quot;original_entry_hash&quot;:&quot;0ee72308cc173edd558d6a5fc4dacfed233496b81d027c01c003b9a0c71a2f95&quot;,&quot;original_scoring_run&quot;:false,&quot;original_seed_revealed&quot;:false,&quot;original_timestamp&quot;:&quot;2026-12-29T21:40:00-05:00&quot;,&quot;reason&quot;:&quot;seed_lost_before_scoring_saved_name_unknown&quot;}</span></div><div class="pc-row"><span class="pc-k">Disclosure: windows_entry_guard_defect (recorded in 3 ledger events)</span><span class="pc-v">Frozen scorer entry guard import.meta.url === file://+argv[1] never matches on Windows paths; main block never ran in prior attempts, silent empty output, no tasks generated or scored. Terry ran a local wrapper importing frozen runScoring and verifying reveal via frozen custody before scoring. Frozen files/hashes unchanged (manifest verified OK on Terry machine; hashes re-verified locally).</span></div><div class="pc-row"><span class="pc-k">Mechanism</span><span class="pc-v">app/arena-cap1.js@sha256:688f09ac19ea7026aeecf4e5505c89143e5d79df1b0c3b9b1df45249be95f07c</span></div><div class="pc-row"><span class="pc-k">Threshold</span><span class="pc-v">prereg-2026-12-29-arena-promo1-custody#tcap</span></div><div class="pc-row"><span class="pc-k">Ceiling</span><span class="pc-v">promotion-tier custody claim, bounded deterministic family arena.promo1.two_step_percent; not general intelligence, no public claim, no live promotion</span></div><div class="pc-row"><span class="pc-k">Ledger</span><span class="pc-v">4 events, head 7652732e345bfd0f0095aace0a234bbcdb4d00d7402f40a1d724d57e5b621e1f</span></div><div class="pc-row"><span class="pc-k">Chain</span><span class="pc-v">ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)</span></div><div class="pc-row"><span class="pc-k">Promotion-without-approval negative control</span><span class="pc-v">rejected and audit-streamed</span></div><footer>Proof Card v1 · card hash 62fdb74c3f78499ca71660d6957f300c0cd5075c043adb7dc78ef463bf80556c · local draft, not public · live_write=false</footer></article>
+</main>
+<script src="../holographic-theme.js" defer></script></body>
+</html>

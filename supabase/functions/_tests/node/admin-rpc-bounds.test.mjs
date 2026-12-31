@@ -45,8 +45,8 @@ await t("get_agent_missions clamps limit 1..200 default 50; return keys unchange
 });
 await t("admin team counts sum by_division, not the missions slice", () => {
   const admin = read("app/admin.html");
-  assert.match(admin, /byDivision\.reduce\(\(s, d\) => s \+ \(d\.merged \|\| 0\), 0\)/);
-  assert.match(admin, /byDivision\.reduce\(\(s, d\) => s \+ \(d\.rejected \|\| 0\), 0\)/);
+  assert.match(admin, /sumCounts\(byDivision, 'merged'\)/);
+  assert.match(admin, /sumCounts\(byDivision, 'rejected'\)/);
   assert.doesNotMatch(admin, /missions\.filter\(m => m\.outcome === 'merged'\)/);
   assert.match(admin, /sb\.rpc\('get_agent_missions', \{ p_limit: 50 \}\)/);
   assert.match(admin, /p_limit:\s+25/);

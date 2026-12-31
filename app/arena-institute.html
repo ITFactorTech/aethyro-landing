@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Aethyro Institute (draft)</title>
+<style>
+:root{--bg:#05070d;--orange:#ff4d00;--cyan:#00d4ff;--text:#e6e6e6;--muted:#9aa7ba;--border:#2a3242}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;overflow-x:hidden}
+header,main{max-width:1100px;margin:auto;padding:28px 20px}
+h1{font-size:clamp(2rem,6vw,4rem);margin:.2em 0}.glow{color:var(--cyan);text-shadow:0 0 24px var(--cyan)}
+.orange{color:var(--orange)}p{color:var(--muted);line-height:1.6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+button{background:transparent;color:var(--cyan);border:1px solid var(--cyan);border-radius:999px;padding:12px 18px;min-height:44px;cursor:pointer}
+button[aria-selected=true]{background:var(--orange);border-color:var(--orange);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{border:1px solid var(--border);border-radius:16px;padding:20px;background:linear-gradient(160deg,rgba(0,212,255,.08),rgba(255,77,0,.05));box-shadow:0 0 32px rgba(0,212,255,.08);transform:perspective(800px) rotateX(1deg)}
+.card h3{margin-top:0}.badge{color:var(--orange);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+#console{border:1px solid var(--cyan);border-radius:12px;padding:16px;margin-top:20px;color:var(--cyan)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><link rel="stylesheet" href="../holographic-theme.css"/></head><body>
+<header><div class="badge">Living World · Draft · Noindex</div>
+<h1>Aethyro <span class="glow">Institute</span></h1>
+<p>A prestigious technical university run like the real thing — schools, separated faculty, earned admissions and tenure, preregistered research, adversarial review, and publication of negative results too. Draft only: 0 students, 0 faculty, 0 papers. Prestige is earned, never declared.</p>
+<nav class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-tab="schools">Schools</button>
+<button role="tab" aria-selected="false" data-tab="faculty">Faculty</button>
+<button role="tab" aria-selected="false" data-tab="research">Research Loop</button>
+<button role="tab" aria-selected="false" data-tab="publish">Publications</button>
+</nav></header>
+<main><section id="panel" class="grid" aria-live="polite"></section>
+<div id="console">Select a tab. Every gate fails closed without evidence.</div></main>
+<script src="arena-institute.js"></script>
+<script>
+var m=ArenaInstitute.buildModel(),panel=document.getElementById('panel'),con=document.getElementById('console');
+function card(t,b,badge){return '<article class="card"><div class="badge">'+badge+'</div><h3>'+t+'</h3><p>'+b+'</p></article>';}
+var views={
+ schools:function(){return m.schools.map(function(s){return card(s.label,s.focus,'School');}).join('');},
+ faculty:function(){return m.faculty_roles.map(function(r){return card(r.role,r.duty+'. May grade own work: never.','Separated custody');}).join('')+
+   card('Admissions',m.gates.admissions,'Gate')+card('Graduation',m.gates.graduation,'Gate')+card('Tenure',m.gates.tenure,'Gate');},
+ research:function(){return m.research_stages.map(function(s,i){return card((i+1)+'. '+s.replace(/_/g,' '),'Fail-closed transition; no stage skipping.','Research loop');}).join('');},
+ publish:function(){return m.surfaces.map(function(s){return card(s.surface_id.replace(/-/g,' '),s.moderation,'Draft · not wired');}).join('');}};
+function show(k){panel.innerHTML=views[k]();con.textContent=k+': draft only, nothing public, counts honest (0/0/0).';
+ document.querySelectorAll('[data-tab]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===k);});}
+document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){show(b.dataset.tab);};});
+show('schools');
+</script><script src="../holographic-theme.js" defer></script></body></html>

@@ -22,10 +22,10 @@ await t("exact-count, desc order, sentinel limit above create cap", () => {
   assert.match(src, /var shownKeys = r\.data\.slice\(0, API_KEYS_LIMIT\);/);
 });
 await t("error or non-array data is unknown, not no keys", () => {
-  assert.match(src, /if\(r\.error \|\| !Array\.isArray\(r\.data\)\)\{ body\.innerHTML = '<p class="muted" style="font-size:\.78rem">Could not load API keys\.<\/p>'; return; \}/);
+  assert.match(src, /if\(!r \|\| r\.error \|\| !Array\.isArray\(r\.data\)\)\{ body\.innerHTML = '<p class="muted" style="font-size:\.78rem">Could not load API keys\.<\/p>'; return; \}/);
 });
 await t("exact count is truncation authority", () => {
-  assert.match(src, /var keyTotal = \(typeof r\.count === 'number'\) \? r\.count : null;/);
+  assert.match(src, /var keyTotal = \(typeof r\.count === 'number' && isFinite\(r\.count\)/);
   assert.match(src, /var keysTruncated = \(keyTotal !== null && keyTotal > shownKeys\.length\);/);
 });
 await t("truncated and unknown completeness are disclosed", () => {

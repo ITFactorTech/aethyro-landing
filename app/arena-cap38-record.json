@@ -1,0 +1,150 @@
+{
+ "record": "arena.cap38.bayesian_inference",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap38.bayesian_inference",
+   "payload": {
+    "family": "arena.cap38.bayesian_inference",
+    "threshold_ref": "prereg-2026-12-29-arena-cap38-bayesian-inference#tcap",
+    "mechanism": "app/arena-cap38.js@sha256:921f7f6f79462c7c8217959e446e4ef2ae660f6cfa903b26894dc90639256be1",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T21:24:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "def5cda2e4ef96bea1a05e0f956189f8d83bb6b1cc5550564d9ac59dcc6d3a59",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap38.bayesian_inference",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "c1f6cf8d1d83bf18738fff2537256d852fbbc689acdee840c06d566a8654c516",
+    "system": "arena-cap37@e82dc342"
+   },
+   "timestamp": "2026-12-29T21:24:00-05:00",
+   "prev_hash": "def5cda2e4ef96bea1a05e0f956189f8d83bb6b1cc5550564d9ac59dcc6d3a59",
+   "entry_hash": "ae919f6439b036f6c484b5e1b012b251491530bf2210f57df186b4187eda14f1",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap38.bayesian_inference",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "2b5855431b1c2c284a4c27ddd7a7dee943e0b0f3de85e218317cb7d05588ffaf",
+    "iteration1_fail": {
+     "candidate_n": 400,
+     "fully_completed": 386,
+     "wrong_pass": 0,
+     "abstained": 14,
+     "transfer_n": 200,
+     "transfer_fully_completed": 194,
+     "retention_n": 200,
+     "retention_fully_completed": 194,
+     "determination": "inconclusive",
+     "cause": "generator odds list included denominator 1, rendering integer prior odds outside preregistered scope lock; candidate correctly abstained; generator odds denominator >=2, candidate unchanged, bars unchanged, sets burned, budget ceilings raised pre-iteration-2"
+    },
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "8e7fefc1d5e7ad6f9f96779d8c5073b29c234abacf86488b6d11ede5f10df974",
+     "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "daee1dfa3482e3429de983d4e37819bf77103b3119effee949ac9c0df5b8d45c",
+     "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T21:24:00-05:00",
+   "prev_hash": "ae919f6439b036f6c484b5e1b012b251491530bf2210f57df186b4187eda14f1",
+   "entry_hash": "8e5895c81ea3ca9c85275aa15d09237d2c71246bdf32c32416c054e5f28e9035",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap38.bayesian_inference",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T21:24:00-05:00",
+   "prev_hash": "8e5895c81ea3ca9c85275aa15d09237d2c71246bdf32c32416c054e5f28e9035",
+   "entry_hash": "e834af7025c0b680ff916101902765a072b637f6592d66fdf4227bc76ba69b8f",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap38.bayesian_inference",
+    "payload": {},
+    "timestamp": "2026-12-29T21:24:00-05:00",
+    "prev_hash": "e834af7025c0b680ff916101902765a072b637f6592d66fdf4227bc76ba69b8f"
+   },
+   "payload_hash": "434af3fa6e1f1c80c5739138d1d2b0cad54403b3beb539bd0bb696953fcb7d6a",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap38.bayesian_inference",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap38.bayesian_inference",
+  "threshold_ref": "prereg-2026-12-29-arena-cap38-bayesian-inference#tcap",
+  "mechanism": "app/arena-cap38.js@sha256:921f7f6f79462c7c8217959e446e4ef2ae660f6cfa903b26894dc90639256be1"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

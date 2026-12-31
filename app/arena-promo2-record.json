@@ -1,0 +1,298 @@
+{
+ "record": "arena.promo2.heterogeneous_bundle3",
+ "tier": "promotion",
+ "status": "scoring_complete_acquisition_recorded_retention24h_recorded_retention7d30d_pending_promotion_none",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.promo2.heterogeneous_bundle3",
+   "payload": {
+    "family": "arena.promo2.heterogeneous_bundle3",
+    "threshold_ref": "prereg-2026-12-30-arena-promo2-heterogeneous-bundle#tcap",
+    "mechanism": "app/arena-promo2.js@sha256:5feaa51587053d591eacc757126b790d1e3f31cc9169381d3fac26269e0f8405",
+    "baseline": "app/arena-cap41.js@sha256:7674d6878debda574789b76c8ff7d5558378b47232ad29ae5dacbffac3a06fd9",
+    "chain_manifest_sha256": "3aeb7d46ec8d31fb5a3730700b7f0de953ca0856a18e59f8ad2a43af4b2f4c48",
+    "generator_scorer": "scripts/arena-promo2.mjs@sha256:d9aed31f2d7f0a00ab4ee94f9586d737f4a2fd1d8dc7b6adee05f9d8cfcfcce2",
+    "ledger": "app/arena-ledger.js@sha256:aee558f15e2abf3b53830fffd2139bd0685fd84145f06fbc09b04315190567c1",
+    "custody_tooling": "app/arena-custody.js@sha256:b54de0d21541a7108c34ed4b5deb17a93d2110c59a9079a2c36d8e21d61f2d06",
+    "tier": "promotion",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b",
+    "custody": {
+     "option": "terry_held_seed",
+     "context": "arena.promo2.heterogeneous_bundle3:scoring-v1",
+     "seed_commitment": "ec4308cdc8dcea9eeaae8c25e6dae773acbe6f2a2fd194fb3722ce92a1e762cd",
+     "commitment_received": "2026-12-30T11:31:24-05:00",
+     "commitment_format_verified": "64-char lowercase hex",
+     "seed_seen_by_mira": false,
+     "scoring_run": false,
+     "scoring_mode": "terry_runs_locally_seed_never_reaches_mira_output_counts_set_hashes_only"
+    }
+   },
+   "timestamp": "2026-12-30T11:31:24-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "a8f45f22486ebdc5c46cd6c83c1ba4d947d9f253cbb9edfe48fc3c8bdbfe751a",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.promo2.heterogeneous_bundle3",
+   "payload": {
+    "determination": "baseline_lacked",
+    "system": "arena-cap41",
+    "form": "T0",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "completed": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "set_hash": "e09e4d871f4e04d1452c82e9ec0b8a6bbd3e59c0c0346f770d9d55d1843b5a65",
+    "components": "5/6 clearly_failed, wrong_pass possessed",
+    "tier": "promotion",
+    "custody": {
+     "option": "terry_held_seed",
+     "context": "arena.promo2.heterogeneous_bundle3:scoring-v1",
+     "seed_commitment": "ec4308cdc8dcea9eeaae8c25e6dae773acbe6f2a2fd194fb3722ce92a1e762cd",
+     "reveal_verified": true,
+     "seed_seen_by_mira": false,
+     "scoring_run": true,
+     "scoring_run_locally_by": "terry",
+     "scoring_timestamp": "2026-12-30T11:36:00-05:00"
+    }
+   },
+   "timestamp": "2026-12-30T11:36:00-05:00",
+   "prev_hash": "a8f45f22486ebdc5c46cd6c83c1ba4d947d9f253cbb9edfe48fc3c8bdbfe751a",
+   "entry_hash": "536fff7d1865ca94a61177ae395671ab219441126e529557cf0c407b5f4b926f",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.promo2.heterogeneous_bundle3",
+   "payload": {
+    "determination": "candidate_acquired",
+    "system": "arena-promo2",
+    "form": "T0",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "completed": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "set_hash": "cc4ea6590ed0336c4b449e51fdc1f442862c79653fa357ecb1bdae1974c214f3",
+    "components": "6/6 possessed",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "b94649c35f5ab8c997af8f1b9375b436fdf9e59802f1f96b8d928a4fbad1b83d",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    },
+    "retention_immediate": {
+     "form": "T0",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "1d7a895afa978a5ebde41b3a5ccad5d59c5e42181a6d87b5a30e894f87dbdf70",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    },
+    "tier": "promotion",
+    "custody": {
+     "option": "terry_held_seed",
+     "context": "arena.promo2.heterogeneous_bundle3:scoring-v1",
+     "seed_commitment": "ec4308cdc8dcea9eeaae8c25e6dae773acbe6f2a2fd194fb3722ce92a1e762cd",
+     "reveal_verified": true,
+     "seed_seen_by_mira": false,
+     "scoring_run": true,
+     "scoring_run_locally_by": "terry",
+     "scoring_timestamp": "2026-12-30T11:36:00-05:00"
+    }
+   },
+   "timestamp": "2026-12-30T11:36:00-05:00",
+   "prev_hash": "536fff7d1865ca94a61177ae395671ab219441126e529557cf0c407b5f4b926f",
+   "entry_hash": "fd8639563c6497aba41bd33f555adc1b4db5e1e085fe49aa5c6e6251b0ec3b76",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.promo2.heterogeneous_bundle3",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "promotion",
+    "retention_status": "pending",
+    "retention_checkpoints": "24h/7d/30d pending wall-clock, fresh Terry-held seed+commitment each",
+    "promotion": "none_separate_terry_tap",
+    "ceiling": "promotion-tier custody claim, bounded deterministic family arena.promo2.heterogeneous_bundle3; not general intelligence, no public claim, no live promotion"
+   },
+   "timestamp": "2026-12-30T11:36:00-05:00",
+   "prev_hash": "fd8639563c6497aba41bd33f555adc1b4db5e1e085fe49aa5c6e6251b0ec3b76",
+   "entry_hash": "7785a240fb73d3e026ac96704d2f39409d2ccba9c704cf6f2b31058acfa35cdd",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.promo2.heterogeneous_bundle3",
+    "payload": {},
+    "timestamp": "2026-12-30T11:36:00-05:00",
+    "prev_hash": "7785a240fb73d3e026ac96704d2f39409d2ccba9c704cf6f2b31058acfa35cdd"
+   },
+   "payload_hash": "6254828c10d5d2aabf5dae0b46258c953512173e31e2040eb45a25b9a9c0e71b",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  },
+  {
+   "rejected": true,
+   "reason": "retention_without_live_promotion",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "RETENTION_CHECKPOINT_PASSED",
+    "capability_id": "arena.promo2.heterogeneous_bundle3",
+    "payload": {
+     "horizon": "24h",
+     "fresh_set": true,
+     "evaluation_valid": true,
+     "set_hash": "683e5bd6e7aa462f2dd21f926e35247ac73df4b3859fa199f030b1a7eeff3d46",
+     "n": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "reveal_verified": true
+    },
+    "timestamp": "2026-12-31T12:57:39-05:00",
+    "prev_hash": "7785a240fb73d3e026ac96704d2f39409d2ccba9c704cf6f2b31058acfa35cdd"
+   },
+   "payload_hash": "d38522dbe798a3edbeb432b9ffdf6d03eba0ae8838b8a7df3c611c46acf69c09",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.promo2.heterogeneous_bundle3",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.promo2.heterogeneous_bundle3",
+  "threshold_ref": "prereg-2026-12-30-arena-promo2-heterogeneous-bundle#tcap",
+  "mechanism": "app/arena-promo2.js@sha256:5feaa51587053d591eacc757126b790d1e3f31cc9169381d3fac26269e0f8405"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ },
+ "live_write": false,
+ "retention_commitments": [
+  {
+   "checkpoint": "retention-24h",
+   "context": "arena.promo2.heterogeneous_bundle3:retention-24h-v1",
+   "seed_commitment": "ffda2b07f5f6edc9cc55de279125d94247b3f6929cef053294b17080daf1fdec",
+   "commitment_received": "2026-12-31T12:55:11-05:00",
+   "commitment_format_verified": "64-char lowercase hex",
+   "seed_seen_by_mira": false,
+   "seed_saved_as": "arena promo2 retention-24h seed",
+   "scoring_at": "2026-12-30T11:36:00-05:00",
+   "due_at": "2026-12-31T11:36:00-05:00",
+   "checkpoint_run": true,
+   "retention_status": "retention-24h_recorded_7d_30d_pending",
+   "package": "aethyro-arena-promo2-retention-package.zip",
+   "package_sha256": "d2c19f0d43991c4084e9addfeab2c776b4f566848842e9cba289a04b1cf2a55c",
+   "package_manifest_verified": "63/63 OK",
+   "note": "Fresh Terry-held seed for this checkpoint only; scoring seed not reused. Commitment recorded before scoring package handoff completes; checkpoint due time has passed, checkpoint not yet run. Seed never reaches Mira; output JSON only after Terry runs locally.",
+   "run_at": "2026-12-31T17:57:39.376Z",
+   "elapsed_hours": 25.4,
+   "reveal_verified": true,
+   "result": "200/200 correct_pass, wrong_pass 0, floors possessed, wrong_pass inconclusive n=200 preregistered, anyFail false",
+   "set_hash": "683e5bd6e7aa462f2dd21f926e35247ac73df4b3859fa199f030b1a7eeff3d46"
+  }
+ ],
+ "retention_results": [
+  {
+   "capability_id": "arena.promo2.heterogeneous_bundle3",
+   "session": "retention-24h",
+   "arms": {
+    "retention-24h": {
+     "system": "arena-promo2",
+     "form": "T0",
+     "n": 200,
+     "set_hash": "683e5bd6e7aa462f2dd21f926e35247ac73df4b3859fa199f030b1a7eeff3d46",
+     "counts": {
+      "n": 200,
+      "fully_completed": 200,
+      "correct_pass": 200,
+      "completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "determination_parts": {
+      "fully_completed": "possessed",
+      "correct_pass": "possessed",
+      "completion": "possessed",
+      "wrong_pass": "inconclusive",
+      "abstention": "possessed",
+      "coverage": "possessed"
+     },
+     "allPass": false,
+     "anyFail": false
+    }
+   },
+   "promo": "promo2",
+   "checkpoint": "retention-24h",
+   "context": "arena.promo2.heterogeneous_bundle3:retention-24h-v1",
+   "seed_commitment": "ffda2b07f5f6edc9cc55de279125d94247b3f6929cef053294b17080daf1fdec",
+   "reveal_verified": true,
+   "harness": {
+    "file": "scripts/arena-retention.mjs",
+    "version": 1
+   },
+   "frozen_file_sha256": {
+    "scripts/arena-promo2.mjs": "d9aed31f2d7f0a00ab4ee94f9586d737f4a2fd1d8dc7b6adee05f9d8cfcfcce2",
+    "app/arena-promo2.js": "5feaa51587053d591eacc757126b790d1e3f31cc9169381d3fac26269e0f8405",
+    "app/arena-cap41.js": "7674d6878debda574789b76c8ff7d5558378b47232ad29ae5dacbffac3a06fd9",
+    "app/arena-custody.js": "b54de0d21541a7108c34ed4b5deb17a93d2110c59a9079a2c36d8e21d61f2d06",
+    "app/arena-ledger.js": "aee558f15e2abf3b53830fffd2139bd0685fd84145f06fbc09b04315190567c1"
+   },
+   "timing": {
+    "scoring_at": "2026-12-30T16:36:00.000Z",
+    "due_at": "2026-12-31T16:36:00.000Z",
+    "run_at": "2026-12-31T17:57:39.376Z",
+    "elapsed_hours": 25.4
+   },
+   "error_file_empty": true,
+   "seed_seen_by_mira": false,
+   "run_locally_by": "terry",
+   "note": "wrong_pass inconclusive at n=200 is preregistered descriptive (Wilson CI cannot clear 0.01 ceiling); floors possessed, anyFail false, allPass false for that reason only. Not a failure, not allPass."
+  }
+ ]
+}

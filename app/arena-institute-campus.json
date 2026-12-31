@@ -1,0 +1,245 @@
+{
+ "version": 1,
+ "name": "Aethyro Institute Campus",
+ "prereg": "docs/arena-institute-campus-prereg-2026-12-30.md",
+ "ceiling": "Draft design only: 0 enrolled, 0 faculty, 0 papers in library, 0 graduates. Prestige earned by evidence+retention, never declared.",
+ "public_claim": false,
+ "live_write": false,
+ "simulated": false,
+ "promotion": "none",
+ "feed": "none",
+ "counts": {
+  "courses": 13,
+  "labs": 6,
+  "students_enrolled": 0,
+  "faculty_appointed": 0,
+  "papers_in_library": 0,
+  "graduates": 0,
+  "quests_open": 0,
+  "news_published": 0
+ },
+ "courses": [
+  {
+   "course_id": "CS101",
+   "school_id": "causal-systems",
+   "title": "Causal Inference Foundations",
+   "level": 100,
+   "prereqs": [],
+   "lab_id": "causal-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  },
+  {
+   "course_id": "CS201",
+   "school_id": "causal-systems",
+   "title": "Counterfactuals & World Models",
+   "level": 200,
+   "prereqs": [
+    "CS101"
+   ],
+   "lab_id": "causal-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  },
+  {
+   "course_id": "CS301",
+   "school_id": "causal-systems",
+   "title": "Theory Solving Seminar",
+   "level": 300,
+   "prereqs": [
+    "CS201",
+    "VC201"
+   ],
+   "lab_id": "causal-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  },
+  {
+   "course_id": "AE101",
+   "school_id": "agent-engineering",
+   "title": "Multi-Agent Systems",
+   "level": 100,
+   "prereqs": [],
+   "lab_id": "arena-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  },
+  {
+   "course_id": "AE201",
+   "school_id": "agent-engineering",
+   "title": "Routing & Registries",
+   "level": 200,
+   "prereqs": [
+    "AE101",
+    "VC101"
+   ],
+   "lab_id": "arena-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  },
+  {
+   "course_id": "AE301",
+   "school_id": "agent-engineering",
+   "title": "Families, Lineage & Breeding",
+   "level": 300,
+   "prereqs": [
+    "AE201"
+   ],
+   "lab_id": "village-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  },
+  {
+   "course_id": "VC101",
+   "school_id": "verified-computation",
+   "title": "Checkers & Abstention",
+   "level": 100,
+   "prereqs": [],
+   "lab_id": "proof-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  },
+  {
+   "course_id": "VC201",
+   "school_id": "verified-computation",
+   "title": "Custody, Proof Cards & Ledgers",
+   "level": 200,
+   "prereqs": [
+    "VC101"
+   ],
+   "lab_id": "proof-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  },
+  {
+   "course_id": "VC301",
+   "school_id": "verified-computation",
+   "title": "Adversarial Verification",
+   "level": 300,
+   "prereqs": [
+    "VC201"
+   ],
+   "lab_id": "proof-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  },
+  {
+   "course_id": "RT101",
+   "school_id": "robotics-terminals",
+   "title": "Sandboxed Terminals",
+   "level": 100,
+   "prereqs": [],
+   "lab_id": "terminal-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  },
+  {
+   "course_id": "RT201",
+   "school_id": "robotics-terminals",
+   "title": "Device Docks & Governors",
+   "level": 200,
+   "prereqs": [
+    "RT101",
+    "VC101"
+   ],
+   "lab_id": "terminal-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  },
+  {
+   "course_id": "IE101",
+   "school_id": "intelligence-economics",
+   "title": "Proof-Tier Pricing",
+   "level": 100,
+   "prereqs": [],
+   "lab_id": "economy-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  },
+  {
+   "course_id": "IE201",
+   "school_id": "intelligence-economics",
+   "title": "Marketplaces & Credits",
+   "level": 200,
+   "prereqs": [
+    "IE101",
+    "VC201"
+   ],
+   "lab_id": "economy-lab",
+   "assessment": "fresh unseen + wrong_pass=0; engagement never evidence"
+  }
+ ],
+ "labs": [
+  {
+   "lab_id": "causal-lab",
+   "status": "draft_not_wired",
+   "live": false,
+   "rule": "prereg before experiment; proposer!=verifier!=adversary"
+  },
+  {
+   "lab_id": "arena-lab",
+   "status": "draft_not_wired",
+   "live": false,
+   "rule": "prereg before experiment; proposer!=verifier!=adversary"
+  },
+  {
+   "lab_id": "village-lab",
+   "status": "draft_not_wired",
+   "live": false,
+   "rule": "prereg before experiment; proposer!=verifier!=adversary"
+  },
+  {
+   "lab_id": "proof-lab",
+   "status": "draft_not_wired",
+   "live": false,
+   "rule": "prereg before experiment; proposer!=verifier!=adversary"
+  },
+  {
+   "lab_id": "terminal-lab",
+   "status": "draft_not_wired",
+   "live": false,
+   "rule": "prereg before experiment; proposer!=verifier!=adversary"
+  },
+  {
+   "lab_id": "economy-lab",
+   "status": "draft_not_wired",
+   "live": false,
+   "rule": "prereg before experiment; proposer!=verifier!=adversary"
+  }
+ ],
+ "library": {
+  "genesis_hash": "180928b9d67354769199bca4c6f409bdceaee4ab3a05285d9a2ae3f1ea3e3d8b",
+  "entries": [],
+  "append_rule": "council separated + adversarial review passed + result positive|negative + hypothesis hash; negative same terms"
+ },
+ "commencement": {
+  "status": "draft_not_wired",
+  "live": false,
+  "rule": "graduation evidence only; seasons tier-separated; engagement never evidence; honors by retention+wrong_pass=0"
+ },
+ "seasons": [
+  {
+   "season": "spring",
+   "status": "draft_not_wired",
+   "live": false
+  },
+  {
+   "season": "summer",
+   "status": "draft_not_wired",
+   "live": false
+  },
+  {
+   "season": "autumn",
+   "status": "draft_not_wired",
+   "live": false
+  },
+  {
+   "season": "winter",
+   "status": "draft_not_wired",
+   "live": false
+  }
+ ],
+ "research_board": {
+  "status": "draft_not_wired",
+  "live": false,
+  "quest_rule": "deficit cluster >=10 + diversity + provenance + human review; ABSTAIN alone establishes nothing"
+ },
+ "news_desk": {
+  "status": "draft_not_wired",
+  "live": false,
+  "source": "cited-feed quarantine",
+  "daily_cap": 3,
+  "auto_promote": false,
+  "overlap_gate": 0.48,
+  "rule": "quarantine only; release notes to release_note bucket; publish Terry tap; engagement never evidence"
+ },
+ "model_hash": "7a2ad17d2023cc0fc6de4eb6609fe198c3b9e191260b4301e28c4540ff26f7e3"
+}

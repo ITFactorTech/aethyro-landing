@@ -11,16 +11,16 @@ let n = 0; const t = (name, fn) => { fn(); n++; console.log(`ok ${n} - ${name}`)
 
 t("loads: thrown list/issue/auth caught, outage != not-found", () => {
   assert.match(nl, /try\{ r=await sb\.rpc\('newsletter_index'\); \}catch\(e\)\{ r=\{error:e\}; \}/);
-  assert.match(nl, /if\(r\.error\|\|!Array\.isArray\(r\.data\)\)/);
+  assert.match(nl, /if\(r\.error\|\|!validIssueIndex\(r\.data\)\)/);
   assert.match(nl, /catch\(e\)\{ issueR=\{data:null,error:e\}; reactR=\{data:null,error:e\}; \}/);
-  assert.match(nl, /if\(issueR\.error\)\{[\s\S]*?Could not load this issue right now/);
+  assert.match(nl, /if\(!issueR\|\|issueR\.error\|\|\(issueR\.data!==null&&!validOpenIssue\(issueR\.data\)\)\)\{[\s\S]*?Could not load this issue right now/);
   assert.match(nl, /try\{ s=await sb\.auth\.getSession\(\); \}catch\(e\)\{ return; \}/);
   // not-found only reachable after a confirmed index load
-  assert.match(nl, /if\(idx\.error\|\|!Array\.isArray\(idx\.data\)\)\{[\s\S]*?Could not load this issue right now/);
+  assert.match(nl, /if\(idx\.error\|\|!validIssueIndex\(idx\.data\)\)\{[\s\S]*?Could not load this issue right now/);
   assert.equal((nl.match(/Issue not found/g) || []).length, 1);
 });
 t("reaction counts: load failure flagged, not zero-claimed", () => {
-  assert.match(nl, /var reactKnown=!reactR\.error&&Array\.isArray\(reactR\.data\);/);
+  assert.match(nl, /var reactKnown=!!reactR&&!reactR\.error&&Array\.isArray\(reactR\.data\);/);
   assert.match(nl, /Reaction counts could not load right now/);
 });
 t("subscribe: confirmed/already/unknown distinct, button restored", () => {

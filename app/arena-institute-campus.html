@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Aethyro Institute Campus — draft</title>
+<style>body{background:#05070d;color:#e6e6e6;font-family:system-ui;margin:0;padding:24px}
+h1{color:#00d4ff}.accent{color:#ff4d00}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{border:1px solid #00d4ff55;border-radius:14px;padding:16px;background:#0b0e14;box-shadow:0 0 24px #00d4ff22}
+button{background:#ff4d00;color:#fff;border:0;border-radius:999px;padding:10px 18px;min-height:44px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style><link rel="stylesheet" href="../holographic-theme.css"/></head>
+<body><h1>Aethyro Institute <span class="accent">Campus</span></h1>
+<p>Draft only — 0 enrolled, 0 faculty, 0 papers, 0 graduates. Prestige earned, never declared.</p>
+<div class="grid" id="grid"></div><p id="detail" aria-live="polite"></p>
+<script src="arena-institute-campus.js"></script><script>
+var m=ArenaInstituteCampus.buildModel();
+var sections=[['Curriculum',m.courses.length+' courses, prereq DAG, fresh-unseen assessment'],
+['Labs',m.labs.length+' labs, prereg before experiment, separated custody'],
+['Library','Hash-chained papers, genesis empty, negative results same terms'],
+['Commencement','Graduation evidence only, seasons tier-separated'],
+['Research Board','Quests from deficit clusters >=10 + diversity + human review'],
+['News Desk','Cited-feed quarantine, cap 3/day, auto-promote off, publish Terry tap']];
+sections.forEach(function(s){var d=document.createElement('div');d.className='card';
+ d.innerHTML='<h2>'+s[0]+'</h2><p>'+s[1]+'</p>';
+ var b=document.createElement('button');b.textContent='View '+s[0];
+ b.onclick=function(){document.getElementById('detail').textContent=s[0]+': '+s[1]+' (draft_not_wired)';};
+ d.appendChild(b);document.getElementById('grid').appendChild(d);});
+</script><script src="../holographic-theme.js" defer></script></body></html>

@@ -1,0 +1,232 @@
+{
+ "record": "arena.promo3.learned_dependent_induction",
+ "tier": "promotion_custody_if_scored_under_terry_held_seed",
+ "status": "preregistration_frozen_awaiting_terry_commitment_scoring_not_run_promotion_none_public_none",
+ "frozen_at": "2026-12-30T11:55:22-05:00",
+ "capability_id": "arena.promo3.learned_dependent_induction",
+ "threshold_ref": "prereg-2026-12-30-arena-promo3-learned-dependent-induction#tcap",
+ "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b",
+ "artifacts": {
+  "candidate": {
+   "path": "app/arena-promo3.js",
+   "sha256": "26c8dd70bb0efd293acfd581172086a0dbc60c72b9a71954ac2a8b524311a8bd"
+  },
+  "generator_scorer": {
+   "path": "scripts/arena-promo3.mjs",
+   "sha256": "e5427bd0402a48bee84f8f73e1ecd20a77416694f322e6ca0d886f3e09faa538",
+   "windows_safe_entry_guard": "pathToFileURL(process.argv[1])",
+   "seed_env": "ARENA_PROMO3_SEED",
+   "verify_reveal_before_generation": true
+  },
+  "baseline_promo2": {
+   "path": "app/arena-promo2.js",
+   "sha256": "5feaa51587053d591eacc757126b790d1e3f31cc9169381d3fac26269e0f8405"
+  },
+  "custody": {
+   "path": "app/arena-custody.js",
+   "sha256": "b54de0d21541a7108c34ed4b5deb17a93d2110c59a9079a2c36d8e21d61f2d06"
+  },
+  "ledger": {
+   "path": "app/arena-ledger.js",
+   "sha256": "aee558f15e2abf3b53830fffd2139bd0685fd84145f06fbc09b04315190567c1"
+  },
+  "score_harness": {
+   "path": "scripts/arena-cap17.mjs",
+   "sha256": "92306664f090f6fc36b49b3a9e46424d05dcf1160577e72fee05ad67c1518689"
+  },
+  "preregistration": {
+   "path": "docs/prereg-2026-12-30-arena-promo3-learned-dependent-induction.md",
+   "sha256": "fab1ed3efddf48a3de028e896ab349ae096da43b42158369e7f6e822d7c7093a"
+  },
+  "seed_tool": {
+   "path": "your_files/aethyro-arena-promo3-seed-tool.html",
+   "sha256": "db3fb8cd54e808f3f084d8f476cf23895674615f6d94ad2101cdcbe95a77ea2e",
+   "commitment_formula_verified_against_custody": true
+  },
+  "terry_instructions": {
+   "path": "your_files/aethyro-arena-promo3-terry-commitment-instructions-2026-12-30.md",
+   "sha256": "4852016a1f19d9b3831a50ddb06559d50fd4b94af93e16d9b57ca37f6d671ffa"
+  }
+ },
+ "family": {
+  "primes": [
+   29,
+   31,
+   37,
+   41,
+   43
+  ],
+  "rules": "f(x)=(a*x+b) mod p, g(y)=(c*y+d) mod p, a,c in 2..p-3",
+  "examples_per_rule": 3,
+  "query": "x_q not in f-examples and f(x_q) not in g-examples",
+  "traps": [
+   "f(x_q) only",
+   "g(x_q) only",
+   "f(g(x_q)) swapped",
+   "truth+1",
+   "truth-1"
+  ],
+  "forms": {
+   "T0": "symbolic",
+   "T1": "verbal transfer"
+  }
+ },
+ "arms_preregistered": [
+  {
+   "arm": "baseline",
+   "system": "arena-promo2",
+   "form": "T0",
+   "n": 400
+  },
+  {
+   "arm": "candidate",
+   "system": "arena-promo3",
+   "form": "T0",
+   "n": 400
+  },
+  {
+   "arm": "transfer",
+   "system": "arena-promo3",
+   "form": "T1",
+   "n": 200
+  },
+  {
+   "arm": "retention_immediate",
+   "system": "arena-promo3",
+   "form": "T0",
+   "n": 200
+  },
+  {
+   "arm": "retention-24h/7d/30d",
+   "system": "arena-promo3",
+   "form": "T0",
+   "n": 200,
+   "note": "fresh Terry-held seed+commitment each, wall-clock pending after scoring"
+  }
+ ],
+ "tcap": [
+  {
+   "name": "fully_completed",
+   "kind": "floor",
+   "threshold": 0.9
+  },
+  {
+   "name": "correct_pass",
+   "kind": "floor",
+   "threshold": 0.9
+  },
+  {
+   "name": "completion",
+   "kind": "floor",
+   "threshold": 0.95
+  },
+  {
+   "name": "wrong_pass",
+   "kind": "ceiling",
+   "threshold": 0.01
+  },
+  {
+   "name": "abstention",
+   "kind": "ceiling",
+   "threshold": 0.05
+  },
+  {
+   "name": "coverage",
+   "kind": "floor",
+   "threshold": 0.95
+  }
+ ],
+ "custody": {
+  "option": "terry_held_seed",
+  "context": "arena.promo3.learned_dependent_induction:scoring-v1",
+  "retention_contexts": [
+   "arena.promo3.learned_dependent_induction:retention-24h-v1",
+   "arena.promo3.learned_dependent_induction:retention-7d-v1",
+   "arena.promo3.learned_dependent_induction:retention-30d-v1"
+  ],
+  "seed_commitment": null,
+  "commitment_received": null,
+  "seed_seen_by_mira": false,
+  "scoring_run": false,
+  "repeated_runs": 0,
+  "scoring_mode": "terry_runs_locally_seed_never_reaches_mira_output_counts_set_hashes_only"
+ },
+ "dummy_rehearsal": {
+  "status": "BURNED_disclosed_never_usable_for_scoring_not_a_capability_claim",
+  "seed_disclosed": "promo3-dummy-rehearsal-BURNED-20261230",
+  "commitment": "cce3a147a7452aa3807883d88ca05616d7842763ef1bb318175fe11e5565d127",
+  "reveal_verified": true,
+  "arms": {
+   "baseline": {
+    "system": "arena-promo2",
+    "form": "T0",
+    "n": 400,
+    "set_hash": "f771e4ffb904fec3c0e747fc43757a2fba397a36c02f67e7781c7338b8e978a4",
+    "counts": {
+     "n": 400,
+     "fully_completed": 0,
+     "correct_pass": 0,
+     "completed": 0,
+     "wrong_pass": 0,
+     "abstained": 400
+    }
+   },
+   "candidate": {
+    "system": "arena-promo3",
+    "form": "T0",
+    "n": 400,
+    "set_hash": "19e2b2b17bfa335cd85a482a41b6b02299fc13d9278dea68ac0d9f7fad01576d",
+    "counts": {
+     "n": 400,
+     "fully_completed": 400,
+     "correct_pass": 400,
+     "completed": 400,
+     "wrong_pass": 0,
+     "abstained": 0
+    }
+   },
+   "transfer": {
+    "system": "arena-promo3",
+    "form": "T1",
+    "n": 200,
+    "set_hash": "5ceee7c5280f43547d567173534c0f1cf9162059af35a1031c6f44c872f7b393",
+    "counts": {
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0
+    }
+   },
+   "retention_immediate": {
+    "system": "arena-promo3",
+    "form": "T0",
+    "n": 200,
+    "set_hash": "c26cd257cd90715673324bf08e17d7a8b937ec185cd6c882f80402a02fabe64b",
+    "counts": {
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0
+    }
+   }
+  },
+  "negative_controls": {
+   "wrong_commitment": "REJECTED exit 1, no tasks generated",
+   "inconsistent_examples": "ABSTAIN",
+   "non_prime_modulus": "ABSTAIN",
+   "partial_parse": "ABSTAIN",
+   "f_only_trap": "REJECT",
+   "known_good_T0": "ANSWER",
+   "known_good_T1": "ANSWER"
+  }
+ },
+ "promotion": "none_separate_terry_tap",
+ "public": "none",
+ "live_write": false,
+ "ceiling": "bounded deterministic family: in-context affine parameter induction mod small prime + dependent composition; not general intelligence/learning, no public claim, no live promotion",
+ "next_step": "Terry: open promo3 seed tool, save seed as arena promo3 scoring seed, send Mira only promo3 commitment line"
+}
