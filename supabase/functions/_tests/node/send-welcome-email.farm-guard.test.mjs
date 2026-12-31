@@ -1,10 +1,12 @@
 // Tests of send-welcome-email v6's farm-account guard against a fake Supabase client + captured Resend calls.
-// Run from this directory (Node 22):
-//   node --experimental-strip-types --no-warnings --import ./register.mjs send-welcome-email.farm-guard.test.mjs ../../send-welcome-email/index.ts
+// Self-contained (registers hooks.mjs, defaults target path); runs under the generic suite:
+//   node --test send-welcome-email.farm-guard.test.mjs
+// Legacy explicit form still works: node --import ./register.mjs send-welcome-email.farm-guard.test.mjs ../../send-welcome-email/index.ts
 import assert from "node:assert/strict";
-import { pathToFileURL } from "node:url";
+import { register } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const file = process.argv[2];
+const file = process.argv[2] ?? fileURLToPath(new URL("../../send-welcome-email/index.ts", import.meta.url));
 globalThis.Deno = { env: { get: (k) => ({ RESEND_API_KEY: "rk_test", SUPABASE_URL: "http://x", SUPABASE_SERVICE_ROLE_KEY: "sr" })[k] } };
 
 const UID = "11111111-1111-4111-8111-111111111111";
@@ -63,6 +65,7 @@ globalThis.fetch = async (url, init) => {
   return { ok: true, json: async () => ({ id: "msg_1" }), status: 200 };
 };
 
+register("./hooks.mjs", import.meta.url);
 await import(pathToFileURL(file).href);
 const mod = await import(pathToFileURL(file).href);
 const handler = globalThis.__handler;
