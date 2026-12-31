@@ -1,11 +1,13 @@
 // Tests of webhook-routine-trigger's cooldown claim against a fake Supabase client.
-//   node --experimental-strip-types --no-warnings --import ./register.mjs webhook-routine-trigger.test.mjs ../../webhook-routine-trigger/index.ts
+// Self-contained (registers hooks.mjs, defaults target path): node --test webhook-routine-trigger.test.mjs
+// Legacy explicit form still works: node --import ./register.mjs webhook-routine-trigger.test.mjs ../../webhook-routine-trigger/index.ts
 // The fake models the one database property the fix relies on: a conditional UPDATE
 // is evaluated against the row AS IT IS when the update runs (Postgres re-checks the
 // WHERE after waiting on the row lock), not as it was when the caller read it.
 // supabase/tests/webhook-cooldown-claim.sh checks that property on a real Postgres.
 import assert from "node:assert/strict";
-import { pathToFileURL } from "node:url";
+import { register } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SRK = "service-role-key-for-tests";
 globalThis.Deno = { env: { get: (k) => ({ SUPABASE_URL: "http://sb.test", SUPABASE_SERVICE_ROLE_KEY: SRK })[k] } };
@@ -66,7 +68,9 @@ globalThis.__makeClient = () => ({
 
 let logged = [];            // the function logs claim / invoke failures; capture instead of printing
 console.error = (...a) => { logged.push(a.join(" ")); };
-await import(pathToFileURL(process.argv[2]).href);
+register("./hooks.mjs", import.meta.url);
+const file = process.argv[2] ?? fileURLToPath(new URL("../../webhook-routine-trigger/index.ts", import.meta.url));
+await import(pathToFileURL(file).href);
 const handler = globalThis.__handler;
 assert.equal(typeof handler, "function");
 

@@ -1,8 +1,10 @@
 // Tests of the signup-gate auth hook against a fake Cloudflare siteverify.
-//   node --experimental-strip-types --no-warnings --import ./register.mjs signup-gate.test.mjs ../../signup-gate/index.ts
+// Self-contained (registers hooks.mjs, defaults target path): node --test signup-gate.test.mjs
+// Legacy explicit form still works: node --import ./register.mjs signup-gate.test.mjs ../../signup-gate/index.ts
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { pathToFileURL } from "node:url";
+import { register } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 let env = {};
 globalThis.Deno = { env: { get: (k) => env[k] } };
@@ -16,7 +18,9 @@ globalThis.fetch = async (url, init) => {
   return { status: cf.status ?? 200, json: async () => { if (cf.badJson) throw new Error("not json"); return cf.json ?? { success: true }; } };
 };
 
-const mod = await import(pathToFileURL(process.argv[2]).href);
+register("./hooks.mjs", import.meta.url);
+const file = process.argv[2] ?? fileURLToPath(new URL("../../signup-gate/index.ts", import.meta.url));
+const mod = await import(pathToFileURL(file).href);
 const handler = globalThis.__handler;
 assert.equal(typeof handler, "function");
 
