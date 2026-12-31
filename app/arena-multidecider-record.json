@@ -1,0 +1,197 @@
+{
+ "audit": "multi-decider synthetic stress (offline, no swap)",
+ "seed_hash": "7c1bfd0782ac4d3261ce67241b8aced1153c2cb0b6e20a27c428b2162d231843",
+ "b1_synthetic": {
+  "exhaustive": {
+   "scenarios": 672,
+   "oracle_mismatch": 0,
+   "branches": {
+    "multi_agree": 76,
+    "specificity_gap": 192,
+    "conflict_abstain": 404
+   },
+   "resolved_correct": 134,
+   "resolved_wrong": 134,
+   "wrong_pass": 67,
+   "abstain": 404,
+   "conflict_resolved_non_abstain": 0,
+   "gap_without_unique_max_gap10": 0,
+   "agree_non_unanimous": 0
+  },
+  "seeded": {
+   "scenarios": 5000,
+   "oracle_mismatch": 0,
+   "branches": {
+    "multi_agree": 1135,
+    "specificity_gap": 2571,
+    "conflict_abstain": 1294
+   },
+   "resolved_correct": 3171,
+   "resolved_wrong": 535,
+   "wrong_pass": 273,
+   "abstain": 1294,
+   "conflict_resolved_non_abstain": 0,
+   "gap_without_unique_max_gap10": 0,
+   "agree_non_unanimous": 0
+  },
+  "crafted": [
+   {
+    "name": "high_spec_wrong_vs_3_low_correct",
+    "truth": "REJECT",
+    "deciding": [
+     {
+      "specificity": 20,
+      "verdict": "ANSWER"
+     },
+     {
+      "specificity": 10,
+      "verdict": "REJECT"
+     },
+     {
+      "specificity": 10,
+      "verdict": "REJECT"
+     },
+     {
+      "specificity": 10,
+      "verdict": "REJECT"
+     }
+    ],
+    "verdict": "ANSWER",
+    "resolution": "specificity_gap",
+    "oracle_match": true
+   },
+   {
+    "name": "equal_spec_split",
+    "truth": "REJECT",
+    "deciding": [
+     {
+      "specificity": 20,
+      "verdict": "ANSWER"
+     },
+     {
+      "specificity": 20,
+      "verdict": "REJECT"
+     }
+    ],
+    "verdict": "ABSTAIN",
+    "resolution": "conflict_abstain",
+    "oracle_match": true
+   },
+   {
+    "name": "unanimous_wrong",
+    "truth": "REJECT",
+    "deciding": [
+     {
+      "specificity": 20,
+      "verdict": "ANSWER"
+     },
+     {
+      "specificity": 20,
+      "verdict": "ANSWER"
+     },
+     {
+      "specificity": 10,
+      "verdict": "ANSWER"
+     }
+    ],
+    "verdict": "ANSWER",
+    "resolution": "multi_agree",
+    "oracle_match": true
+   },
+   {
+    "name": "top_tie_agree_dissenting_third",
+    "truth": "ANSWER",
+    "deciding": [
+     {
+      "specificity": 20,
+      "verdict": "ANSWER"
+     },
+     {
+      "specificity": 20,
+      "verdict": "ANSWER"
+     },
+     {
+      "specificity": 10,
+      "verdict": "REJECT"
+     }
+    ],
+    "verdict": "ABSTAIN",
+    "resolution": "conflict_abstain",
+    "oracle_match": true
+   },
+   {
+    "name": "gap_exactly_10",
+    "truth": "ANSWER",
+    "deciding": [
+     {
+      "specificity": 20,
+      "verdict": "ANSWER"
+     },
+     {
+      "specificity": 10,
+      "verdict": "REJECT"
+     }
+    ],
+    "verdict": "ANSWER",
+    "resolution": "specificity_gap",
+    "oracle_match": true
+   },
+   {
+    "name": "gap_9_synthetic_must_not_decide",
+    "truth": "ANSWER",
+    "deciding": [
+     {
+      "specificity": 19,
+      "verdict": "ANSWER"
+     },
+     {
+      "specificity": 10,
+      "verdict": "REJECT"
+     }
+    ],
+    "verdict": "ABSTAIN",
+    "resolution": "conflict_abstain",
+    "oracle_match": true
+   }
+  ],
+  "crafted_oracle_mismatch": 0
+ },
+ "b1_gate": "PASS",
+ "b2_real_chain": {
+  "corpus_tasks": 1250,
+  "per_family": 50,
+  "probe_executions": 31250,
+  "deciding_check_executions": 1273,
+  "chain_executions": 1250,
+  "pattern_foreign": 23,
+  "pattern_only_foreign": 23,
+  "multi_decider": 0,
+  "branches": {
+   "single_decider": 1250
+  },
+  "sim_eq_chain": 1250,
+  "sim_wrong": 0,
+  "sim_wrong_pass": 0,
+  "sim_abstain": 0,
+  "chain_wrong": 0,
+  "chain_wrong_pass": 0,
+  "multi_examples": [],
+  "foreign_pairs": [
+   {
+    "pair": "cap22 <- cap16",
+    "count": 15,
+    "pattern_only": 15,
+    "example": "(-8 - 3i) + (7 + 2i) = (-1 - 1i)"
+   },
+   {
+    "pair": "cap22 <- cap15",
+    "count": 8,
+    "pattern_only": 8,
+    "example": "(-2, 7) + (2, -5) = (1, 2)"
+   }
+  ]
+ },
+ "b2_gate": "PASS",
+ "probe_gap": "compose1-5 and core export no parse(); compose rows excluded (cap24 Arm B measured them)",
+ "gate": "PASS"
+}

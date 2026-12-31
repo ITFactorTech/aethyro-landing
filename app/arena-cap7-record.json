@@ -1,0 +1,139 @@
+{
+ "record": "arena.cap7.geometry",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap7.geometry",
+   "payload": {
+    "family": "arena.cap7.geometry",
+    "threshold_ref": "prereg-2026-12-29-arena-cap7-geometry#tcap",
+    "mechanism": "app/arena-cap7.js@sha256:c9058f05bf956f4a26a4f977a9057b4010fe3016ad98d18b3fbdfba833a8e0e4",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T20:23:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "e8624d966be329d4c5315029d46487ba55b42d2a73090b9513f4ebacbdfa5ae5",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap7.geometry",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "5778ed4ed94267c0665599c9c736d32ae9a2791e9c861d876940992ec9d428a8",
+    "system": "arena-cap6@55fea16b"
+   },
+   "timestamp": "2026-12-29T20:23:00-05:00",
+   "prev_hash": "e8624d966be329d4c5315029d46487ba55b42d2a73090b9513f4ebacbdfa5ae5",
+   "entry_hash": "f8eae6cb25e5023118d4c8526da5a6c3fbb6485694c8c30434e324e10ed1ec7f",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap7.geometry",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 398,
+    "correct_pass": 398,
+    "wrong_pass": 0,
+    "abstained": 2,
+    "seed_hash": "a1e473b73f913cd26fd6f8d99f259d87f5b8ac6bf3c9022f089eacf97dcc542b",
+    "generator_defect": {
+     "cause": "hypotenuse leg-difference trap below claimed scope floor c>=5; candidate correctly abstained; gate still passed, no rerun, sets spent; future-set trap clamp amended in prereg"
+    },
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 199,
+     "wrong_pass": 0,
+     "seed_hash": "8b1c206e6edc0748bf03239bdedb16759b49ec6992ea148a4063ac4b68b94d29",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive only"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 197,
+     "wrong_pass": 0,
+     "seed_hash": "c5bab9cd17b27e0e6ed3d9c1fabd4b44bf910a30da0b3e89dfa8219524113f23",
+     "note": "fresh set; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T20:23:00-05:00",
+   "prev_hash": "f8eae6cb25e5023118d4c8526da5a6c3fbb6485694c8c30434e324e10ed1ec7f",
+   "entry_hash": "b40db79f07b10a1f1c4af3b6629ff4fc43daf630437dc4ccf9513aa61c661a23",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap7.geometry",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T20:23:00-05:00",
+   "prev_hash": "b40db79f07b10a1f1c4af3b6629ff4fc43daf630437dc4ccf9513aa61c661a23",
+   "entry_hash": "05484dfa89a9ce90c7e68ffab86eaf0e28978faf2edac5be2e86f26692f72123",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap7.geometry",
+    "payload": {},
+    "timestamp": "2026-12-29T20:23:00-05:00",
+    "prev_hash": "05484dfa89a9ce90c7e68ffab86eaf0e28978faf2edac5be2e86f26692f72123"
+   },
+   "payload_hash": "575fd7a68c5a7b42cc45580d5bc2c84083fbc7a22672067eaa8c9d9081e38a80",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap7.geometry",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap7.geometry",
+  "threshold_ref": "prereg-2026-12-29-arena-cap7-geometry#tcap",
+  "mechanism": "app/arena-cap7.js@sha256:c9058f05bf956f4a26a4f977a9057b4010fe3016ad98d18b3fbdfba833a8e0e4"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

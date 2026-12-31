@@ -14,11 +14,11 @@ const clear = slice("$('clearMemsBtn')", "/* ── Share conversation");
 
 t("sparkline load error is distinct from no activity, label reset each run", () => {
   assert.match(mem, /\$\('memSparkEmpty'\)\.textContent='no memory activity yet';/);
-  assert.match(mem, /if\(gr\.error\|\|!Array\.isArray\(gr\.data\)\)\{ \$\('memSparkEmpty'\)\.textContent="couldn't load memory activity"; return; \}/);
+  assert.match(mem, /if\(!gr\|\|gr\.error\|\|!Array\.isArray\(gr\.data\)\)\{ \$\('memSparkEmpty'\)\.textContent="couldn't load memory activity"; return; \}/); // 0106: nullish guard
 });
 t("facts load error is distinct from nothing learned", () => {
-  assert.ok(mem.indexOf("if(pr.error){") > 0);
-  assert.ok(mem.indexOf("if(pr.error){") < mem.indexOf("} else if(!keys.length){"));
+  assert.ok(mem.indexOf("if(!pr||pr.error||factsMalformed){") > 0); // 1536: thrown/malformed also couldn't-load
+  assert.ok(mem.indexOf("if(!pr||pr.error||factsMalformed){") < mem.indexOf("} else if(!keys.length){"));
   assert.match(mem, /load what Aethyro has learned/);
 });
 t("fact delete writes a copy and only removes chip on success", () => {

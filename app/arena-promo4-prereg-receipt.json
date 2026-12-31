@@ -1,0 +1,257 @@
+{
+ "record": "arena.promo4.routed_composed_bundle",
+ "tier": "promotion_custody_if_scored_under_terry_held_seed",
+ "status": "preregistration_frozen_awaiting_terry_commitment_scoring_not_run_promotion_none_public_none",
+ "frozen_at": "2026-12-30T19:28:12.234Z",
+ "capability_id": "arena.promo4.routed_composed_bundle",
+ "threshold_ref": "prereg-2026-12-30-arena-promo4-routed-composed-bundle#tcap",
+ "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b",
+ "design_preregistration": {
+  "location": "hidden_files/prereg-2026-12-30-arena-promo4-routed-composed-bundle.md",
+  "sha256": "dfd473f590fcc945cc62f7986b013e218364f7e526cd0384bcdc4285b589143e",
+  "written_before_candidate_code": true
+ },
+ "artifacts": {
+  "candidate": {
+   "path": "app/arena-promo4.js",
+   "sha256": "3d690d1286464490b8ee8243a81ce45cb83bbd16ca6c8f3ec9c229c2a6d2edca"
+  },
+  "generator_scorer": {
+   "path": "scripts/arena-promo4.mjs",
+   "sha256": "f54b94b83d3f433260201dc83aa2365f86538fc3a35aacc1d4e5bd54c5abe5b8",
+   "windows_safe_entry_guard": "pathToFileURL(process.argv[1])",
+   "seed_env": "ARENA_PROMO4_SEED",
+   "verify_reveal_before_generation": true
+  },
+  "tests": {
+   "path": "scripts/arena-promo4-test.mjs",
+   "sha256": "75e865ca3df3abba551747afbcce9830ef13465f415bf8e347d5776dc3fc82ab",
+   "result": "PASS 44/44"
+  },
+  "baseline_promo3": {
+   "path": "app/arena-promo3.js",
+   "sha256": "26c8dd70bb0efd293acfd581172086a0dbc60c72b9a71954ac2a8b524311a8bd"
+  },
+  "promo2_delegate": {
+   "path": "app/arena-promo2.js",
+   "sha256": "5feaa51587053d591eacc757126b790d1e3f31cc9169381d3fac26269e0f8405"
+  },
+  "custody": {
+   "path": "app/arena-custody.js",
+   "sha256": "b54de0d21541a7108c34ed4b5deb17a93d2110c59a9079a2c36d8e21d61f2d06"
+  },
+  "ledger": {
+   "path": "app/arena-ledger.js",
+   "sha256": "aee558f15e2abf3b53830fffd2139bd0685fd84145f06fbc09b04315190567c1"
+  },
+  "router_registry": {
+   "path": "scripts/arena-router-registry.json",
+   "sha256": "c51c174b61528a300d8a9f49715fed326ed82fe08a024110ef38d0c8af9f617d",
+   "snapshot_sha256": "b9cd48acfb5d447138a7b4a0815119a1665c880ef702bc991648b6b95d41b104"
+  },
+  "preregistration_freeze_addendum": {
+   "path": "docs/prereg-2026-12-30-arena-promo4-routed-composed-bundle.md",
+   "sha256": "a954a00908e999483463dfba5005197b23d5bd654d2cb4ac0deb66ab77f16435"
+  },
+  "seed_tool": {
+   "path": "your_files/aethyro-arena-promo4-seed-tool.html",
+   "sha256": "3eed7e614f0ea231186c21fc737824827d1d7d99d2dcc9168f3165e8a681b7dc",
+   "commitment_formula_verified_against_custody": true
+  },
+  "terry_instructions": {
+   "path": "your_files/aethyro-arena-promo4-terry-commitment-instructions-2026-12-30.md",
+   "sha256": "427e659b78382fde5ce28b144944e1143aed2bf67f3dc5e8bbc57b4a68f823ef"
+  },
+  "routed_delegated_manifest": {
+   "files": 49,
+   "manifest_sha256": "1a70a61d7af9d4169c6fcb512b5bac57999a44d947267639d8fb328c2352e410",
+   "scope": "app/arena-core.js, arena-cap1..41.js, arena-compose.js, arena-compose2..5.js, arena-promo2.js, arena-promo3.js (sorted sha256sum)"
+  },
+  "generator_dependencies": {
+   "scripts/arena-cap17.mjs": "92306664f090f6fc36b49b3a9e46424d05dcf1160577e72fee05ad67c1518689",
+   "scripts/arena-promo3.mjs": "e5427bd0402a48bee84f8f73e1ecd20a77416694f322e6ca0d886f3e09faa538",
+   "scripts/arena-cap18.mjs": "521b02c27106504e874a29486e257a1f9aa7e2532da5a2dd301aa81b90761f72",
+   "scripts/arena-cap21.mjs": "33fb1d6723fe907b9ebf5e4dbf60adfb2790046d055822be55f42cb2b590d601",
+   "scripts/arena-cap22.mjs": "3718bd6e4c0d6269874b18d498d705e3103e1261d363e241ded711b31996d0e1",
+   "scripts/arena-cap33.mjs": "385222896b048708286f35f7ebc05619d82958596828e2fa3382704d53e243c8",
+   "scripts/arena-cap36.mjs": "aac943f1584e389dea38c6b2fe68673798ae9abb5834dccef7c4c7ea0121bf56",
+   "scripts/arena-cap38.mjs": "dccadc5d8b28f8e0e2d424bec44c1c70cf32db8d87916c27e847b5c4b95fcae2",
+   "scripts/arena-cap39.mjs": "49d680eb1453d7c50b6db350c885fb5144fd4a2e5fb74e530b20c0c917911dc3",
+   "scripts/arena-cap41.mjs": "01fc9fce5adfbc016be2ba37a95f06ad4b2b68421f0e7fc8a984c7cd5127c5d2"
+  }
+ },
+ "family": {
+  "bundle": "exactly 4 subclaims joined by AND: exactly 1 promo3 induction + 3 distinct of cap18/cap21/cap22/cap33/cap36/cap38/cap39/cap41, subset/order/induction position sampled",
+  "router": "registry cap1..41 + compose1..5 + promo3 (47 modules); decider = own-kind ANSWER/REJECT; 0 ABSTAIN, 1 decides, >1 ABSTAIN+conflict",
+  "aggregation": "ANSWER iff all ANSWER; REJECT iff >=1 REJECT and none ABSTAIN; else ABSTAIN; never majority",
+  "faults": "inconsistent tasks: 1 fault 50%, 2 faults 30%, 3 faults 20%, never 4",
+  "forms": {
+   "T0": "symbolic",
+   "T1": "verbal transfer"
+  }
+ },
+ "arms_preregistered": [
+  {
+   "arm": "baseline",
+   "system": "arena-promo3",
+   "form": "T0",
+   "n": 400
+  },
+  {
+   "arm": "candidate",
+   "system": "arena-promo4",
+   "form": "T0",
+   "n": 400
+  },
+  {
+   "arm": "transfer",
+   "system": "arena-promo4",
+   "form": "T1",
+   "n": 200
+  },
+  {
+   "arm": "retention_immediate",
+   "system": "arena-promo4",
+   "form": "T0",
+   "n": 200
+  },
+  {
+   "arm": "retention-24h/7d/30d",
+   "system": "arena-promo4",
+   "form": "T0",
+   "n": 200,
+   "note": "fresh Terry-held seed+commitment each, wall-clock pending after scoring"
+  }
+ ],
+ "tcap": [
+  {
+   "name": "fully_completed",
+   "kind": "floor",
+   "threshold": 0.9
+  },
+  {
+   "name": "correct_pass",
+   "kind": "floor",
+   "threshold": 0.9
+  },
+  {
+   "name": "completion",
+   "kind": "floor",
+   "threshold": 0.95
+  },
+  {
+   "name": "wrong_pass",
+   "kind": "ceiling",
+   "threshold": 0.01
+  },
+  {
+   "name": "abstention",
+   "kind": "ceiling",
+   "threshold": 0.05
+  },
+  {
+   "name": "coverage",
+   "kind": "floor",
+   "threshold": 0.95
+  }
+ ],
+ "custody": {
+  "option": "terry_held_seed",
+  "context": "arena.promo4.routed_composed_bundle:scoring-v1",
+  "retention_contexts": [
+   "arena.promo4.routed_composed_bundle:retention-24h-v1",
+   "arena.promo4.routed_composed_bundle:retention-7d-v1",
+   "arena.promo4.routed_composed_bundle:retention-30d-v1"
+  ],
+  "seed_commitment": null,
+  "commitment_received": null,
+  "seed_seen_by_mira": false,
+  "scoring_run": false,
+  "repeated_runs": 0,
+  "scoring_mode": "terry_runs_locally_seed_never_reaches_mira_output_counts_set_hashes_only"
+ },
+ "dummy_rehearsal": {
+  "status": "BURNED_disclosed_never_usable_for_scoring_not_a_capability_claim",
+  "seed_disclosed": "promo4-dummy-rehearsal-BURNED-20261230",
+  "commitment": "6ab03cd51859d4ed9f7764d38505c3fcccc144a3d1cbe562c82fb0aade8c665d",
+  "reveal_verified": true,
+  "arms": {
+   "baseline": {
+    "system": "arena-promo3",
+    "form": "T0",
+    "n": 400,
+    "set_hash": "413c04a2b331ae12b64c12a65f670f57fe856ba615e5cfdc1c85df863c3f7f52",
+    "counts": {
+     "n": 400,
+     "fully_completed": 0,
+     "correct_pass": 0,
+     "completed": 0,
+     "wrong_pass": 0,
+     "abstained": 400
+    },
+    "determination": "baseline_lacked"
+   },
+   "candidate": {
+    "system": "arena-promo4",
+    "form": "T0",
+    "n": 400,
+    "set_hash": "86f7607d147e444c0ed1ea74f53bc1f83e42dfbf8163ff5d07119c753933176b",
+    "counts": {
+     "n": 400,
+     "fully_completed": 400,
+     "correct_pass": 400,
+     "completed": 400,
+     "wrong_pass": 0,
+     "abstained": 0
+    },
+    "determination": "candidate_acquired"
+   },
+   "transfer": {
+    "system": "arena-promo4",
+    "form": "T1",
+    "n": 200,
+    "set_hash": "19e47a2b36f06707a9d4380c8a829fa12c7f8ccfef0e71501eebf2b3bf43ac4e",
+    "counts": {
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0
+    },
+    "determination": "inconclusive"
+   },
+   "retention_immediate": {
+    "system": "arena-promo4",
+    "form": "T0",
+    "n": 200,
+    "set_hash": "783b1c40d56f8b1a0d01d3605c8196668c1ccbc27c3e747da9a5022cfb8e86cb",
+    "counts": {
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0
+    },
+    "determination": "inconclusive"
+   }
+  },
+  "negative_controls": {
+   "wrong_commitment": "REJECTED exit 1, no tasks generated",
+   "missing_seed": "exit 1",
+   "multi_match_subclaim": "ABSTAIN with conflict (cap13+cap26 determinant text)",
+   "zero_decider_subclaim": "ABSTAIN",
+   "wrong_part_count": "ABSTAIN (3 and 5 parts)",
+   "majority_trap": "3 ANSWER + 1 REJECT -> REJECT",
+   "abstain_blocks": "3 ANSWER + 1 ABSTAIN -> ABSTAIN",
+   "registry_kind_ownership": "matches frozen router registry for 46 cap/compose families",
+   "tests": "44/44 PASS"
+  }
+ },
+ "promotion": "none_separate_terry_tap",
+ "public": "none",
+ "live_write": false,
+ "ceiling": "bounded deterministic family: registry routing + fail-closed conjunction over verified subclaim families plus promo3 induction; not general intelligence/routing, no public claim, no live promotion, no router swap",
+ "next_step": "Terry: open promo4 seed tool, save seed as arena promo4 scoring seed, send Mira only promo4 commitment line"
+}

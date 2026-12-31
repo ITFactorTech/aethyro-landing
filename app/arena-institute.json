@@ -1,0 +1,121 @@
+{
+ "version": 1,
+ "name": "Aethyro Institute",
+ "prereg": "docs/arena-institute-prereg-2026-12-30.md",
+ "ceiling": "Draft design only: no students enrolled, no faculty appointed, no papers published, no public claim. Prestige is earned by verified evidence and retention, never declared.",
+ "public_claim": false,
+ "live_write": false,
+ "simulated": false,
+ "promotion": "none",
+ "feed": "none",
+ "counts": {
+  "schools": 5,
+  "faculty_roles": 3,
+  "surfaces": 6,
+  "students_enrolled": 0,
+  "faculty_appointed": 0,
+  "papers_published": 0
+ },
+ "schools": [
+  {
+   "school_id": "causal-systems",
+   "label": "Causal Systems",
+   "focus": "causal inference, counterfactuals, world models"
+  },
+  {
+   "school_id": "agent-engineering",
+   "label": "Agent Engineering",
+   "focus": "multi-agent systems, routing, families/lineage"
+  },
+  {
+   "school_id": "verified-computation",
+   "label": "Verified Computation",
+   "focus": "checkers, custody, proof cards, ledgers"
+  },
+  {
+   "school_id": "robotics-terminals",
+   "label": "Robotics & Terminals",
+   "focus": "sandboxed devices, WSL/PowerShell/SSH docks"
+  },
+  {
+   "school_id": "intelligence-economics",
+   "label": "Economics of Intelligence",
+   "focus": "proof-tier pricing, credits, marketplaces"
+  }
+ ],
+ "faculty_roles": [
+  {
+   "role": "proposer",
+   "duty": "proposes hypotheses, candidates, papers",
+   "may_grade_own_work": false
+  },
+  {
+   "role": "verifier",
+   "duty": "deterministic checking, fresh unseen retest",
+   "may_grade_own_work": false
+  },
+  {
+   "role": "adversary",
+   "duty": "tries to break claims before publication",
+   "may_grade_own_work": false
+  }
+ ],
+ "surfaces": [
+  {
+   "surface_id": "papers",
+   "status": "draft_not_wired",
+   "live": false,
+   "public": false,
+   "moderation": "quarantine screening; engagement never evidence; publish Terry tap"
+  },
+  {
+   "surface_id": "newsletter",
+   "status": "draft_not_wired",
+   "live": false,
+   "public": false,
+   "moderation": "quarantine screening; engagement never evidence; publish Terry tap"
+  },
+  {
+   "surface_id": "tech-news",
+   "status": "draft_not_wired",
+   "live": false,
+   "public": false,
+   "moderation": "quarantine screening; engagement never evidence; publish Terry tap"
+  },
+  {
+   "surface_id": "blog",
+   "status": "draft_not_wired",
+   "live": false,
+   "public": false,
+   "moderation": "quarantine screening; engagement never evidence; publish Terry tap"
+  },
+  {
+   "surface_id": "forum",
+   "status": "draft_not_wired",
+   "live": false,
+   "public": false,
+   "moderation": "quarantine screening; engagement never evidence; publish Terry tap"
+  },
+  {
+   "surface_id": "research-board",
+   "status": "draft_not_wired",
+   "live": false,
+   "public": false,
+   "moderation": "quarantine screening; engagement never evidence; publish Terry tap"
+  }
+ ],
+ "research_stages": [
+  "intake_quarantine",
+  "hypothesis_committed",
+  "preregistered",
+  "experiment",
+  "adversarial_review",
+  "published"
+ ],
+ "gates": {
+  "admissions": "verified capability + wrong_pass=0",
+  "graduation": "fresh unseen n>=200 + wrong_pass=0 + retention passed",
+  "tenure": "graduation + 30d retention + adversarial review passed"
+ },
+ "model_hash": "5b05267626e531c9306e4116f69be692261b35af797d12a5eb370b8b1ddc65f6"
+}

@@ -1,0 +1,144 @@
+{
+ "record": "arena.cap15.vectors",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap15.vectors",
+   "payload": {
+    "family": "arena.cap15.vectors",
+    "threshold_ref": "prereg-2026-12-29-arena-cap15-vectors-seasons-design#tcap",
+    "mechanism": "app/arena-cap15.js@sha256:5ac768b06a886ca15733ddcd932d90647856cb610cc1714ba663fe10309bddfb",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T20:37:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "7dfa63456c4e06297517c9596dc59a6dfdcdfd4701e995bf60f96010d7593ff7",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap15.vectors",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "ee01cc47afb39e779debd77ce493c5ed65d24031e30b4ee2b4e578d69accd711",
+    "system": "arena-cap14@1647fa78"
+   },
+   "timestamp": "2026-12-29T20:37:00-05:00",
+   "prev_hash": "7dfa63456c4e06297517c9596dc59a6dfdcdfd4701e995bf60f96010d7593ff7",
+   "entry_hash": "1f79896e70e00dc42c9b4cf3d8d9ad1cda337355df344eb94d49b65283237586",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap15.vectors",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "9c66d77a5d534652b5c7c09a2b764119e9c1d0ec76e5ac22d245472a80ecb43f",
+    "iteration1_fail": {
+     "n": 400,
+     "fully_completed": 383,
+     "abstained": 17,
+     "wrong_pass": 0,
+     "determination": "inconclusive",
+     "cause": "prereg claim parse bound [-99,99] below attainable truth 162; candidate correctly abstained; sets burned; Amendment 1 widened claim range, new seeds, bars unchanged"
+    },
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "9c9a0e92b7b83e542efc5a75e0fd5e3770ca8ae4e5564a788e9c3f30a9cbee79",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive only"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "af80281b4370587710c3a47cee97d6550a0cc4dfd3cf44618ba7dab0b6b636be",
+     "note": "fresh set; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T20:37:00-05:00",
+   "prev_hash": "1f79896e70e00dc42c9b4cf3d8d9ad1cda337355df344eb94d49b65283237586",
+   "entry_hash": "f0e93f1dbd78dfab9a9e024020aec50c83e8c4d70bc6e829c9ed55b8d2ea4e68",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap15.vectors",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T20:37:00-05:00",
+   "prev_hash": "f0e93f1dbd78dfab9a9e024020aec50c83e8c4d70bc6e829c9ed55b8d2ea4e68",
+   "entry_hash": "6d9d7ad4a54897683f7a35906dae15e886eb61a00b325f1795f36f31b0363c01",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap15.vectors",
+    "payload": {},
+    "timestamp": "2026-12-29T20:37:00-05:00",
+    "prev_hash": "6d9d7ad4a54897683f7a35906dae15e886eb61a00b325f1795f36f31b0363c01"
+   },
+   "payload_hash": "bed3d9cb00b4ec1be55932c7841e1f341e330df64eab38758a3cd88c02eab60c",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap15.vectors",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap15.vectors",
+  "threshold_ref": "prereg-2026-12-29-arena-cap15-vectors-seasons-design#tcap",
+  "mechanism": "app/arena-cap15.js@sha256:5ac768b06a886ca15733ddcd932d90647856cb610cc1714ba663fe10309bddfb"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

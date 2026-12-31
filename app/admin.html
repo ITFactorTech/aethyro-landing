@@ -341,7 +341,7 @@ svg.sparkline { width: 100%; height: 100%; overflow: visible; }
   .kpi-value { font-size: 22px; }
 }
 </style>
-</head>
+<link rel="stylesheet" href="../holographic-theme.css"/></head>
 <body>
 
 <div id="loading-screen" class="state-overlay">
@@ -794,13 +794,47 @@ let currentSection = 'overview';
 let statsCache = null;
 
 // ── Formatting ──────────────────────────────────────────────────────────────
-function fmt(n) {
-  if (n === undefined || n === null) return '—';
-  n = Number(n);
-  if (isNaN(n)) return '—';
+// Counts and signed credit values are different shapes: a count is a
+// non-negative integer, net/balance may be negative. Neither coerces —
+// a string/boolean/fractional/Infinity payload is unknown ('—'), not a
+// settled number. Valid values keep the old k/M display.
+function fmtCount(n) {
+  if (!(typeof n === 'number' && Number.isInteger(n) && n >= 0)) return '—';
   if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
   if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
   return n.toLocaleString();
+}
+function fmtSigned(n) {
+  if (!(typeof n === 'number' && Number.isInteger(n))) return '—';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
+  return n.toLocaleString();
+}
+function fmtCountPlus(n) {
+  const f = fmtCount(n);
+  return f === '—' ? f : '+' + f;
+}
+// Revenue is an integer-dollar sum of pack prices and avg_per_user is
+// round(...,1) in get_admin_stats; neither coerces — a string/boolean/
+// array/negative/fractional payload is unknown ('—'), not settled money
+// or a settled average. Valid values keep the old display.
+function fmtRevenue(n) {
+  if (!(typeof n === 'number' && Number.isInteger(n) && n >= 0)) return '—';
+  return '$' + n.toFixed(0);
+}
+function fmtAvg(n) {
+  if (!(typeof n === 'number' && Number.isFinite(n) && n >= 0 && Math.round(n * 10) / 10 === n)) return '—';
+  return String(n);
+}
+// Sum of a count field over rows, or null if any row is malformed —
+// a bad component must not cancel/concatenate into a plausible total.
+function sumCounts(rows, key) {
+  let sum = 0;
+  for (const d of rows) {
+    if (!d || typeof d !== 'object' || !(typeof d[key] === 'number' && Number.isInteger(d[key]) && d[key] >= 0)) return null;
+    sum += d[key];
+  }
+  return sum;
 }
 
 // ── Section nav ──────────────────────────────────────────────────────────────
@@ -838,6 +872,12 @@ function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+// Loader error text: only a non-empty string message is the server's
+// words; anything else (object/number/empty) gets the honest fallback
+// instead of String()-coerced fake text like "[object Object]".
+const loadErrMsg = (error, fallback) =>
+  (error && typeof error.message === 'string' && error.message) ? error.message : fallback;
+
 const OUTCOME_BADGE = {
   merged:       '<span class="badge badge-green">merged</span>',
   in_progress:  '<span class="badge badge-blue">in progress</span>',
@@ -855,6 +895,7 @@ const DIVISION_PERSONA = {
   support: 'Robin', forge: 'Remy', warden: 'Casey', growth: 'Taylor', ledger: 'Priya', probe: 'Quinn'
 };
 function divisionLabel(d) {
+  if (typeof d !== 'string' || !d) return '—';
   const name = DIVISION_PERSONA[d];
   return name
     ? `${escapeHtml(name)} <span style="color:var(--text-muted);font-weight:400">· ${escapeHtml(d)}</span>`
@@ -869,7 +910,7 @@ async function loadTeam() {
   catch (e) { error = e; }
 
   if (error || !data) {
-    const msg = (error && error.message) || 'Failed to load team missions.';
+    const msg = loadErrMsg(error, 'Failed to load team missions.');
     divTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--accent)">${escapeHtml(msg)}</td></tr>`;
     misTbody.innerHTML = '';
     // Reset counters so stale numbers never read as current.
@@ -895,7 +936,7 @@ async function loadTeam() {
   const byDivision = data.by_division;
   // Total is tri-state: a missing/non-numeric total is unknown (—),
   // not zero missions.
-  const total = (data.total != null && Number.isFinite(Number(data.total))) ? Number(data.total) : null;
+  const total = (typeof data.total === 'number' && Number.isInteger(data.total) && data.total >= 0) ? data.total : null;
 
   // The RPC caps the missions list (p_limit 50); disclose a partial
   // list instead of letting it read as the whole history.
@@ -907,33 +948,37 @@ async function loadTeam() {
     teamTruncEl.style.display = 'none';
   }
 
-  document.getElementById('team-total').textContent    = fmt(total);
+  document.getElementById('team-total').textContent    = fmtCount(total);
   // Full-table counts from by_division, not the 50-row missions slice
   // (slice counts silently understated once total passed the limit).
-  document.getElementById('team-merged').textContent   = fmt(byDivision.reduce((s, d) => s + (d.merged || 0), 0));
-  document.getElementById('team-rejected').textContent = fmt(byDivision.reduce((s, d) => s + (d.rejected || 0), 0));
-  document.getElementById('team-divisions').textContent = fmt(byDivision.length);
+  document.getElementById('team-merged').textContent   = fmtCount(sumCounts(byDivision, 'merged'));
+  document.getElementById('team-rejected').textContent = fmtCount(sumCounts(byDivision, 'rejected'));
+  document.getElementById('team-divisions').textContent = fmtCount(byDivision.length);
 
+  // Non-object rows / non-string fields are unknown ('—'), never a
+  // throw that aborts render or String()-coerced fake text.
+  const teamStr = v => (typeof v === 'string' && v) ? v : '—';
+  const teamRow = r => (r && typeof r === 'object') ? r : {};
   divTbody.innerHTML = byDivision.length === 0
     ? '<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-muted)">No missions recorded yet — the agent team hasn\'t run anything yet.</td></tr>'
-    : byDivision.map(d => `
+    : byDivision.map(raw => { const d = teamRow(raw); return `
         <tr>
           <td style="font-weight:600">${divisionLabel(d.division)}</td>
-          <td class="num">${fmt(d.total)}</td>
-          <td class="num"><span class="badge badge-green">${fmt(d.merged)}</span></td>
-          <td class="num">${fmt(d.rejected)}</td>
-        </tr>`).join('');
+          <td class="num">${fmtCount(d.total)}</td>
+          <td class="num"><span class="badge badge-green">${fmtCount(d.merged)}</span></td>
+          <td class="num">${fmtCount(d.rejected)}</td>
+        </tr>`; }).join('');
 
   misTbody.innerHTML = missions.length === 0
     ? '<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--text-muted)">No missions logged yet. Nexus records a row here every time a division is dispatched.</td></tr>'
-    : missions.map(m => `
+    : missions.map(raw => { const m = teamRow(raw); return `
         <tr>
-          <td class="num" style="color:var(--text-muted)">${escapeHtml(m.created_at)}</td>
+          <td class="num" style="color:var(--text-muted)">${escapeHtml(teamStr(m.created_at))}</td>
           <td style="font-weight:600">${divisionLabel(m.division)}</td>
-          <td>${escapeHtml(m.goal)}${m.notes ? `<div style="color:var(--text-muted);font-size:12px;margin-top:2px">${escapeHtml(m.notes)}</div>` : ''}</td>
-          <td>${OUTCOME_BADGE[m.outcome] || escapeHtml(m.outcome)}</td>
-          <td>${/^https:\/\//i.test(m.pr_url || '') ? `<a href="${escapeHtml(m.pr_url)}" target="_blank" rel="noopener" style="color:var(--accent)">PR →</a>` : '—'}</td>
-        </tr>`).join('');
+          <td>${escapeHtml(teamStr(m.goal))}${(typeof m.notes === 'string' && m.notes) ? `<div style="color:var(--text-muted);font-size:12px;margin-top:2px">${escapeHtml(m.notes)}</div>` : ''}</td>
+          <td>${(typeof m.outcome === 'string' && m.outcome) ? (OUTCOME_BADGE[m.outcome] || escapeHtml(m.outcome)) : '—'}</td>
+          <td>${(typeof m.pr_url === 'string' && /^https:\/\//i.test(m.pr_url)) ? `<a href="${escapeHtml(m.pr_url)}" target="_blank" rel="noopener" style="color:var(--accent)">PR →</a>` : '—'}</td>
+        </tr>`; }).join('');
 }
 
 // ── Reviews / testimonials ──────────────────────────────────────────────────
@@ -951,7 +996,7 @@ async function loadReviews() {
   catch (e) { error = e; }
 
   if (error || !data) {
-    const msg = (error && error.message) || 'Failed to load reviews.';
+    const msg = loadErrMsg(error, 'Failed to load reviews.');
     pendingTbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--accent)">${escapeHtml(msg)}</td></tr>`;
     decidedTbody.innerHTML = '';
     // Reset counters + truncation notice so stale values never read as current.
@@ -962,7 +1007,9 @@ async function loadReviews() {
     return;
   }
 
-  const rows = Array.isArray(data.rows) ? data.rows : [];
+  // Non-object rows cannot be classified/moderated; drop them here
+  // (parity with unknown status) instead of throwing in rows.filter.
+  const rows = (Array.isArray(data.rows) ? data.rows : []).filter(r => r && typeof r === 'object');
   const counts = data.counts || {};
 
   // Server caps rows (submitted queue first); say so instead of
@@ -975,36 +1022,44 @@ async function loadReviews() {
     truncEl.style.display = 'none';
   }
 
-  document.getElementById('rev-requested').textContent = fmt(counts.requested);
-  document.getElementById('rev-submitted').textContent = fmt(counts.submitted);
-  document.getElementById('rev-approved').textContent  = fmt(counts.approved);
-  document.getElementById('rev-total').textContent      = fmt(counts.total);
+  document.getElementById('rev-requested').textContent = fmtCount(counts.requested);
+  document.getElementById('rev-submitted').textContent = fmtCount(counts.submitted);
+  document.getElementById('rev-approved').textContent  = fmtCount(counts.approved);
+  document.getElementById('rev-total').textContent      = fmtCount(counts.total);
 
   const pending = rows.filter(r => r.status === 'submitted');
   const decided = rows.filter(r => r.status === 'approved' || r.status === 'rejected' || r.status === 'published');
 
+  // String fields only: a non-string id/date/email/content/name is
+  // unknown ('—'/'anonymous'), never String()-coerced fake text, and
+  // a row without a real string id gets no moderation buttons.
+  const revStr = v => (typeof v === 'string' && v) ? v : '—';
+  const revDate = r => (typeof r.submitted_at === 'string' && r.submitted_at) ? r.submitted_at : revStr(r.requested_at);
+  const revName = r => (typeof r.display_name === 'string' && r.display_name) ? r.display_name : 'anonymous';
+  const revId = r => (typeof r.id === 'string' && r.id) ? r.id : '';
+
   pendingTbody.innerHTML = pending.length === 0
     ? '<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--text-muted)">Nothing waiting on you right now.</td></tr>'
     : pending.map(r => `
-        <tr id="rev-row-${escapeHtml(r.id)}">
-          <td class="num" style="color:var(--text-muted)">${escapeHtml(r.submitted_at || r.requested_at)}</td>
-          <td>${escapeHtml(r.email)}</td>
-          <td style="max-width:360px">${escapeHtml(r.content)}</td>
-          <td>${r.consent ? escapeHtml(r.display_name || 'anonymous') : '<span style="color:var(--text-muted)">no consent given</span>'}</td>
-          <td style="white-space:nowrap">
-            <button class="adj-btn" onclick="moderateReview('${escapeHtml(r.id)}', true)" style="font-size:12px;margin-right:6px">Approve</button>
-            <button class="adj-btn" onclick="moderateReview('${escapeHtml(r.id)}', false)" style="font-size:12px">Reject</button>
-          </td>
+        <tr id="rev-row-${escapeHtml(revId(r))}">
+          <td class="num" style="color:var(--text-muted)">${escapeHtml(revDate(r))}</td>
+          <td>${escapeHtml(revStr(r.email))}</td>
+          <td style="max-width:360px">${escapeHtml(revStr(r.content))}</td>
+          <td>${r.consent ? escapeHtml(revName(r)) : '<span style="color:var(--text-muted)">no consent given</span>'}</td>
+          <td style="white-space:nowrap">${revId(r) ? `
+            <button class="adj-btn" onclick="moderateReview('${escapeHtml(revId(r))}', true)" style="font-size:12px;margin-right:6px">Approve</button>
+            <button class="adj-btn" onclick="moderateReview('${escapeHtml(revId(r))}', false)" style="font-size:12px">Reject</button>
+          ` : '—'}</td>
         </tr>`).join('');
 
   decidedTbody.innerHTML = decided.length === 0
     ? '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted)">No decisions made yet.</td></tr>'
     : decided.map(r => `
         <tr>
-          <td class="num" style="color:var(--text-muted)">${escapeHtml(r.submitted_at || r.requested_at)}</td>
-          <td>${escapeHtml(r.email)}</td>
-          <td style="max-width:360px">${escapeHtml(r.content)}</td>
-          <td>${r.consent ? escapeHtml(r.display_name || 'anonymous') : '<span style="color:var(--text-muted)">no consent given</span>'}</td>
+          <td class="num" style="color:var(--text-muted)">${escapeHtml(revDate(r))}</td>
+          <td>${escapeHtml(revStr(r.email))}</td>
+          <td style="max-width:360px">${escapeHtml(revStr(r.content))}</td>
+          <td>${r.consent ? escapeHtml(revName(r)) : '<span style="color:var(--text-muted)">no consent given</span>'}</td>
           <td>${REVIEW_STATUS_BADGE[r.status] || escapeHtml(r.status)}</td>
         </tr>`).join('');
 }
@@ -1013,18 +1068,27 @@ async function moderateReview(id, approve) {
   const row = document.getElementById('rev-row-' + id);
   if (row && row.dataset.busy) return;
   if (row) { row.dataset.busy = '1'; row.style.opacity = '0.5'; }
-  let error, threw = false;
-  try { ({ error } = await sb.rpc('moderate_testimonial', { p_id: id, p_approve: approve })); }
+  let res, error, threw = false;
+  try { res = await sb.rpc('moderate_testimonial', { p_id: id, p_approve: approve }); }
   catch (e) { error = e; threw = true; }
+  // Success is only an object response with error === null (void RPC).
+  // A malformed resolution (non-object, missing error key, falsy
+  // non-null error) is unknown, never silent success.
+  if (!threw && (!res || typeof res !== 'object' || !('error' in res) ||
+      (res.error !== null && !res.error))) { threw = true; error = null; }
+  else if (!threw) error = res.error;
+  // Only a non-empty string message is shown; anything else is
+  // 'unknown error', never String()-coerced fake text.
+  const errMsg = e => (e && typeof e.message === 'string' && e.message) ? e.message : 'unknown error';
   if (threw) {
     // Unknown whether it applied; reload to re-read truth rather than
     // leaving the row stuck busy or inviting a blind retry.
-    alert('Could not confirm the update — it may or may not have applied. Reloading the list to check: ' + ((error && error.message) || 'unknown error'));
+    alert('Could not confirm the update — it may or may not have applied. Reloading the list to check: ' + errMsg(error));
     loadReviews();
     return;
   }
   if (error) {
-    alert('Could not update: ' + error.message);
+    alert('Could not update: ' + errMsg(error));
     if (row) { delete row.dataset.busy; row.style.opacity = '1'; }
     return;
   }
@@ -1032,17 +1096,32 @@ async function moderateReview(id, approve) {
 }
 
 // ── Sparklines ───────────────────────────────────────────────────────────────
+// Daily counts are known only as an array of unique-date rows with
+// finite non-negative integer counts; anything malformed is unknown
+// (null), never coerced, masked to 0, or summed into a settled total.
+function dailyCounts(data) {
+  if (!Array.isArray(data)) return null;
+  const map = {};
+  let total = 0;
+  for (const d of data) {
+    if (!d || typeof d.date !== 'string' || d.date in map) return null;
+    if (typeof d.count !== 'number' || !Number.isInteger(d.count) || d.count < 0) return null;
+    map[d.date] = d.count;
+    total += d.count;
+  }
+  return { map, total };
+}
 function drawSparkline(svgId, data, color) {
   const svg = document.getElementById(svgId);
   if (!svg) return;
   svg.innerHTML = '';
-  if (!data || data.length === 0) {
+  const daily = dailyCounts(data);
+  if (!daily || Object.keys(daily.map).length === 0) {
     svg.innerHTML = '<text x="200" y="60" text-anchor="middle" fill="#444" font-size="28">No data yet</text>';
     return;
   }
   const today = new Date(); today.setHours(0,0,0,0);
-  const map = {};
-  data.forEach(d => { map[d.date] = +d.count; });
+  const map = daily.map;
   const days = [];
   for (let i = 29; i >= 0; i--) {
     const d = new Date(today); d.setDate(d.getDate() - i);
@@ -1073,67 +1152,76 @@ function drawSparkline(svgId, data, color) {
 
 // ── Render stats ─────────────────────────────────────────────────────────────
 function renderSection(section, s) {
+  // Malformed stats shape is unknown, not a hang: a non-object payload
+  // or null/missing sub-objects normalize to {} so the fmt helpers
+  // disclose '—' instead of throwing before the loading screen hides.
+  const asObj = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  s = asObj(s);
+  s = { ...s, users: asObj(s.users), messages: asObj(s.messages),
+        credits: asObj(s.credits), drip: asObj(s.drip) };
   if (section === 'overview' || section === 'all') {
     // Row 1 KPIs
-    document.getElementById('kpi-users').textContent           = fmt(s.users.total);
-    document.getElementById('kpi-users-7d').textContent        = '+' + fmt(s.users.last_7d);
-    document.getElementById('kpi-users-30d').textContent       = '+' + fmt(s.users.last_30d);
-    document.getElementById('kpi-messages').textContent        = fmt(s.messages.total);
-    document.getElementById('kpi-messages-7d').textContent     = fmt(s.messages.last_7d);
-    document.getElementById('kpi-convos').textContent          = fmt(s.conversations);
-    document.getElementById('kpi-credits-consumed').textContent= fmt(s.credits.consumed);
-    document.getElementById('kpi-credits-issued').textContent  = fmt(s.credits.issued);
-    document.getElementById('kpi-credits-net').textContent     = fmt(s.credits.net);
-    document.getElementById('kpi-drip-welcome').textContent    = fmt(s.drip.welcome);
-    document.getElementById('kpi-drip-engagement').textContent = fmt(s.drip.engagement);
-    document.getElementById('kpi-drip-reengagement').textContent = fmt(s.drip.reengagement);
+    document.getElementById('kpi-users').textContent           = fmtCount(s.users.total);
+    document.getElementById('kpi-users-7d').textContent        = fmtCountPlus(s.users.last_7d);
+    document.getElementById('kpi-users-30d').textContent       = fmtCountPlus(s.users.last_30d);
+    document.getElementById('kpi-messages').textContent        = fmtCount(s.messages.total);
+    document.getElementById('kpi-messages-7d').textContent     = fmtCount(s.messages.last_7d);
+    document.getElementById('kpi-convos').textContent          = fmtCount(s.conversations);
+    document.getElementById('kpi-credits-consumed').textContent= fmtCount(s.credits.consumed);
+    document.getElementById('kpi-credits-issued').textContent  = fmtCount(s.credits.issued);
+    document.getElementById('kpi-credits-net').textContent     = fmtSigned(s.credits.net);
+    document.getElementById('kpi-drip-welcome').textContent    = fmtCount(s.drip.welcome);
+    document.getElementById('kpi-drip-engagement').textContent = fmtCount(s.drip.engagement);
+    document.getElementById('kpi-drip-reengagement').textContent = fmtCount(s.drip.reengagement);
     // Row 2 KPIs
-    document.getElementById('kpi-active-7d').textContent   = fmt(s.users.active_7d);
-    document.getElementById('kpi-paid-users').textContent  = fmt(s.users.paid);
-    document.getElementById('kpi-avg-msgs').textContent    = s.messages.avg_per_user ?? '—';
-    document.getElementById('kpi-revenue').textContent     = (s.revenue != null && Number.isFinite(Number(s.revenue))) ? '$' + Number(s.revenue).toFixed(0) : '—';
+    document.getElementById('kpi-active-7d').textContent   = fmtCount(s.users.active_7d);
+    document.getElementById('kpi-paid-users').textContent  = fmtCount(s.users.paid);
+    document.getElementById('kpi-avg-msgs').textContent    = fmtAvg(s.messages.avg_per_user);
+    document.getElementById('kpi-revenue').textContent     = fmtRevenue(s.revenue);
     // Sparklines
-    const totalSignups = (s.signups_by_day || []).reduce((a, d) => a + +d.count, 0);
-    const totalMsgs    = (s.messages_by_day || []).reduce((a, d) => a + +d.count, 0);
-    document.getElementById('chart-signups-total').textContent = `${totalSignups} signups in last 30 days`;
-    document.getElementById('chart-msgs-total').textContent    = `${totalMsgs} user messages in last 30 days`;
+    const signupsDaily = dailyCounts(s.signups_by_day);
+    const msgsDaily    = dailyCounts(s.messages_by_day);
+    document.getElementById('chart-signups-total').textContent = `${signupsDaily ? signupsDaily.total : '—'} signups in last 30 days`;
+    document.getElementById('chart-msgs-total').textContent    = `${msgsDaily ? msgsDaily.total : '—'} user messages in last 30 days`;
     drawSparkline('chart-signups',  s.signups_by_day,  '#ff4d00');
     drawSparkline('chart-messages', s.messages_by_day, '#22c55e');
     // Top users table
     const tbody = document.getElementById('users-tbody');
-    const users = s.top_users || [];
-    tbody.innerHTML = users.length === 0
+    const users = Array.isArray(s.top_users) ? s.top_users : null;
+    tbody.innerHTML = users === null
+      ? '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--accent)">Top users came back in an unexpected shape — reload to retry.</td></tr>'
+      : users.length === 0
       ? '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted)">No credit activity yet.</td></tr>'
-      : users.map((u, i) => `
+      : users.map((rawU, i) => { const u = asObj(rawU); return `
           <tr>
             <td class="num" style="color:var(--text-muted)">${i + 1}</td>
-            <td class="user-email">${escapeHtml(u.email || '—')}</td>
-            <td class="num" style="color:var(--text-muted)">${escapeHtml(u.joined || '—')}</td>
-            <td class="num">${fmt(u.messages)}</td>
-            <td><span class="badge badge-orange">${fmt(u.consumed)}</span></td>
-            <td class="num">${fmt(u.balance)}</td>
-          </tr>`).join('');
+            <td class="user-email">${escapeHtml(typeof u.email === 'string' && u.email ? u.email : '—')}</td>
+            <td class="num" style="color:var(--text-muted)">${escapeHtml(typeof u.joined === 'string' && u.joined ? u.joined : '—')}</td>
+            <td class="num">${fmtCount(u.messages)}</td>
+            <td><span class="badge badge-orange">${fmtCount(u.consumed)}</span></td>
+            <td class="num">${fmtSigned(u.balance)}</td>
+          </tr>`; }).join('');
   }
   if (section === 'drip' || section === 'all') {
     // Tri-state: missing/non-numeric drip counts are unknown (— with
     // empty bars), never 0; the welcome bar is full only when a real
     // positive welcome count exists.
-    const dripNum = v => (v != null && Number.isFinite(Number(v))) ? Number(v) : null;
+    const dripNum = v => (typeof v === 'number' && Number.isInteger(v) && v >= 0) ? v : null;
     const w = dripNum(s.drip.welcome), e = dripNum(s.drip.engagement), r = dripNum(s.drip.reengagement);
-    document.getElementById('funnel-welcome').textContent      = fmt(w);
-    document.getElementById('funnel-engagement').textContent   = fmt(e);
-    document.getElementById('funnel-reengagement').textContent = fmt(r);
+    document.getElementById('funnel-welcome').textContent      = fmtCount(w);
+    document.getElementById('funnel-engagement').textContent   = fmtCount(e);
+    document.getElementById('funnel-reengagement').textContent = fmtCount(r);
     document.getElementById('bar-welcome').style.width      = (w !== null && w > 0) ? '100%' : '0%';
     document.getElementById('bar-engagement').style.width   = (w !== null && w > 0 && e !== null) ? Math.round((e / w) * 100) + '%' : '0%';
     document.getElementById('bar-reengagement').style.width = (w !== null && w > 0 && r !== null) ? Math.round((r / w) * 100) + '%' : '0%';
   }
   if (section === 'credits' || section === 'all') {
-    document.getElementById('cr-issued').textContent   = fmt(s.credits.issued);
-    document.getElementById('cr-consumed').textContent = fmt(s.credits.consumed);
-    document.getElementById('cr-net').textContent      = fmt(s.credits.net);
-    document.getElementById('cr-revenue').textContent  = (s.revenue != null && Number.isFinite(Number(s.revenue))) ? '$' + Number(s.revenue).toFixed(0) : '—';
-    const issuedN = (s.credits.issued != null && Number.isFinite(Number(s.credits.issued))) ? Number(s.credits.issued) : null;
-    const consumedN = (s.credits.consumed != null && Number.isFinite(Number(s.credits.consumed))) ? Number(s.credits.consumed) : null;
+    document.getElementById('cr-issued').textContent   = fmtCount(s.credits.issued);
+    document.getElementById('cr-consumed').textContent = fmtCount(s.credits.consumed);
+    document.getElementById('cr-net').textContent      = fmtSigned(s.credits.net);
+    document.getElementById('cr-revenue').textContent  = fmtRevenue(s.revenue);
+    const issuedN = (typeof s.credits.issued === 'number' && Number.isInteger(s.credits.issued) && s.credits.issued >= 0) ? s.credits.issued : null;
+    const consumedN = (typeof s.credits.consumed === 'number' && Number.isInteger(s.credits.consumed) && s.credits.consumed >= 0) ? s.credits.consumed : null;
     if (issuedN !== null && consumedN !== null && issuedN + consumedN > 0) {
       document.getElementById('split-issued').style.flex   = issuedN;
       document.getElementById('split-consumed').style.flex = consumedN;
@@ -1150,7 +1238,7 @@ async function loadStats() {
   try { ({ data, error } = await sb.rpc('get_admin_stats')); }
   catch (e) { error = e; }
   if (error || !data) {
-    const msg = (error && error.message) || 'Failed to load stats.';
+    const msg = loadErrMsg(error, 'Failed to load stats.');
     document.getElementById('loading-screen').hidden = true;
     if (statsCache) {
       // Transient refresh failure: keep the working dashboard, flag
@@ -1199,25 +1287,27 @@ async function loadUsers() {
   } catch (e) { error = e; }
 
   if (error || !data) {
-    const msg = (error && error.message) || 'Failed to load users.';
+    const msg = loadErrMsg(error, 'Failed to load users.');
     tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--accent)">${escapeHtml(msg)}</td></tr>`;
     // Clear the count label so a stale total never reads as current.
     document.getElementById('user-count-label').textContent = '';
     return;
   }
 
-  // Malformed shape is unknown, not "no users": require the array and
-  // finite total/pages before rendering any empty/total claim.
+  // Malformed shape is unknown, not "no users": total is a count
+  // (non-negative integer) and pages a positive integer per the RPC
+  // contract — no Number() coercion, so a string/boolean/negative/
+  // fractional payload discloses instead of rendering as fact.
   if (!Array.isArray(data.users) ||
-      data.total == null || !Number.isFinite(Number(data.total)) ||
-      data.pages == null || !Number.isFinite(Number(data.pages))) {
+      !(typeof data.total === 'number' && Number.isInteger(data.total) && data.total >= 0) ||
+      !(typeof data.pages === 'number' && Number.isInteger(data.pages) && data.pages >= 1)) {
     tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--accent)">Users came back in an unexpected shape — reload to retry.</td></tr>';
     document.getElementById('user-count-label').textContent = '';
     return;
   }
   const users = data.users;
-  userPages = Math.max(1, Number(data.pages));
-  const total = Number(data.total);
+  userPages = data.pages;
+  const total = data.total;
   const countEl = document.getElementById('user-count-label');
   countEl.textContent = userSearch
     ? `${total.toLocaleString()} result${total !== 1 ? 's' : ''}`
@@ -1226,7 +1316,11 @@ async function loadUsers() {
   if (users.length === 0) {
     tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--text-muted)">No users found.</td></tr>';
   } else {
-    tbody.innerHTML = users.map((u, i) => {
+    tbody.innerHTML = users.map((rawU, i) => {
+      // Malformed row is unknown, not a crash or a dropped/renumbered
+      // user: normalize non-object rows to {} so they render in place
+      // with dashes, same as missing fields on a valid row.
+      const u = (rawU && typeof rawU === 'object' && !Array.isArray(rawU)) ? rawU : {};
       const rowNum = (userPage - 1) * 25 + i + 1;
       const provBadge = u.provider === 'github'
         ? '<span class="badge badge-green">github</span>'
@@ -1236,20 +1330,20 @@ async function loadUsers() {
       const paidBadge = u.is_paid
         ? '<span class="badge badge-orange">Paid</span>'
         : '<span style="color:var(--text-dim);font-size:12px">Free</span>';
-      const eid = u.user_id || '';
-      const email = (u.email || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-      const bal = fmt(u.credits_balance);
+      const eid = typeof u.user_id === 'string' ? u.user_id : '';
+      const email = (typeof u.email === 'string' ? u.email : '').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      const bal = fmtSigned(u.credits_balance);
       return `<tr>
         <td class="num" style="color:var(--text-dim)">${rowNum}</td>
-        <td class="user-email">${escapeHtml(u.email || '—')}</td>
-        <td class="num" style="color:var(--text-muted);font-size:12px">${escapeHtml(u.joined || '—')}</td>
+        <td class="user-email">${escapeHtml(typeof u.email === 'string' && u.email ? u.email : '—')}</td>
+        <td class="num" style="color:var(--text-muted);font-size:12px">${escapeHtml(typeof u.joined === 'string' && u.joined ? u.joined : '—')}</td>
         <td>${provBadge}</td>
-        <td class="num">${fmt(u.messages)}</td>
-        <td class="num">${fmt(u.conversations)}</td>
-        <td><span class="badge badge-orange">${fmt(u.credits_consumed)}</span></td>
-        <td class="num">${fmt(u.credits_balance)}</td>
+        <td class="num">${fmtCount(u.messages)}</td>
+        <td class="num">${fmtCount(u.conversations)}</td>
+        <td><span class="badge badge-orange">${fmtCount(u.credits_consumed)}</span></td>
+        <td class="num">${fmtSigned(u.credits_balance)}</td>
         <td>${paidBadge}</td>
-        <td class="num" style="color:var(--text-muted);font-size:12px">${escapeHtml(u.last_active || '—')}</td>
+        <td class="num" style="color:var(--text-muted);font-size:12px">${escapeHtml(typeof u.last_active === 'string' && u.last_active ? u.last_active : '—')}</td>
         <td><button class="adj-btn" onclick="openModal('${eid}','${email}','${bal}')">+ Credits</button></td>
       </tr>`;
     }).join('');
@@ -1337,15 +1431,15 @@ async function submitAdjust() {
     // A returned error means not applied; a throw means unknown —
     // the adjustment may have landed, so retrying could double it.
     msgEl.textContent = threw
-      ? `Request failed (${error.message || error}) — adjustment may or may not have applied. Check the balance before retrying.`
-      : error.message;
+      ? `Request failed (${loadErrMsg(error, 'unknown error')}) — adjustment may or may not have applied. Check the balance before retrying.`
+      : loadErrMsg(error, 'Adjustment failed.');
     btn.disabled = false; btn.textContent = 'Apply';
     return;
   }
 
   msgEl.style.color = 'var(--green)';
-  msgEl.textContent = data && data.new_balance != null
-    ? `Done! New balance: ${fmt(data.new_balance)}`
+  msgEl.textContent = data && data.new_balance != null && typeof data.new_balance === 'number' && Number.isInteger(data.new_balance)
+    ? `Done! New balance: ${fmtSigned(data.new_balance)}`
     : 'Done! Reloading list to confirm the new balance…';
   btn.textContent = 'Applied ✓';
   setTimeout(() => { closeModal(); loadUsers(); }, 1100);
@@ -1359,7 +1453,7 @@ async function init() {
     // login would loop; surface it instead.
     document.getElementById('loading-screen').hidden = true;
     document.getElementById('error-screen').hidden = false;
-    document.getElementById('error-msg').textContent = `Could not verify your session (${sessionError.message}). Reload to retry.`;
+    document.getElementById('error-msg').textContent = `Could not verify your session (${loadErrMsg(sessionError, 'unknown error')}). Reload to retry.`;
     return;
   }
   if (!session) {
@@ -1368,9 +1462,12 @@ async function init() {
   }
   const email = session.user?.email;
   if (email !== ADMIN_EMAIL) {
+    // Only a non-empty string is an identity; a malformed session shape
+    // must not render "signed in as undefined/[object Object]/42".
+    const emailLabel = (typeof email === 'string' && email) ? email : 'an unknown account';
     document.getElementById('loading-screen').hidden = true;
     document.getElementById('error-screen').hidden = false;
-    document.getElementById('error-msg').textContent = `This page is restricted. You're signed in as ${email}.`;
+    document.getElementById('error-msg').textContent = `This page is restricted. You're signed in as ${emailLabel}.`;
     return;
   }
   document.getElementById('sidebar-email').textContent = email;
@@ -1380,7 +1477,7 @@ async function init() {
 init().catch(err => {
   document.getElementById('loading-screen').hidden = true;
   document.getElementById('error-screen').hidden = false;
-  document.getElementById('error-msg').textContent = `Failed to load admin (${(err && err.message) || err}). Reload to retry.`;
+  document.getElementById('error-msg').textContent = `Failed to load admin (${loadErrMsg(err, 'unknown error')}). Reload to retry.`;
 });
 </script>
 </body>

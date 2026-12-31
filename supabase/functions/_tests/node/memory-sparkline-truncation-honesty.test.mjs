@@ -22,11 +22,11 @@ await t("exact-count, desc order, sentinel limit", () => {
   assert.match(src, /var rows=gr\.data\.slice\(0,SPARK_LIMIT\);/);
 });
 await t("error or non-array data is unknown, not no activity", () => {
-  assert.match(src, /if\(gr\.error\|\|!Array\.isArray\(gr\.data\)\)\{ \$\('memSparkEmpty'\)\.textContent="couldn't load memory activity"; return; \}/);
+  assert.match(src, /if\(!gr\|\|gr\.error\|\|!Array\.isArray\(gr\.data\)\)\{ \$\('memSparkEmpty'\)\.textContent="couldn't load memory activity"; return; \}/); // 0106: nullish guard
   assert.match(src, /if\(!rows\.length&&sparkTotal>0\)\{ \$\('memSparkEmpty'\)\.textContent="couldn't load memory activity"; return; \}/);
 });
 await t("exact count is truncation authority", () => {
-  assert.match(src, /var sparkTotal=\(typeof gr\.count==='number'\)\?gr\.count:null;/);
+  assert.match(src, /var sparkTotal=statCount\(gr\);/); // 0106: validated total
   assert.match(src, /var sparkTruncated=\(sparkTotal!==null&&sparkTotal>rows\.length\);/);
 });
 await t("label branches: truncated disclosed, complete exact, unknown unclaimed", () => {

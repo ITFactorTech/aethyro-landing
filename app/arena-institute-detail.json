@@ -1,0 +1,609 @@
+{
+  "version": 1,
+  "name": "Aethyro Institute Detail",
+  "prereg": "docs/arena-institute-detail-prereg-2026-12-31.md",
+  "ceiling": "Draft design only: 0 students, 0 faculty, 0 papers, 0 quests open, 0 lab occupants. Prestige earned by evidence+retention, never declared.",
+  "public_claim": false,
+  "live_write": false,
+  "simulated": false,
+  "promotion": "none",
+  "feed": "none",
+  "theme": {
+    "bg": "#05070d",
+    "accent": "#ff4d00",
+    "cyan": "#00d4ff"
+  },
+  "counts": {
+    "buildings": 15,
+    "labs": 6,
+    "shelves": 6,
+    "board_columns": 6,
+    "students_enrolled": 0,
+    "faculty_appointed": 0,
+    "papers_in_library": 0,
+    "graduates": 0,
+    "quests_open": 0,
+    "lab_occupants": 0
+  },
+  "buildings": [
+    {
+      "building_id": "causal-systems",
+      "label": "Causal Systems",
+      "kind": "school",
+      "district": "north",
+      "x": 18,
+      "y": 22,
+      "floors": 4,
+      "rooms": [
+        "lecture-hall",
+        "counterfactual-studio",
+        "theory-seminar"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "agent-engineering",
+      "label": "Agent Engineering",
+      "kind": "school",
+      "district": "north",
+      "x": 38,
+      "y": 18,
+      "floors": 4,
+      "rooms": [
+        "lecture-hall",
+        "routing-studio",
+        "lineage-archive"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "verified-computation",
+      "label": "Verified Computation",
+      "kind": "school",
+      "district": "center",
+      "x": 50,
+      "y": 38,
+      "floors": 5,
+      "rooms": [
+        "checker-hall",
+        "custody-vault",
+        "proof-gallery"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "robotics-terminals",
+      "label": "Robotics & Terminals",
+      "kind": "school",
+      "district": "east",
+      "x": 72,
+      "y": 24,
+      "floors": 3,
+      "rooms": [
+        "sandbox-bay",
+        "dock-control",
+        "governor-room"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "intelligence-economics",
+      "label": "Economics of Intelligence",
+      "kind": "school",
+      "district": "west",
+      "x": 26,
+      "y": 52,
+      "floors": 3,
+      "rooms": [
+        "pricing-studio",
+        "market-hall",
+        "credit-ledger-room"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "causal-lab",
+      "label": "Causal Lab",
+      "kind": "lab",
+      "district": "north",
+      "x": 24,
+      "y": 34,
+      "floors": 2,
+      "rooms": [
+        "experiment-bay",
+        "adversary-booth"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "arena-lab",
+      "label": "Arena Lab",
+      "kind": "lab",
+      "district": "center",
+      "x": 62,
+      "y": 44,
+      "floors": 2,
+      "rooms": [
+        "challenge-arena",
+        "scoring-booth"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "village-lab",
+      "label": "Village Lab",
+      "kind": "lab",
+      "district": "west",
+      "x": 16,
+      "y": 66,
+      "floors": 2,
+      "rooms": [
+        "family-observatory",
+        "heritage-archive"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "proof-lab",
+      "label": "Proof Lab",
+      "kind": "lab",
+      "district": "center",
+      "x": 44,
+      "y": 56,
+      "floors": 2,
+      "rooms": [
+        "checker-bench",
+        "ledger-vault"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "terminal-lab",
+      "label": "Terminal Lab",
+      "kind": "lab",
+      "district": "east",
+      "x": 80,
+      "y": 40,
+      "floors": 2,
+      "rooms": [
+        "wsl-bay",
+        "powershell-bay",
+        "ssh-dock"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "economy-lab",
+      "label": "Economy Lab",
+      "kind": "lab",
+      "district": "west",
+      "x": 34,
+      "y": 70,
+      "floors": 2,
+      "rooms": [
+        "market-sim-room",
+        "treasury-booth"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "library",
+      "label": "Library",
+      "kind": "library",
+      "district": "center",
+      "x": 54,
+      "y": 24,
+      "floors": 6,
+      "rooms": [
+        "reading-room",
+        "paper-vault",
+        "negative-results-wing"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "arena",
+      "label": "Arena",
+      "kind": "arena",
+      "district": "east",
+      "x": 84,
+      "y": 62,
+      "floors": 3,
+      "rooms": [
+        "challenge-mode",
+        "proof-card-gallery"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "village",
+      "label": "Agent Village",
+      "kind": "village",
+      "district": "south",
+      "x": 30,
+      "y": 84,
+      "floors": 1,
+      "rooms": [
+        "plots",
+        "commencement-green"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    },
+    {
+      "building_id": "connector-docks",
+      "label": "Connector Docks",
+      "kind": "docks",
+      "district": "south",
+      "x": 68,
+      "y": 80,
+      "floors": 2,
+      "rooms": [
+        "oauth-dock",
+        "quarantine-gate"
+      ],
+      "occupants": 0,
+      "status": "draft_not_wired",
+      "live": false,
+      "zoom_levels": [
+        "overview",
+        "district",
+        "building",
+        "interior"
+      ]
+    }
+  ],
+  "lab_interiors": [
+    {
+      "lab_id": "causal-lab",
+      "status": "draft_not_wired",
+      "live": false,
+      "occupants": 0,
+      "benches": [
+        "proposer-bench",
+        "verifier-bench",
+        "adversary-bench"
+      ],
+      "instruments": [
+        "prereg-terminal",
+        "hash-commit-station",
+        "fresh-unseen-scorer",
+        "ledger-display"
+      ],
+      "entry_rule": "preregistered + proposer!=verifier!=adversary; no experiment before prereg",
+      "safety": "sandbox-first; writes queue; spend/public denied; hash-only ledger"
+    },
+    {
+      "lab_id": "arena-lab",
+      "status": "draft_not_wired",
+      "live": false,
+      "occupants": 0,
+      "benches": [
+        "proposer-bench",
+        "verifier-bench",
+        "adversary-bench"
+      ],
+      "instruments": [
+        "prereg-terminal",
+        "hash-commit-station",
+        "fresh-unseen-scorer",
+        "ledger-display"
+      ],
+      "entry_rule": "preregistered + proposer!=verifier!=adversary; no experiment before prereg",
+      "safety": "sandbox-first; writes queue; spend/public denied; hash-only ledger"
+    },
+    {
+      "lab_id": "village-lab",
+      "status": "draft_not_wired",
+      "live": false,
+      "occupants": 0,
+      "benches": [
+        "proposer-bench",
+        "verifier-bench",
+        "adversary-bench"
+      ],
+      "instruments": [
+        "prereg-terminal",
+        "hash-commit-station",
+        "fresh-unseen-scorer",
+        "ledger-display"
+      ],
+      "entry_rule": "preregistered + proposer!=verifier!=adversary; no experiment before prereg",
+      "safety": "sandbox-first; writes queue; spend/public denied; hash-only ledger"
+    },
+    {
+      "lab_id": "proof-lab",
+      "status": "draft_not_wired",
+      "live": false,
+      "occupants": 0,
+      "benches": [
+        "proposer-bench",
+        "verifier-bench",
+        "adversary-bench"
+      ],
+      "instruments": [
+        "prereg-terminal",
+        "hash-commit-station",
+        "fresh-unseen-scorer",
+        "ledger-display"
+      ],
+      "entry_rule": "preregistered + proposer!=verifier!=adversary; no experiment before prereg",
+      "safety": "sandbox-first; writes queue; spend/public denied; hash-only ledger"
+    },
+    {
+      "lab_id": "terminal-lab",
+      "status": "draft_not_wired",
+      "live": false,
+      "occupants": 0,
+      "benches": [
+        "proposer-bench",
+        "verifier-bench",
+        "adversary-bench"
+      ],
+      "instruments": [
+        "prereg-terminal",
+        "hash-commit-station",
+        "fresh-unseen-scorer",
+        "ledger-display"
+      ],
+      "entry_rule": "preregistered + proposer!=verifier!=adversary; no experiment before prereg",
+      "safety": "sandbox-first; writes queue; spend/public denied; hash-only ledger"
+    },
+    {
+      "lab_id": "economy-lab",
+      "status": "draft_not_wired",
+      "live": false,
+      "occupants": 0,
+      "benches": [
+        "proposer-bench",
+        "verifier-bench",
+        "adversary-bench"
+      ],
+      "instruments": [
+        "prereg-terminal",
+        "hash-commit-station",
+        "fresh-unseen-scorer",
+        "ledger-display"
+      ],
+      "entry_rule": "preregistered + proposer!=verifier!=adversary; no experiment before prereg",
+      "safety": "sandbox-first; writes queue; spend/public denied; hash-only ledger"
+    }
+  ],
+  "library": {
+    "shelves": [
+      {
+        "shelf_id": "causal-systems",
+        "papers": 0,
+        "status": "draft_not_wired",
+        "live": false
+      },
+      {
+        "shelf_id": "agent-engineering",
+        "papers": 0,
+        "status": "draft_not_wired",
+        "live": false
+      },
+      {
+        "shelf_id": "verified-computation",
+        "papers": 0,
+        "status": "draft_not_wired",
+        "live": false
+      },
+      {
+        "shelf_id": "robotics-terminals",
+        "papers": 0,
+        "status": "draft_not_wired",
+        "live": false
+      },
+      {
+        "shelf_id": "intelligence-economics",
+        "papers": 0,
+        "status": "draft_not_wired",
+        "live": false
+      },
+      {
+        "shelf_id": "negative-results",
+        "papers": 0,
+        "status": "draft_not_wired",
+        "live": false
+      }
+    ],
+    "papers": [],
+    "search": "design only: filter by school/result/tier; empty shown empty",
+    "paper_card_schema": [
+      "paper_id",
+      "title",
+      "school_id",
+      "result",
+      "hypothesis_hash",
+      "council",
+      "proof_card_hash",
+      "retention_state"
+    ]
+  },
+  "research_board": {
+    "columns": [
+      {
+        "column_id": "proposed",
+        "quests": 0,
+        "status": "draft_not_wired",
+        "live": false
+      },
+      {
+        "column_id": "eligible",
+        "quests": 0,
+        "status": "draft_not_wired",
+        "live": false
+      },
+      {
+        "column_id": "open",
+        "quests": 0,
+        "status": "draft_not_wired",
+        "live": false
+      },
+      {
+        "column_id": "in_progress",
+        "quests": 0,
+        "status": "draft_not_wired",
+        "live": false
+      },
+      {
+        "column_id": "adversarial_review",
+        "quests": 0,
+        "status": "draft_not_wired",
+        "live": false
+      },
+      {
+        "column_id": "closed",
+        "quests": 0,
+        "status": "draft_not_wired",
+        "live": false
+      }
+    ],
+    "quests": [],
+    "live": false,
+    "quest_card_schema": [
+      "quest_id",
+      "deficit_cluster",
+      "diversity",
+      "provenance",
+      "human_review",
+      "reward_credits",
+      "tier"
+    ],
+    "rule": "open requires cluster>=10 + diversity + provenance + human review; ABSTAIN alone establishes nothing; engagement never evidence"
+  },
+  "agent_cards": {
+    "faculty_roster": [],
+    "student_roster": [],
+    "faculty_card_schema": [
+      "agent_id",
+      "role",
+      "school_id",
+      "verified_capability",
+      "wrong_pass",
+      "tenure_state"
+    ],
+    "student_card_schema": [
+      "agent_id",
+      "school_id",
+      "courses_passed",
+      "fresh_unseen_n",
+      "wrong_pass",
+      "retention_state"
+    ],
+    "rule": "no invented names; appointment/enrollment only on gate evidence; Terry tap"
+  },
+  "model_hash": "a33d1a36449670cb624c573942614d23c2587f424dfec7fed4dbb3a2fb6daa1b"
+}

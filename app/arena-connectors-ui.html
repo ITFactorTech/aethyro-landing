@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="robots" content="noindex,nofollow">
+<title>Verified Connectors — UI flow mock (draft)</title>
+<link rel="stylesheet" href="./arena-polish.css"/><style>body{background:#0b0e14;color:#e6e6e6;margin:0}.card{background:#11161f;border:1px solid #2a3242;border-radius:16px;padding:1.5rem;margin:1rem 0}button{background:#11161f;color:#7dd3fc;border:1px solid #2a3242}.muted{color:#9aa7ba}.badge{font-size:.8rem;font-weight:700;letter-spacing:.04em;color:#fbbf24;border:1px solid #f59e0b;border-radius:999px;padding:.15rem .6rem;vertical-align:middle}.status{font-weight:700}</style>
+<link rel="stylesheet" href="../holographic-theme.css"/></head><body><main class="wrap">
+<h1>Verified Connectors <span class="badge">DRAFT MOCK — not live</span></h1>
+<p class="muted">Link <strong>your own</strong> accounts. Read-only scopes first.
+Writes queue for your approval. Disconnect wipes your token. Every action is
+ledgered by hash. No real OAuth links on this mock page.</p>
+<div class="card" id="github"><h2>GitHub</h2>
+<p class="muted">Scopes: read:user, repo:status, read:org (read-only)</p>
+<p>Status: <span class="status" aria-live="polite">Not connected</span></p>
+<button onclick="toggle('github')">Connect GitHub</button></div>
+<div class="card" id="notion"><h2>Notion</h2>
+<p class="muted">Scopes: read content, read user info (read-only); you pick pages in Notion</p>
+<p>Status: <span class="status" aria-live="polite">Not connected</span></p>
+<button onclick="toggle('notion')">Connect Notion</button></div>
+<p class="muted">Approval queue: write actions appear here for your tap before anything runs.
+Ledger receipts: hash-only, linked per action.</p>
+<script>
+function toggle(id){var c=document.getElementById(id),s=c.querySelector('.status'),b=c.querySelector('button');
+var on=s.textContent.indexOf('Connected')===0;
+s.textContent=on?'Not connected (token wiped — mock)':'Connected (mock, read-only)';
+b.textContent=on?'Connect '+id:'Disconnect '+id;}
+</script></main><script src="../holographic-theme.js" defer></script></body></html>

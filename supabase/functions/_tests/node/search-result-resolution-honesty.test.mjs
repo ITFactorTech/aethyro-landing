@@ -22,7 +22,7 @@ t("genuine no-linked-conversation message preserved", () => {
   assert.match(seg, /if\(convId\)\{ loadConversation\(convId\); closeIntelPanel\(\); \}/);
 });
 t("doc-name lookup error/throw flags failure instead of collapsing", () => {
-  assert.match(seg, /if\(dn\.error\) docNamesFailed=true;/);
+  assert.match(seg, /if\(dn\.error\|\|!Array\.isArray\(dn\.data\)\) docNamesFailed=true;/);
   assert.match(seg, /\}catch\(e\)\{ docNamesFailed=true; \}/);
   assert.doesNotMatch(seg, /var dn=await supabase\.from\('user_documents'\)[^;]*;\s*\(dn\.data\|\|\[\]\)/);
 });

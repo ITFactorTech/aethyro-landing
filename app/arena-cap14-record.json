@@ -1,0 +1,136 @@
+{
+ "record": "arena.cap14.trigonometry_exact",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap14.trigonometry_exact",
+   "payload": {
+    "family": "arena.cap14.trigonometry_exact",
+    "threshold_ref": "prereg-2026-12-29-arena-cap14-trigonometry-build-a-quest-design#tcap",
+    "mechanism": "app/arena-cap14.js@sha256:1647fa78376dfac90d160049066bada321988a328741acc9c1b03152c65a56b0",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T20:35:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "c32b24a3e9a807533faf25bc72e803f418d6ce226dbbfeadcf72681a3785c66a",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap14.trigonometry_exact",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "338afecac7d340be348475e40f13e5e1825d768c8f682d7eb18d62d31688be7e",
+    "system": "arena-cap13@693225f8"
+   },
+   "timestamp": "2026-12-29T20:35:00-05:00",
+   "prev_hash": "c32b24a3e9a807533faf25bc72e803f418d6ce226dbbfeadcf72681a3785c66a",
+   "entry_hash": "7f111d4a497ed4f423c1f4067a9db5e03e39c2cc553454786e8b70739948f25f",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap14.trigonometry_exact",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "b26d579f3eeda50ac7833f1b2b8983aab861ef593a5f4e62a873c703a8157f48",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "4b52b49da287021b02af694609ed384357ea8f095a537d3c17257b91d5c0eb09",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive only"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "f7287ff03334bf1ee6da71637c50594debc5fb1cee42346098344482e1c120df",
+     "note": "fresh set; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T20:35:00-05:00",
+   "prev_hash": "7f111d4a497ed4f423c1f4067a9db5e03e39c2cc553454786e8b70739948f25f",
+   "entry_hash": "2035450d85e23f8d469fd325250e91dd00e0855cf4fdf77bf9634556ea3d2ade",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap14.trigonometry_exact",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T20:35:00-05:00",
+   "prev_hash": "2035450d85e23f8d469fd325250e91dd00e0855cf4fdf77bf9634556ea3d2ade",
+   "entry_hash": "3ba094d559e11525a9cc21a08b77c2d1ed922309a771d79ccac3ea39dab69a4e",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap14.trigonometry_exact",
+    "payload": {},
+    "timestamp": "2026-12-29T20:35:00-05:00",
+    "prev_hash": "3ba094d559e11525a9cc21a08b77c2d1ed922309a771d79ccac3ea39dab69a4e"
+   },
+   "payload_hash": "3d829dcec78db88f8a49f8b9b45e4d222737faa1ca9cdb1155c3f988cf6d21bc",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap14.trigonometry_exact",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap14.trigonometry_exact",
+  "threshold_ref": "prereg-2026-12-29-arena-cap14-trigonometry-build-a-quest-design#tcap",
+  "mechanism": "app/arena-cap14.js@sha256:1647fa78376dfac90d160049066bada321988a328741acc9c1b03152c65a56b0"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

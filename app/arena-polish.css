@@ -1,0 +1,43 @@
+/* Aethyro Arena draft polish — theme colors exactly as existing palette:
+   bg #0b0e14, surface #11161f, border #2a3242, text #e6e6e6,
+   muted #9aa7ba, accent #7dd3fc, amber #f59e0b / #fbbf24. No new colors. */
+:root{
+  --arena-bg:#0b0e14; --arena-surface:#11161f; --arena-border:#2a3242;
+  --arena-text:#e6e6e6; --arena-muted:#9aa7ba; --arena-accent:#7dd3fc;
+  --arena-amber:#f59e0b; --arena-amber-soft:#fbbf24;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.6; letter-spacing:.01em;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+h1{font-size:clamp(1.75rem,4vw,2.4rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 .75rem}
+h2{font-size:1.25rem;line-height:1.3;letter-spacing:-.01em;margin:1.5rem 0 .5rem}
+h3{font-size:1.05rem;line-height:1.35;margin:1.25rem 0 .4rem}
+p{margin:.6rem 0;max-width:72ch}
+a{color:var(--arena-accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.card,.surface,article,section{
+  border-radius:16px;
+}
+button,input,textarea,select{
+  font:inherit; min-height:44px; /* accessible touch target */
+  border-radius:10px;
+}
+button{cursor:pointer;padding:.6rem 1.1rem;font-weight:600}
+button:hover{border-color:var(--arena-accent)}
+:focus-visible{outline:3px solid var(--arena-accent);outline-offset:2px}
+::selection{background:var(--arena-accent);color:var(--arena-bg)}
+main,.wrap{max-width:860px;margin:0 auto;padding:2.5rem 1.25rem}
+footer{color:var(--arena-muted);font-size:.875rem;line-height:1.55}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;overflow-wrap:anywhere}
+@media (max-width:640px){
+  main,.wrap{padding:1.5rem 1rem}
+  h1{font-size:1.6rem}
+  button{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}

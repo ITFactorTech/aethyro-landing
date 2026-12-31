@@ -1,0 +1,136 @@
+{
+ "record": "arena.cap16.complex_numbers",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap16.complex_numbers",
+   "payload": {
+    "family": "arena.cap16.complex_numbers",
+    "threshold_ref": "prereg-2026-12-29-arena-cap16-complex-numbers-adversarial-council-design#tcap",
+    "mechanism": "app/arena-cap16.js@sha256:2f391754d9e86926c986ca7ec33abc3b3a6aa21b2c52bcdd6f0fe3fb51c85ff7",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T20:39:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "6e44faa6144d6ed317fd657d53ad6e01de08e5698e140f5d3cb90bcea03ccb07",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap16.complex_numbers",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "67e813ddc602713d23373c237b83edba95fbd163579c1bfde964ab1bf0988542",
+    "system": "arena-cap15@5ac768b0"
+   },
+   "timestamp": "2026-12-29T20:39:00-05:00",
+   "prev_hash": "6e44faa6144d6ed317fd657d53ad6e01de08e5698e140f5d3cb90bcea03ccb07",
+   "entry_hash": "5a61350bc8979f95a0b309673a92d89687097c5bf125cae7e6a91801d29b1253",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap16.complex_numbers",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "e8a5c91e34c91d5a79bfac5ee823c2abe7c23ec3ffdef73a26b5aae0877f8a44",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "1613103941cc2252d84434ff3425d3022238eb2345cbc2efdb5c1ee61c1e94f2",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive only"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "7c5f2f0afb10e4fdb4aa4715331f479d2efb4155ef3ee346e1a285937da3ace2",
+     "note": "fresh set; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T20:39:00-05:00",
+   "prev_hash": "5a61350bc8979f95a0b309673a92d89687097c5bf125cae7e6a91801d29b1253",
+   "entry_hash": "401f7150f987d126ea682bea5b329cf9a189fe63b14655e9de737eea6eb5cce4",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap16.complex_numbers",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T20:39:00-05:00",
+   "prev_hash": "401f7150f987d126ea682bea5b329cf9a189fe63b14655e9de737eea6eb5cce4",
+   "entry_hash": "c206946dfd40e9294511fae112b55ffbe615f7a3b1f5e3b2ca9f514c42821a64",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap16.complex_numbers",
+    "payload": {},
+    "timestamp": "2026-12-29T20:39:00-05:00",
+    "prev_hash": "c206946dfd40e9294511fae112b55ffbe615f7a3b1f5e3b2ca9f514c42821a64"
+   },
+   "payload_hash": "8da17dad3ef6e8cf932d349af14fb90c629896a9335521823bb03eb1c7fff4a5",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap16.complex_numbers",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap16.complex_numbers",
+  "threshold_ref": "prereg-2026-12-29-arena-cap16-complex-numbers-adversarial-council-design#tcap",
+  "mechanism": "app/arena-cap16.js@sha256:2f391754d9e86926c986ca7ec33abc3b3a6aa21b2c52bcdd6f0fe3fb51c85ff7"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

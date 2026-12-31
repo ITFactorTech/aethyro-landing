@@ -1,0 +1,115 @@
+{
+ "index_version": 1,
+ "name": "arena-draft-index",
+ "prereg": "docs/arena-index-prereg-2026-12-30.md",
+ "ceiling": "Index of local drafts only: not public, not evidence, not general intelligence. Pilot-tier surfaces (author-generated templates, bounded families) and the one promotion-tier surface (promo1, Terry-held seed custody, retention pending, promotion none) stay separate; this page merges no tiers and promotes nothing. Public launch and wording require Terry's approval.",
+ "public_claim": false,
+ "live_write": false,
+ "promotion": "none",
+ "facts": {
+  "registry": {
+   "total": 47,
+   "pilot": 46,
+   "promotion": 1,
+   "hash": "6c31cd6442c6f05c20e57a6699b90a0c1de542bf04ca6b9a58ff97f2f90ae6f8"
+  },
+  "proof_cards": {
+   "count": 46
+  },
+  "village": {
+   "total": 47,
+   "pilot": 46,
+   "promotion": 1,
+   "agents": 0,
+   "activity_events": 0,
+   "queue": "not_wired"
+  },
+  "seasons": {
+   "synthetic": true
+  },
+  "promo1": {
+   "tier": "promotion",
+   "capability_id": "arena.promo1.two_step_percent"
+  }
+ },
+ "entries": [
+  {
+   "id": "proof-cards",
+   "title": "Proof Cards",
+   "href": "./arena-proof-cards.html",
+   "kind": "proof_card",
+   "tier_label": "PILOT TIER ONLY — all 46 pilot cards rendered; the registry holds 46 pilot entries",
+   "ceiling": "Author-generated templates, solo developer/set-generator overlap, bounded families. Not promotion-tier evidence, not a public claim. Retention checkpoints pending.",
+   "public_claim": false,
+   "live_write": false,
+   "promotion": "none"
+  },
+  {
+   "id": "promo1-proof-card",
+   "title": "Promo1 Proof Card",
+   "href": "./arena-promo1-proof-card.html",
+   "kind": "proof_card",
+   "tier_label": "PROMOTION TIER — one bounded family (arena.promo1.two_step_percent), Terry-held seed custody, reveal verified against the pre-scoring commitment",
+   "ceiling": "That custody fact is the whole tier claim. Retention checkpoints pending, promotion: none, not public. Listed separately from pilot cards; the tiers do not blend.",
+   "public_claim": false,
+   "live_write": false,
+   "promotion": "none"
+  },
+  {
+   "id": "checker",
+   "title": "Challenge the Checker",
+   "href": "./arena.html",
+   "kind": "challenge",
+   "tier_label": "NO TIER — interactive checker demo, no capability claim",
+   "ceiling": "Recomputes a few supported claim shapes and abstains on everything else. A demo interaction is not evidence and scores nothing.",
+   "public_claim": false,
+   "live_write": false,
+   "promotion": "none"
+  },
+  {
+   "id": "challenge-mode",
+   "title": "Challenge Mode — quarantine intake",
+   "href": "./arena-challenge.html",
+   "kind": "challenge",
+   "tier_label": "NO TIER — quarantine intake draft, no verdict, no capability claim",
+   "ceiling": "Browser-local screening only: no network, no storage, live_write=false, raw submissions never stored. Nothing here answers, rejects, or learns from a challenge.",
+   "public_claim": false,
+   "live_write": false,
+   "promotion": "none"
+  },
+  {
+   "id": "agent-village",
+   "title": "Agent Village",
+   "href": "./arena-agent-village.html",
+   "kind": "village",
+   "tier_label": "MIXED TIERS, KEPT SEPARATE — 47 plots = 46 pilot + 1 promotion-tier (promo1)",
+   "ceiling": "Read-only projection of the skill registry. No agents, no activity, queue not_wired — empty is shown as empty. Not a society of agents, not autonomy.",
+   "public_claim": false,
+   "live_write": false,
+   "promotion": "none"
+  },
+  {
+   "id": "seasons",
+   "title": "Seasons + Leaderboard",
+   "href": "./arena-seasons.html",
+   "kind": "seasons",
+   "tier_label": "SYNTHETIC FIXTURE — no real participants, no real scoring",
+   "ceiling": "Rank orders verified receipts inside one synthetic season under frozen rules; engagement never scores and rank is not capability evidence. Pilot/promotion boards separate.",
+   "public_claim": false,
+   "live_write": false,
+   "promotion": "none"
+  },
+  {
+   "id": "skill-registry",
+   "title": "Verified Skill Registry (JSON)",
+   "href": "./arena-skill-registry.json",
+   "kind": "registry",
+   "tier_label": "MIXED TIERS, KEPT SEPARATE — 47 entries = 46 pilot + 1 promotion-tier (promo1)",
+   "ceiling": "\"Verified\" means record/mechanism hashes and ledger chains recomputed — integrity, not secrecy, not general intelligence, not promotion. Registry hash 6c31cd6442c6f05c20e57a6699b90a0c1de542bf04ca6b9a58ff97f2f90ae6f8.",
+   "public_claim": false,
+   "live_write": false,
+   "promotion": "none"
+  }
+ ],
+ "index_hash": "4a301b1b90973a3f33d09e26cbbee3a7b241013d247d5dafbec8f8724cdc812f"
+}

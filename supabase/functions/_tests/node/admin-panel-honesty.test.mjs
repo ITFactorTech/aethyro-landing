@@ -18,7 +18,7 @@ t("loadTeam: truncation disclosed, hidden on error/malformed", () => {
 t("loadTeam: malformed arrays = unknown, total tri-state", () => {
   assert.match(admin, /!Array\.isArray\(data\.missions\) \|\| !Array\.isArray\(data\.by_division\)/);
   assert.match(admin, /unexpected shape — reload to retry/);
-  assert.match(admin, /const total = \(data\.total != null && Number\.isFinite\(Number\(data\.total\)\)\) \? Number\(data\.total\) : null;/);
+  assert.match(admin, /const total = \(typeof data\.total === 'number' && Number\.isInteger\(data\.total\) && data\.total >= 0\) \? data\.total : null;/);
   assert.ok(!admin.includes("const total = data.total || 0;"));
   assert.ok(!admin.includes("Array.isArray(data.missions) ? data.missions : []"));
 });
@@ -32,11 +32,12 @@ t("loadUsers: error/malformed clears stale count, no false empty", () => {
   assert.match(admin, /No users found\./);
 });
 t("revenue tri-state in overview and credits, never unknown-as-$0", () => {
-  assert.equal((admin.match(/Number\.isFinite\(Number\(s\.revenue\)\)\) \? '\$' \+ Number\(s\.revenue\)\.toFixed\(0\) : '—'/g) || []).length, 2);
+  assert.equal((admin.match(/fmtRevenue\(s\.revenue\)/g) || []).length, 2);
+  assert.ok(!admin.includes("Number(s.revenue)"));
   assert.ok(!admin.includes("Number(s.revenue || 0)"));
 });
 t("drip funnel tri-state, welcome bar full only on real positive count", () => {
-  assert.match(admin, /const dripNum = v => \(v != null && Number\.isFinite\(Number\(v\)\)\) \? Number\(v\) : null;/);
+  assert.match(admin, /const dripNum = v => \(typeof v === 'number' && Number\.isInteger\(v\) && v >= 0\) \? v : null;/);
   assert.match(admin, /bar-welcome'\)\.style\.width      = \(w !== null && w > 0\) \? '100%' : '0%';/);
   assert.ok(!admin.includes("const w = s.drip.welcome || 0"));
   assert.ok(!admin.includes("Math.max(w, 1)"));

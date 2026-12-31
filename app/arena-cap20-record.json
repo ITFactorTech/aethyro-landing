@@ -1,0 +1,137 @@
+{
+ "record": "arena.cap20.linear_inequalities",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap20.linear_inequalities",
+   "payload": {
+    "family": "arena.cap20.linear_inequalities",
+    "threshold_ref": "prereg-2026-12-29-arena-compose4-cap20-inequalities#tcap",
+    "mechanism": "app/arena-cap20.js@sha256:97df5d56405134ceea35da5a09e4b2a3474c7cc91cffb2cde5567612159136bd",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T20:46:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "20de287625642e588efa7bfc5afbb107c419bcd85947a86560613706b9cdfd0e",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap20.linear_inequalities",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "cc0b199ef92c2d0b2802301214ea1fa828fe33fc93e98432b4b1f1c97ad85f99",
+    "system": "arena-compose4@636a7096"
+   },
+   "timestamp": "2026-12-29T20:46:00-05:00",
+   "prev_hash": "20de287625642e588efa7bfc5afbb107c419bcd85947a86560613706b9cdfd0e",
+   "entry_hash": "a0eb18a274b6cce411b9f53256b3868db251e9171631dc08a9f089dcecc26174",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap20.linear_inequalities",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 399,
+    "correct_pass": 399,
+    "wrong_pass": 0,
+    "abstained": 1,
+    "seed_hash": "6e2d815ea008a83a3cc3e010b8dd8c7559adee2d78cbfd570e79c7e301cafecb",
+    "generator_defect": "one off-by-one trap claimed k=31 outside scope lock [-30,30]; candidate correctly abstained; gate still all-possessed; result stands as earned, no rerun, set spent; future sets clamp trap to scope",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "ff5285a701b6c2eb9c6a9cc2e1cd12c8c8987ab58862a2d9afdf19cac89e5c2a",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive only"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "seed_hash": "570725dc4ecde188b6d1235cecab849990894bf399d59fe821d81c51dda21c67",
+     "note": "fresh set; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T20:46:00-05:00",
+   "prev_hash": "a0eb18a274b6cce411b9f53256b3868db251e9171631dc08a9f089dcecc26174",
+   "entry_hash": "fe79291ebe79ce899513ebb49fc2ebe8d119df4281f71585818a8ab26b58c293",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap20.linear_inequalities",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T20:46:00-05:00",
+   "prev_hash": "fe79291ebe79ce899513ebb49fc2ebe8d119df4281f71585818a8ab26b58c293",
+   "entry_hash": "a9d54becb0f803397d6baa124bf1cb4de887bc6a014f8e2b7783f1a684fb198f",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap20.linear_inequalities",
+    "payload": {},
+    "timestamp": "2026-12-29T20:46:00-05:00",
+    "prev_hash": "a9d54becb0f803397d6baa124bf1cb4de887bc6a014f8e2b7783f1a684fb198f"
+   },
+   "payload_hash": "9cf9bb264b11d4444af2bfa14d1c7ede83f5c3dfbaff9adf05bca5762419c78a",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap20.linear_inequalities",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap20.linear_inequalities",
+  "threshold_ref": "prereg-2026-12-29-arena-compose4-cap20-inequalities#tcap",
+  "mechanism": "app/arena-cap20.js@sha256:97df5d56405134ceea35da5a09e4b2a3474c7cc91cffb2cde5567612159136bd"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

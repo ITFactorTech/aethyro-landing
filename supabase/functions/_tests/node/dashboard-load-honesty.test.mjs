@@ -24,10 +24,10 @@ t("profile unknown: no auto-topup setup or cap controls rendered", () => {
   assert.match(d, /function renderSpendCap\(\)\{[\s\S]*?if\(!autoProf\)\{[\s\S]*?Could not load spend-cap status[\s\S]*?return;\s*\}/);
 });
 t("stats/history/referral/model-mix errors are not false zeros", () => {
-  assert.match(d, /\$\('convCount'\)\.textContent = \(!convRes\.error && convRes\.count != null\)/);
+  assert.match(d, /var convCountKnown = statCount\(convRes\);/); // 0236: gated, malformed unknown not false total
   assert.match(d, /lastMsgRes\.error \? "couldn't load activity" : 'No messages yet'/);
   assert.match(d, /Could not load credit history/);
-  assert.match(d, /\$\('refCount'\)\.textContent = \(!refEventsRes\.error/);
+  assert.match(d, /var refCountKnown = statCount\(refEventsRes\);/); // 0236 gated
   assert.match(d, /Could not load model mix/);
   assert.ok(!d.includes("var refCount   = (refEventsRes && refEventsRes.count != null) ? refEventsRes.count : 0;"));
 });

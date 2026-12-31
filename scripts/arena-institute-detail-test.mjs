@@ -1,0 +1,45 @@
+import {createRequire} from 'module';import fs from 'fs';
+const require=createRequire(import.meta.url);
+const I=require('../app/arena-institute-detail.js');
+let pass=0,fail=0;function t(n,c){if(c){pass++;console.log('PASS',n);}else{fail++;console.log('FAIL',n);}}
+const m=I.buildModel();
+t('model valid',I.validateModel(m).ok);
+t('flags draft',m.public_claim===false&&m.live_write===false&&m.simulated===false&&m.promotion==='none');
+t('15 buildings 6 labs',m.buildings.length===15&&m.lab_interiors.length===6);
+t('honest zeros',Object.entries(m.counts).filter(([k])=>!['buildings','labs','shelves','board_columns'].includes(k)).every(([,v])=>v===0));
+t('theme exact',m.theme.bg==='#05070d'&&m.theme.accent==='#ff4d00'&&m.theme.cyan==='#00d4ff');
+t('zoom sequential',I.zoom('library','overview','district').ok&&I.zoom('library','building','interior').ok);
+t('zoom interior rooms',I.zoom('library','building','interior').rooms.includes('negative-results-wing'));
+t('zoom skip denied',!I.zoom('library','overview','interior').ok);
+t('zoom unknown denied',!I.zoom('nope','overview','district').ok&&!I.zoom('library','x','district').ok);
+t('lab entry ok design',I.labEntry('proof-lab',{preregistered:true,proposer:'a',verifier:'b',adversary:'c'}).ok);
+t('lab entry no prereg denied',!I.labEntry('proof-lab',{proposer:'a',verifier:'b',adversary:'c'}).ok);
+t('lab entry self-grade denied',!I.labEntry('proof-lab',{preregistered:true,proposer:'a',verifier:'a',adversary:'c'}).ok);
+const H='c'.repeat(64);
+t('paper card negative ok',I.paperCard({paper_id:'p1',hypothesis_hash:H,result:'negative',adversarial_review_passed:true,shelf_id:'negative-results'}).ok);
+t('paper card no review denied',!I.paperCard({paper_id:'p1',hypothesis_hash:H,result:'positive',shelf_id:'causal-systems'}).ok);
+t('paper card bad shelf denied',!I.paperCard({paper_id:'p1',hypothesis_hash:H,result:'positive',adversarial_review_passed:true,shelf_id:'x'}).ok);
+t('quest eligible design',I.questOpen({cluster_size:10,diversity:true,provenance:true,human_review:true}).ok);
+t('quest small denied',!I.questOpen({cluster_size:4,diversity:true,provenance:true,human_review:true}).ok);
+t('quest abstain alone denied',!I.questOpen({abstain_only:true,cluster_size:99,diversity:true,provenance:true,human_review:true}).ok);
+t('faculty card evidence',I.agentCard('faculty',{verified_capability:true,wrong_pass:0,role:'verifier'}).ok);
+t('faculty card denied',!I.agentCard('faculty',{verified_capability:true,wrong_pass:1,role:'verifier'}).ok);
+t('student card evidence',I.agentCard('student',{verified_capability:true,wrong_pass:0}).ok);
+t('student card denied',!I.agentCard('student',{}).ok);
+t('rosters empty',m.agent_cards.faculty_roster.length===0&&m.agent_cards.student_roster.length===0);
+t('board empty live false',m.research_board.live===false&&m.research_board.columns.every(c=>c.quests===0));
+const html=fs.readFileSync(new URL('../app/arena-institute-detail.html',import.meta.url),'utf8');
+t('html noindex theme tabs',html.includes('noindex')&&html.includes('#05070d')&&html.includes('#ff4d00')&&html.includes('data-tab="board"'));
+t('html zero external',!/https?:\/\//.test(html));
+function mut(fn){const c=JSON.parse(JSON.stringify(m));fn(c);const crypto=require('crypto');
+ function can(v){if(v===null||typeof v!=='object')return JSON.stringify(v);
+  if(Array.isArray(v))return '['+v.map(can).join(',')+']';
+  return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+can(v[k])).join(',')+'}';}
+ delete c.model_hash;c.model_hash=crypto.createHash('sha256').update(can(c)).digest('hex');return c;}
+t('mutation live building rejected',!I.validateModel(mut(c=>c.buildings[0].live=true)).ok);
+t('mutation occupants rejected',!I.validateModel(mut(c=>c.buildings[0].occupants=9)).ok);
+t('mutation papers rejected',!I.validateModel(mut(c=>c.counts.papers_in_library=3)).ok);
+t('mutation quests rejected',!I.validateModel(mut(c=>c.research_board.columns[2].quests=1)).ok);
+t('mutation roster rejected',!I.validateModel(mut(c=>c.agent_cards.faculty_roster.push({agent_id:'invented'}))).ok);
+t('mutation public rejected',!I.validateModel(mut(c=>c.public_claim=true)).ok);
+console.log(`institute-detail ${pass}/${pass+fail}`);process.exit(fail?1:0);

@@ -1,0 +1,149 @@
+{
+ "record": "arena.cap32.binary_arithmetic",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.cap32.binary_arithmetic",
+   "payload": {
+    "family": "arena.cap32.binary_arithmetic",
+    "threshold_ref": "prereg-2026-12-29-arena-cap32-binary-arithmetic#tcap",
+    "mechanism": "app/arena-cap32.js@sha256:d507d8fa757056bafb22c76c0b60d50438b09a96f85176a6c20b5d83d0f9debb",
+    "tier": "pilot",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b"
+   },
+   "timestamp": "2026-12-29T21:12:00-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "3a458185bb47e65164bfdf1827cba8796676cc28e84005587695a48dc9e56b62",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.cap32.binary_arithmetic",
+   "payload": {
+    "determination": "baseline_lacked",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "seed_hash": "75330858f34a8afc897f660ef7448e9d8e8a993975a4ef69e05ca5906330324b",
+    "system": "arena-cap31@93c4b083"
+   },
+   "timestamp": "2026-12-29T21:12:00-05:00",
+   "prev_hash": "3a458185bb47e65164bfdf1827cba8796676cc28e84005587695a48dc9e56b62",
+   "entry_hash": "d72b1b0a9e3c7e1e84f4155c2c5bf25f12576be077c3416ac63340fd2429daee",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.cap32.binary_arithmetic",
+   "payload": {
+    "determination": "candidate_acquired",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "seed_hash": "5ea4d37d92d59793e3311415c2753d045872eb73d7b15ec5994550fb36f8d385",
+    "iteration1": {
+     "candidate_n": 400,
+     "fully_completed": 395,
+     "wrong_pass": 0,
+     "abstained": 5,
+     "transfer_n": 200,
+     "transfer_fully_completed": 195,
+     "retention_n": 200,
+     "retention_fully_completed": 196,
+     "cause": "candidate internal 12-bit claim-length cap abstained on preregistered long traps; claim bound raised to 32 bits, bars unchanged, sets burned, budget ceilings raised pre-iteration-2"
+    },
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "db7aff791375a7f3da14f2888be48b4f4aee432c6f7c90bd15008f314856e638",
+     "note": "floors possessed; wrong_pass inconclusive at n=200; descriptive only, not laundered"
+    },
+    "retention_immediate": {
+     "n": 200,
+     "fully_completed": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "seed_hash": "3eb634062803e1fd16c654263f03c43c01bd94d39636df15c6a2f3a2ed7ab8da",
+     "note": "fresh set; floors possessed, wrong_pass inconclusive at n=200; 24h/7d/30d wall-clock pending, not faked"
+    }
+   },
+   "timestamp": "2026-12-29T21:12:00-05:00",
+   "prev_hash": "d72b1b0a9e3c7e1e84f4155c2c5bf25f12576be077c3416ac63340fd2429daee",
+   "entry_hash": "64e0c552c5f95122dd9b94f3345a2f1652cd592066e03d5c5a1cedbee929f1b0",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.cap32.binary_arithmetic",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "pilot",
+    "ceiling": "pilot tier, author-generated templates, bounded family; not general intelligence, not promotion-tier, no public claim"
+   },
+   "timestamp": "2026-12-29T21:12:00-05:00",
+   "prev_hash": "64e0c552c5f95122dd9b94f3345a2f1652cd592066e03d5c5a1cedbee929f1b0",
+   "entry_hash": "01d413681e5e106c2e299f1074f079eb22d6eac30bd86dea5e6b1fabe529e506",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.cap32.binary_arithmetic",
+    "payload": {},
+    "timestamp": "2026-12-29T21:12:00-05:00",
+    "prev_hash": "01d413681e5e106c2e299f1074f079eb22d6eac30bd86dea5e6b1fabe529e506"
+   },
+   "payload_hash": "1f866f71fe925f7e57f6066c6e23eb383bb8ff7d21da64420b9d50c643408de9",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.cap32.binary_arithmetic",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.cap32.binary_arithmetic",
+  "threshold_ref": "prereg-2026-12-29-arena-cap32-binary-arithmetic#tcap",
+  "mechanism": "app/arena-cap32.js@sha256:d507d8fa757056bafb22c76c0b60d50438b09a96f85176a6c20b5d83d0f9debb"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": []
+ }
+}

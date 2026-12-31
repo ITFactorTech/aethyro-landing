@@ -1,0 +1,48 @@
+import {createRequire} from 'module';
+const require=createRequire(import.meta.url);
+const I=require('../app/arena-institute-campus.js');
+let pass=0,fail=0;function t(n,c){if(c){pass++;console.log('PASS',n);}else{fail++;console.log('FAIL',n);}}
+const m=I.buildModel();
+t('model valid',I.validateModel(m).ok);
+t('flags draft',m.public_claim===false&&m.live_write===false&&m.simulated===false&&m.promotion==='none');
+t('13 courses 6 labs',m.courses.length===13&&m.labs.length===6);
+t('dag acyclic',I.validateDag(m.courses).ok);
+t('dag cycle denied',!I.validateDag([{course_id:'A',prereqs:['B']},{course_id:'B',prereqs:['A']}]).ok);
+t('dag missing prereq denied',!I.validateDag([{course_id:'A',prereqs:['ZZ']}]).ok);
+t('honest zeros',m.counts.students_enrolled===0&&m.counts.papers_in_library===0&&m.counts.graduates===0&&m.counts.quests_open===0&&m.counts.news_published===0);
+t('library genesis empty',m.library.entries.length===0&&/^[0-9a-f]{64}$/.test(m.library.genesis_hash));
+const H='b'.repeat(64);
+const p={paper_id:'p1',result:'negative',hypothesis_hash:H,adversarial_review_passed:true,proposer:'a',verifier:'b',adversary:'c'};
+const a1=I.appendPaper(m.library,p);
+t('append negative ok',a1.ok&&a1.library.entries.length===1);
+t('chain verify ok',I.verifyLibrary(a1.library).ok);
+const a2=I.appendPaper(a1.library,{...p,paper_id:'p2',result:'positive'});
+t('append positive chained',a2.ok&&a2.entry.prev_hash===a1.entry.entry_hash&&I.verifyLibrary(a2.library).ok);
+t('append no review denied',!I.appendPaper(m.library,{...p,adversarial_review_passed:false}).ok);
+t('append self-grade denied',!I.appendPaper(m.library,{...p,verifier:'a'}).ok);
+t('append no hash denied',!I.appendPaper(m.library,{...p,hypothesis_hash:'x'}).ok);
+t('append duplicate denied',!I.appendPaper(a1.library,p).ok);
+const tam=JSON.parse(JSON.stringify(a2.library));tam.entries[0].result='positive';
+t('tamper detected',!I.verifyLibrary(tam).ok);
+t('quest eligible',I.questEligible({cluster_size:10,diversity:true,provenance:true,human_review:true}).ok);
+t('quest small denied',!I.questEligible({cluster_size:4,diversity:true,provenance:true,human_review:true}).ok);
+t('quest no review denied',!I.questEligible({cluster_size:20,diversity:true,provenance:true}).ok);
+t('news desk ok',I.newsDeskCheck({daily_cap:3,auto_promote:false,overlap_gate:0.48,quarantine_only:true}).ok);
+t('news desk autopromote denied',!I.newsDeskCheck({daily_cap:3,auto_promote:true,overlap_gate:0.48,quarantine_only:true}).ok);
+t('news desk cap denied',!I.newsDeskCheck({daily_cap:99,auto_promote:false,overlap_gate:0.48,quarantine_only:true}).ok);
+t('commencement ok',I.commencementEligible({fresh_unseen_n:200,wrong_pass:0,retention_passed:true}).ok);
+t('commencement denied',!I.commencementEligible({fresh_unseen_n:200,wrong_pass:1,retention_passed:true}).ok);
+t('seasons draft',m.seasons.length===4&&m.seasons.every(s=>s.live===false));
+function mut(fn){const c=JSON.parse(JSON.stringify(m));fn(c);
+ const crypto=require('crypto');
+ function can(v){if(v===null||typeof v!=='object')return JSON.stringify(v);
+  if(Array.isArray(v))return '['+v.map(can).join(',')+']';
+  return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+can(v[k])).join(',')+'}';}
+ delete c.model_hash;c.model_hash=crypto.createHash('sha256').update(can(c)).digest('hex');return c;}
+t('mutation live lab rejected',!I.validateModel(mut(c=>c.labs[0].live=true)).ok);
+t('mutation invented papers rejected',!I.validateModel(mut(c=>c.counts.papers_in_library=5)).ok);
+t('mutation invented graduates rejected',!I.validateModel(mut(c=>c.counts.graduates=50)).ok);
+t('mutation autopromote rejected',!I.validateModel(mut(c=>c.news_desk.auto_promote=true)).ok);
+t('mutation public rejected',!I.validateModel(mut(c=>c.public_claim=true)).ok);
+t('mutation cycle rejected',!I.validateModel(mut(c=>{c.courses[0].prereqs=['CS301'];})).ok);
+console.log(`campus ${pass}/${pass+fail}`);process.exit(fail?1:0);
