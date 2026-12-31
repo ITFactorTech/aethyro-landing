@@ -32,16 +32,16 @@ t('registry valid', registryLib.validateRegistry(reg).valid);
 const base = V.projectVillage(reg);
 const check = V.validateVillage(base, reg);
 t('village validates vs registry', check.valid, JSON.stringify(check.problems));
-t('47 plots', base.summary.total === 47 && base.plots.length === 47);
-t('46 pilot + 1 promotion', base.summary.by_tier.pilot === 46 && base.summary.by_tier.promotion === 1);
-t('kinds 41/5/1', base.summary.by_kind.cap === 41 && base.summary.by_kind.compose === 5 && base.summary.by_kind.promo === 1);
+t('51 plots', base.summary.total === 51 && base.plots.length === 51);
+t('46 pilot + 5 promotion', base.summary.by_tier.pilot === 46 && base.summary.by_tier.promotion === 5);
+t('kinds 41/5/5', base.summary.by_kind.cap === 41 && base.summary.by_kind.compose === 5 && base.summary.by_kind.promo === 5);
 t('no agents invented', Array.isArray(base.agents) && base.agents.length === 0);
 t('no activity', base.activity.live === false && base.activity.simulated === false &&
   base.activity.queue === 'not_wired' && base.activity.activity_events.length === 0);
 t('flags closed', base.public_claim === false && base.live_write === false && base.promotion === 'none');
 t('source hash pinned', base.source.registry_hash === reg.registry_hash);
 t('excluded carried, not plots', base.excluded.length === reg.excluded.length &&
-  !base.plots.some((p) => /promo2|capture-audit|custody-rehearsal/.test(p.capability_id)));
+  !base.plots.some((p) => /capture-audit|custody-rehearsal/.test(p.capability_id)));
 t('deterministic projection', V.canonical(V.projectVillage(reg)) === V.canonical(base));
 t('every plot field equals registry entry', base.plots.every((p) => {
   const e = reg.entries.find((x) => x.capability_id === p.capability_id);

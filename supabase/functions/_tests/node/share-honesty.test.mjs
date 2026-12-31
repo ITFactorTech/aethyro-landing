@@ -13,7 +13,7 @@ const share = src.slice(src.indexOf("$('shareBtn').addEventListener"),
 
 t("conversation id captured once, queries use it", () => {
   assert.match(share, /var convId=currentConvId;/);
-  assert.equal((share.match(/\.eq\('id',convId\)/g) || []).length, 2);
+  assert.equal((share.match(/\.eq\('id',convId\)/g) || []).length, 3);
   assert.ok(!share.includes(".eq('id',currentConvId)"));
 });
 t("select error fails before any mint, never conflated with no token", () => {
@@ -22,8 +22,8 @@ t("select error fails before any mint, never conflated with no token", () => {
   assert.ok(!share.includes("!existing.error &&"));
 });
 t("mint update verified with select, 0 rows fail", () => {
-  assert.match(share, /\.update\(\{share_token:token\}\)\.eq\('id',convId\)\.select\('share_token'\)/);
-  assert.ok(share.indexOf("if(!upd.data || !upd.data.length) throw") <
+  assert.match(share, /\.update\(\{share_token:token\}\)\.eq\('id',convId\)\.is\('share_token',null\)\.select\('share_token'\)/);
+  assert.ok(share.indexOf("share token update matched no conversation") <
             share.indexOf("var shareUrl="));
 });
 t("copied claim gated on clipboard success", () => {

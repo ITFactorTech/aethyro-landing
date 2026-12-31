@@ -19,15 +19,15 @@ const { reg: built, problems } = buildRegistry();
 ok(problems.length === 0, 'builder problems empty: ' + problems.join(','));
 const v = reg.validateRegistry(built);
 ok(v.valid, 'built registry valid: ' + v.problems.join(','));
-ok(built.summary.total === 47 && built.summary.by_tier.pilot === 46 &&
-   built.summary.by_tier.promotion === 1, '47 = 46 pilot + 1 promotion');
+ok(built.summary.total === 51 && built.summary.by_tier.pilot === 46 &&
+   built.summary.by_tier.promotion === 5, '51 = 46 pilot + 5 promotion');
 ok(built.summary.by_kind.cap === 41 && built.summary.by_kind.compose === 5 &&
-   built.summary.by_kind.promo === 1, '41 cap + 5 compose + 1 promo');
+   built.summary.by_kind.promo === 5, '41 cap + 5 compose + 5 promo');
 ok(built.entries.every((e) => e.promotion_state === 'none' && e.live_write === false &&
    e.public_claim === false && e.retention_status === 'pending'), 'none promoted/public/live, retention pending');
 ok(built.entries.every((e) => e.record.chain_recomputed_ok && e.mechanism.verified_current_file),
    'all chains + mechanism hashes recomputed OK');
-ok(new Set(built.entries.map((e) => e.capability_id)).size === 47, 'ids unique');
+ok(new Set(built.entries.map((e) => e.capability_id)).size === 51, 'ids unique');
 // Honest counts preserved, not rounded up to 400.
 const byId = Object.fromEntries(built.entries.map((e) => [e.capability_id, e]));
 ok(byId['arena.cap7.geometry'].candidate.counts.fully_completed === 398, 'cap7 398 kept');
@@ -39,8 +39,8 @@ const promo = byId['arena.promo1.two_step_percent'];
 ok(promo.evidence_tier === 'promotion' && promo.custody.reveal_verified &&
    promo.custody.seed_seen_by_mira === false && promo.custody.commitments_match, 'promo1 custody gates');
 ok(!/"seed"\s*:/.test(JSON.stringify(built)), 'no seed value in registry');
-ok(built.excluded.length === 6 && built.excluded.some((x) => x.file.includes('promo2')),
-   'excluded listed incl. unscored promo2');
+ok(built.excluded.length === 5 && !built.excluded.some((x) => x.file.includes('promo')),
+   'excluded listed, no promo excluded (promo1-5 scored)');
 // Committed file is byte-identical to a rebuild (deterministic).
 const committed = fs.readFileSync(fileURLToPath(new URL('../../../../app/arena-skill-registry.json', import.meta.url)), 'utf8');
 ok(committed === JSON.stringify(built, null, 1) + '\n', 'committed registry matches rebuild');

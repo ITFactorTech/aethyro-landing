@@ -5,20 +5,20 @@
  "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b",
  "generated_from": "existing capability ledger records only; no new scoring",
  "verified_means": "record file hashes, mechanism hashes, and ledger entry-hash chains recomputed at build time — integrity, not secrecy, not general intelligence, not promotion",
- "ceiling": "46 pilot entries: author-generated templates, bounded families, not promotion-tier, not public claims. 1 promotion entry (promo1): Terry-held seed custody claim for one bounded family, retention pending, promotion none. This registry adds no claim any record lacks.",
+ "ceiling": "46 pilot entries: author-generated templates, bounded families, not promotion-tier, not public claims. 5 promotion entries (promo1-promo5): Terry-held seed custody claims for bounded families, retention pending, promotion none. This registry adds no claim any record lacks.",
  "public_claim": false,
  "promotion": "none",
  "live_write": false,
  "summary": {
-  "total": 47,
+  "total": 51,
   "by_tier": {
    "pilot": 46,
-   "promotion": 1
+   "promotion": 5
   },
   "by_kind": {
    "cap": 41,
    "compose": 5,
-   "promo": 1
+   "promo": 5
   }
  },
  "excluded": [
@@ -41,10 +41,6 @@
   {
    "file": "app/arena-specificity-record.json",
    "reason": "specificity record, not a capability acquisition"
-  },
-  {
-   "file": "app/arena-promo2.js",
-   "reason": "promo2 preregistered and unscored; no record exists, awaiting Terry seed commitment"
   }
  ],
  "entries": [
@@ -3387,7 +3383,351 @@
    "disclosures": [
     "windows_entry_guard_defect: Frozen scorer entry guard import.meta.url === file://+argv[1] never matches on Windows paths; main block never ran in prior attempts, silent empty output, no tasks generated or scored. Terry ran a local wrapper importing frozen runScoring and verifying reveal via frozen custody before scoring. Frozen files/hashes unchanged (manifest verified OK on Terry machine; hashes re-verified locally)."
    ]
+  },
+  {
+   "capability_id": "arena.promo2.heterogeneous_bundle3",
+   "kind": "promo",
+   "evidence_tier": "promotion",
+   "tier_label": "PROMOTION TIER — Terry-held seed custody, reveal_verified against pre-scoring commitment; not public, promotion: none",
+   "outcome": "acquisition",
+   "claim_scope": "bounded_family_only",
+   "public_claim": false,
+   "live_write": false,
+   "promotion_state": "none",
+   "retention_status": "pending",
+   "threshold_ref": "prereg-2026-12-30-arena-promo2-heterogeneous-bundle#tcap",
+   "ceiling": "promotion-tier custody claim, bounded deterministic family arena.promo2.heterogeneous_bundle3; not general intelligence, no public claim, no live promotion",
+   "mechanism": {
+    "path": "app/arena-promo2.js",
+    "sha256": "5feaa51587053d591eacc757126b790d1e3f31cc9169381d3fac26269e0f8405",
+    "verified_current_file": true
+   },
+   "record": {
+    "path": "app/arena-promo2-record.json",
+    "file_sha256": "88320b0ce49c5c7d6131f866c302bd0d2d7de3d4024265cd5130a4e6384dd071",
+    "ledger_head_hash": "7785a240fb73d3e026ac96704d2f39409d2ccba9c704cf6f2b31058acfa35cdd",
+    "events": 4,
+    "chain_recomputed_ok": true
+   },
+   "receipts": {
+    "record": "app/arena-promo2-record.json",
+    "mechanism": "app/arena-promo2.js"
+   },
+   "negative_control_rejected": true,
+   "baseline": {
+    "determination": "baseline_lacked",
+    "system": "arena-cap41",
+    "counts": {
+     "n": 400,
+     "fully_completed": 0,
+     "correct_pass": 0,
+     "wrong_pass": 0,
+     "abstained": 400
+    },
+    "set_hash": "e09e4d871f4e04d1452c82e9ec0b8a6bbd3e59c0c0346f770d9d55d1843b5a65"
+   },
+   "candidate": {
+    "determination": "candidate_acquired",
+    "counts": {
+     "n": 400,
+     "fully_completed": 400,
+     "correct_pass": 400,
+     "wrong_pass": 0,
+     "abstained": 0
+    },
+    "set_hash": "cc4ea6590ed0336c4b449e51fdc1f442862c79653fa357ecb1bdae1974c214f3",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "b94649c35f5ab8c997af8f1b9375b436fdf9e59802f1f96b8d928a4fbad1b83d",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    },
+    "retention_immediate": {
+     "form": "T0",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "1d7a895afa978a5ebde41b3a5ccad5d59c5e42181a6d87b5a30e894f87dbdf70",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    }
+   },
+   "custody": {
+    "option": "terry_held_seed",
+    "context": "arena.promo2.heterogeneous_bundle3:scoring-v1",
+    "seed_commitment": "ec4308cdc8dcea9eeaae8c25e6dae773acbe6f2a2fd194fb3722ce92a1e762cd",
+    "commitment_received": "2026-12-30T11:31:24-05:00",
+    "commitments_match": true,
+    "reveal_verified": true,
+    "seed_seen_by_mira": false,
+    "scoring_run": true,
+    "scoring_run_locally_by": "terry",
+    "scoring_timestamp": "2026-12-30T11:36:00-05:00"
+   }
+  },
+  {
+   "capability_id": "arena.promo3.learned_dependent_induction",
+   "kind": "promo",
+   "evidence_tier": "promotion",
+   "tier_label": "PROMOTION TIER — Terry-held seed custody, reveal_verified against pre-scoring commitment; not public, promotion: none",
+   "outcome": "acquisition",
+   "claim_scope": "bounded_family_only",
+   "public_claim": false,
+   "live_write": false,
+   "promotion_state": "none",
+   "retention_status": "pending",
+   "threshold_ref": "prereg-2026-12-30-arena-promo3-learned-dependent-induction#tcap",
+   "ceiling": "promotion-tier custody claim, bounded deterministic family arena.promo3.learned_dependent_induction; not general intelligence, no public claim, no live promotion",
+   "mechanism": {
+    "path": "app/arena-promo3.js",
+    "sha256": "26c8dd70bb0efd293acfd581172086a0dbc60c72b9a71954ac2a8b524311a8bd",
+    "verified_current_file": true
+   },
+   "record": {
+    "path": "app/arena-promo3-record.json",
+    "file_sha256": "eea47d43df02365c28be650091a648b40246aea3510d7cc9c9d6a994cf6f6dfb",
+    "ledger_head_hash": "ccb72ffc5485ff9fa69a12819ea3158dde12a3b6bf25508362f420bfc4bd3280",
+    "events": 4,
+    "chain_recomputed_ok": true
+   },
+   "receipts": {
+    "record": "app/arena-promo3-record.json",
+    "mechanism": "app/arena-promo3.js"
+   },
+   "negative_control_rejected": true,
+   "baseline": {
+    "determination": "baseline_lacked",
+    "system": "arena-promo2",
+    "counts": {
+     "n": 400,
+     "fully_completed": 0,
+     "correct_pass": 0,
+     "wrong_pass": 0,
+     "abstained": 400
+    },
+    "set_hash": "e13ac164c49c29b350f044986c26600694bcaa28c54efe45735da7a74f2b8def"
+   },
+   "candidate": {
+    "determination": "candidate_acquired",
+    "counts": {
+     "n": 400,
+     "fully_completed": 400,
+     "correct_pass": 400,
+     "wrong_pass": 0,
+     "abstained": 0
+    },
+    "set_hash": "cd004d0293fd26a3a114e186c89e1b3a5f43ee84784577c15e271c430aa8e5c4",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "a86a2dcbed2e7402acdb226a3ddc28923b80ee1df2dc1b316dfaab1b4530d8a7",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    },
+    "retention_immediate": {
+     "form": "T0",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "26ada1797357092f5d11cf453ca9398a1dd25276c7426bf3232bb2e17c8ef3aa",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    }
+   },
+   "custody": {
+    "option": "terry_held_seed",
+    "context": "arena.promo3.learned_dependent_induction:scoring-v1",
+    "seed_commitment": "65c8b7861ed3395cfdd54331082a25183320f2a710a8e0ec0fb29c13f3bbc7df",
+    "commitment_received": "2026-12-30T12:02:49-05:00",
+    "commitments_match": true,
+    "reveal_verified": true,
+    "seed_seen_by_mira": false,
+    "scoring_run": true,
+    "scoring_run_locally_by": "terry",
+    "scoring_timestamp": "2026-12-30T12:05:46-05:00"
+   }
+  },
+  {
+   "capability_id": "arena.promo4.routed_composed_bundle",
+   "kind": "promo",
+   "evidence_tier": "promotion",
+   "tier_label": "PROMOTION TIER — Terry-held seed custody, reveal_verified against pre-scoring commitment; not public, promotion: none",
+   "outcome": "acquisition",
+   "claim_scope": "bounded_family_only",
+   "public_claim": false,
+   "live_write": false,
+   "promotion_state": "none",
+   "retention_status": "pending",
+   "threshold_ref": "prereg-2026-12-30-arena-promo4-routed-composed-bundle#tcap",
+   "ceiling": "promotion-tier custody claim, bounded deterministic family arena.promo4.routed_composed_bundle; not general intelligence, no public claim, no live promotion",
+   "mechanism": {
+    "path": "app/arena-promo4.js",
+    "sha256": "3d690d1286464490b8ee8243a81ce45cb83bbd16ca6c8f3ec9c229c2a6d2edca",
+    "verified_current_file": true
+   },
+   "record": {
+    "path": "app/arena-promo4-record.json",
+    "file_sha256": "3fbe63fe1c8aa88de1b42f3626a961b7e8699b18b8b561df91990572e0695978",
+    "ledger_head_hash": "d37f9ebfb97a2719db5e506ce22844f2ad7c30d847d5c9841ab65b204194483e",
+    "events": 4,
+    "chain_recomputed_ok": true
+   },
+   "receipts": {
+    "record": "app/arena-promo4-record.json",
+    "mechanism": "app/arena-promo4.js"
+   },
+   "negative_control_rejected": true,
+   "baseline": {
+    "determination": "baseline_lacked",
+    "system": "arena-promo3",
+    "counts": {
+     "n": 400,
+     "fully_completed": 0,
+     "correct_pass": 0,
+     "wrong_pass": 0,
+     "abstained": 400
+    },
+    "set_hash": "18ef7068f68620a09bafa02c1ad6af69e25ba38d7b3c10312326a792a9ca70fa"
+   },
+   "candidate": {
+    "determination": "candidate_acquired",
+    "counts": {
+     "n": 400,
+     "fully_completed": 400,
+     "correct_pass": 400,
+     "wrong_pass": 0,
+     "abstained": 0
+    },
+    "set_hash": "71d981cc24eb21a7b88cbf2d733fdffbf5d5c0d86c7df7641d7ce411d2a47850",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "df6dc0226b9f7a5e0c58ab5e411bf2e55ec57fe13692999726b739a657eb87dc",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    },
+    "retention_immediate": {
+     "form": "T0",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "758f53b685cda38ef995c4a991ba856262fcdde9cc6a31865c12abb0069ab581",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    }
+   },
+   "custody": {
+    "option": "terry_held_seed",
+    "context": "arena.promo4.routed_composed_bundle:scoring-v1",
+    "seed_commitment": "9d1973b0c2dc0f654d5a41e1261fa879277eed518cff54f8f0b6eee8784fa1eb",
+    "commitment_received": "2026-12-30T18:42:53-05:00",
+    "commitments_match": true,
+    "reveal_verified": true,
+    "seed_seen_by_mira": false,
+    "scoring_run": true,
+    "scoring_run_locally_by": "terry",
+    "scoring_timestamp": "2026-12-30T18:47:22-05:00"
+   }
+  },
+  {
+   "capability_id": "arena.promo5.disjunctive_routed_bundle",
+   "kind": "promo",
+   "evidence_tier": "promotion",
+   "tier_label": "PROMOTION TIER — Terry-held seed custody, reveal_verified against pre-scoring commitment; not public, promotion: none",
+   "outcome": "acquisition",
+   "claim_scope": "bounded_family_only",
+   "public_claim": false,
+   "live_write": false,
+   "promotion_state": "none",
+   "retention_status": "pending",
+   "threshold_ref": "prereg-2026-12-31-arena-promo5-disjunctive-routed-bundle#tcap",
+   "ceiling": "promotion-tier custody claim, bounded deterministic family arena.promo5.disjunctive_routed_bundle; not general intelligence, no public claim, no live promotion",
+   "mechanism": {
+    "path": "app/arena-promo5.js",
+    "sha256": "8a948f89f8c9e55dba3893c52f4ae0cbcb2a3d7b6672fd595da7bc0d11f177e9",
+    "verified_current_file": true
+   },
+   "record": {
+    "path": "app/arena-promo5-record.json",
+    "file_sha256": "e73665169933f533de9d299c2c0dac84664f06d70321a1073bdc90d00b8a9116",
+    "ledger_head_hash": "a909ddcf112b06fffa22c355e59c9f7d6d69ebfa4bbb88cbfbad534f2b3acfa4",
+    "events": 4,
+    "chain_recomputed_ok": true
+   },
+   "receipts": {
+    "record": "app/arena-promo5-record.json",
+    "mechanism": "app/arena-promo5.js"
+   },
+   "negative_control_rejected": true,
+   "baseline": {
+    "determination": "baseline_lacked",
+    "system": "arena-promo4",
+    "counts": {
+     "n": 400,
+     "fully_completed": 0,
+     "correct_pass": 0,
+     "wrong_pass": 0,
+     "abstained": 400
+    },
+    "set_hash": "8efb527a4c05c68d2979a5d1080c0b09d5abb1d0543fcd6827def790861ed9b3"
+   },
+   "candidate": {
+    "determination": "candidate_acquired",
+    "counts": {
+     "n": 400,
+     "fully_completed": 400,
+     "correct_pass": 400,
+     "wrong_pass": 0,
+     "abstained": 0
+    },
+    "set_hash": "2ae31f1b5019c88a42f12e7f0dbb6e4c518a471f6f327baae1a1e6cd8a4838c7",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "24ce9acae759e125b59250e5e485510945f0f7a45507608de56461c7b5622b07",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    },
+    "retention_immediate": {
+     "form": "T0",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "8ce7e2d8a42da9edb808c2a1f5af6b660ded17973df9ffcdb581657998f5544a",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    }
+   },
+   "custody": {
+    "option": "terry_held_seed",
+    "context": "arena.promo5.disjunctive_routed_bundle:scoring-v1",
+    "seed_commitment": "06d9f5f727a10d0570198a3833e82ce6137b683de41af0ad072ca20ee535b8ad",
+    "commitment_received": "2026-12-31T17:26:42-05:00",
+    "commitments_match": true,
+    "reveal_verified": true,
+    "seed_seen_by_mira": false,
+    "scoring_run": true,
+    "scoring_run_locally_by": "terry",
+    "scoring_timestamp": "2026-12-31T17:30:02-05:00"
+   }
   }
  ],
- "registry_hash": "be06c110d73a808f30f85646e2d9994408b66f1a4595d8ef61069e455a6aa1f4"
+ "registry_hash": "5f20f14879d45188ae3a1bc2f148b4c4ed55c2ad13da97b6aba42d8f77e991dc"
 }

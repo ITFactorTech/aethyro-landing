@@ -42,15 +42,15 @@ t('catalog valid 39', catalogLib.validateCatalog().ok &&
   catalogLib.validateCatalog().count === 39);
 const check = W.validateWorld(base, sources);
 t('world validates vs all sources', check.valid, JSON.stringify(check.problems));
-t('47 buildings 46 pilot + 1 promotion', base.summary.buildings === 47 &&
-  base.summary.by_tier.pilot === 46 && base.summary.by_tier.promotion === 1);
-t('kinds 41/5/1', base.summary.by_kind.cap === 41 &&
-  base.summary.by_kind.compose === 5 && base.summary.by_kind.promo === 1);
-t('188 ledger events, 47 per type', base.summary.ledger_events === 188 &&
-  Object.values(base.live_state.event_types).every((n) => n === 47) &&
+t('51 buildings 46 pilot + 5 promotion', base.summary.buildings === 51 &&
+  base.summary.by_tier.pilot === 46 && base.summary.by_tier.promotion === 5);
+t('kinds 41/5/5', base.summary.by_kind.cap === 41 &&
+  base.summary.by_kind.compose === 5 && base.summary.by_kind.promo === 5);
+t('204 ledger events, 51 per type', base.summary.ledger_events === 204 &&
+  Object.values(base.live_state.event_types).every((n) => n === 51) &&
   Object.keys(base.live_state.event_types).length === 4);
-t('districts cap/compose/promo events 164/20/4',
-  base.districts.map((d) => d.counts.ledger_events).join('/') === '164/20/4');
+t('districts cap/compose/promo events 164/20/20',
+  base.districts.map((d) => d.counts.ledger_events).join('/') === '164/20/20');
 t('39 docks, 7 categories', base.summary.docks === 39 &&
   base.summary.dock_categories === 7);
 t('no feed/simulated/queue', base.live_state.feed === 'none' &&
@@ -78,10 +78,10 @@ t('visual formula spot checks', (() => {
     part.visual.height_units === 1 + Math.round(9 * 394 / 400) &&
     part.visual.lit_windows === Math.round(12 * 394 / 400);
 })());
-t('promo1 is the orange tower', (() => {
+t('promo1-promo5 are the orange towers', (() => {
   const p = base.buildings.filter((b) => b.visual.colour_class === 'promotion');
-  return p.length === 1 && p[0].capability_id === 'arena.promo1.two_step_percent' &&
-    p[0].district_id === 'promo';
+  return p.length === 5 && p.every((b) => b.district_id === 'promo') &&
+    p.some((b) => b.capability_id === 'arena.promo5.disjunctive_routed_bundle');
 })());
 t('excluded carried, not buildings', base.excluded.length === reg.excluded.length &&
   !base.buildings.some((b) => /capture-audit|custody-rehearsal/.test(b.capability_id)));
