@@ -4,8 +4,8 @@
  "prereg": "docs/arena-agent-village-prereg-2026-12-30.md",
  "source": {
   "registry": "app/arena-skill-registry.json",
-  "registry_hash": "5f20f14879d45188ae3a1bc2f148b4c4ed55c2ad13da97b6aba42d8f77e991dc",
-  "registry_entries": 51
+  "registry_hash": "f85311c81278a8e92ac5acf1fa19fba4b5df051f5c9ca90be25a99b617b351a5",
+  "registry_entries": 52
  },
  "ceiling": "Presentation projection of bounded-family records only: 46 pilot (author-generated templates, not promotion-tier, not public claims) + 1 promotion-tier custody entry (promo1, retention pending, promotion none). Not a society of agents, not autonomy, not general intelligence. Adds no claim any record lacks.",
  "public_claim": false,
@@ -20,15 +20,15 @@
   "note": "No live or simulated activity. No task queue is wired. Empty is shown as empty; plots below are records, not workers."
  },
  "summary": {
-  "total": 51,
+  "total": 52,
   "by_tier": {
    "pilot": 46,
-   "promotion": 5
+   "promotion": 6
   },
   "by_kind": {
    "cap": 41,
    "compose": 5,
-   "promo": 5
+   "promo": 6
   }
  },
  "plots": [
@@ -3439,6 +3439,76 @@
      "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
     }
    }
+  },
+  {
+   "capability_id": "arena.promo6.nested_grouped_bundle",
+   "kind": "promo",
+   "evidence_tier": "promotion",
+   "tier_label": "PROMOTION TIER — Terry-held seed custody, reveal_verified against pre-scoring commitment; not public, promotion: none",
+   "outcome": "acquisition",
+   "retention_status": "pending",
+   "promotion_state": "none",
+   "ceiling": "promotion-tier custody claim, bounded deterministic family arena.promo6.nested_grouped_bundle; not general intelligence, no public claim, no live promotion",
+   "threshold_ref": "prereg-2026-12-31-arena-promo6-nested-grouped-bundle#tcap",
+   "mechanism": {
+    "path": "app/arena-promo6.js",
+    "sha256": "2f6cfe0ad71508dafccf0dd27a6827215bc8e76f6c6feb63f1e4b698dc3aa485",
+    "verified_current_file": true
+   },
+   "record": {
+    "path": "app/arena-promo6-record.json",
+    "file_sha256": "be1d364325dd0c231c72624f9284945f17d83a8c599af56839776665648c777d",
+    "ledger_head_hash": "9a76326ef54e894493eac0e965d2e2dd706f7021c74ce2a5e8eebba6771ac265",
+    "events": 4,
+    "chain_recomputed_ok": true
+   },
+   "receipts": {
+    "record": "app/arena-promo6-record.json",
+    "mechanism": "app/arena-promo6.js"
+   },
+   "baseline": {
+    "determination": "baseline_lacked",
+    "system": "arena-promo6",
+    "counts": {
+     "n": 400,
+     "fully_completed": 0,
+     "correct_pass": 0,
+     "wrong_pass": 0,
+     "abstained": 400
+    },
+    "set_hash": "598f6ddbe4b5e80149f68371dcae68142197207bc511516316a1c2a12eb343cd"
+   },
+   "candidate": {
+    "determination": "candidate_acquired",
+    "counts": {
+     "n": 400,
+     "fully_completed": 400,
+     "correct_pass": 400,
+     "wrong_pass": 0,
+     "abstained": 0
+    },
+    "set_hash": "1c3a08151fffaf1eb24ed373643baa3bb2c3d3022794b984b536604ee3ac36cd",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "a355a6854ef023910dca8869f308b81d25c1ccbf810e74bc71b4e5b5d686993f",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    },
+    "retention_immediate": {
+     "form": "T0",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "3237dd9852968277a7e1b5e907711a1ccde5aa1cf33eb9631068e9660b5c34fa",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    }
+   }
   }
  ],
  "excluded": [
@@ -3463,5 +3533,5 @@
    "reason": "specificity record, not a capability acquisition"
   }
  ],
- "village_hash": "32978a8ff755c603503cff8d3593bfd4dae1ae226d9f41c4c95f74ecac9ac55b"
+ "village_hash": "1ce9f3e47f1880dee072e004576b8d7217fc38fe8a125bbd7bb6ecf843f34789"
 }

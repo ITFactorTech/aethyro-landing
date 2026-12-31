@@ -19,15 +19,15 @@ const { reg: built, problems } = buildRegistry();
 ok(problems.length === 0, 'builder problems empty: ' + problems.join(','));
 const v = reg.validateRegistry(built);
 ok(v.valid, 'built registry valid: ' + v.problems.join(','));
-ok(built.summary.total === 51 && built.summary.by_tier.pilot === 46 &&
-   built.summary.by_tier.promotion === 5, '51 = 46 pilot + 5 promotion');
+ok(built.summary.total === 52 && built.summary.by_tier.pilot === 46 &&
+   built.summary.by_tier.promotion === 6, '52 = 46 pilot + 6 promotion');
 ok(built.summary.by_kind.cap === 41 && built.summary.by_kind.compose === 5 &&
-   built.summary.by_kind.promo === 5, '41 cap + 5 compose + 5 promo');
+   built.summary.by_kind.promo === 6, '41 cap + 5 compose + 6 promo');
 ok(built.entries.every((e) => e.promotion_state === 'none' && e.live_write === false &&
    e.public_claim === false && e.retention_status === 'pending'), 'none promoted/public/live, retention pending');
 ok(built.entries.every((e) => e.record.chain_recomputed_ok && e.mechanism.verified_current_file),
    'all chains + mechanism hashes recomputed OK');
-ok(new Set(built.entries.map((e) => e.capability_id)).size === 51, 'ids unique');
+ok(new Set(built.entries.map((e) => e.capability_id)).size === 52, 'ids unique');
 // Honest counts preserved, not rounded up to 400.
 const byId = Object.fromEntries(built.entries.map((e) => [e.capability_id, e]));
 ok(byId['arena.cap7.geometry'].candidate.counts.fully_completed === 398, 'cap7 398 kept');

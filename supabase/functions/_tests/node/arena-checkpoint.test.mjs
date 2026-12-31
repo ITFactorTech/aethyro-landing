@@ -19,10 +19,10 @@ const inputs = files.map((f) => ({ file: `app/${f}`,
   data: JSON.parse(fs.readFileSync(path.join(root, 'app', f), 'utf8')) }));
 const recordFiles = () => new Map(inputs.map(({ file, data }) => [file, clone(data)]));
 
-// G1 set binding: 46 pilot + 5 promo, 5 excluded, 204 events.
+// G1 set binding: 46 pilot + 6 promo, 5 excluded, 208 events.
 const unsigned = buildCheckpoint(inputs, { createdAt: '2026-12-30T11:09:28-05:00' });
-ok(unsigned.ledger.record_count === 51 && unsigned.ledger.event_count === 204, 'G1 counts');
-ok(unsigned.audit.pilot_records === 46 && unsigned.audit.promotion_records === 5, 'G1 tiers');
+ok(unsigned.ledger.record_count === 52 && unsigned.ledger.event_count === 208, 'G1 counts');
+ok(unsigned.audit.pilot_records === 46 && unsigned.audit.promotion_records === 6, 'G1 tiers');
 ok(unsigned.ledger.excluded_non_capability.length === 5, 'G1 excluded listed');
 ok(unsigned.audit.promo1.record === 'arena.promo1.two_step_percent' &&
    unsigned.audit.promo1.outcome === 'acquisition' &&

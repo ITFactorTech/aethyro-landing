@@ -43,7 +43,7 @@
   ];
   var CEILING = 'Presentation projection only: 46 pilot bounded-family ' +
     'records (author-generated templates, not promotion-tier, not public ' +
-    'claims) + 5 promotion-tier custody records (promo1-promo5, retention ' +
+    'claims) + 6 promotion-tier custody records (promo1-promo6, retention ' +
     'pending, promotion none) + 39 unconnected connector manifests. ' +
     'Live-state is the fold of recorded ledger events; there is no live ' +
     'feed, no agent, no activity, and no connected account. Not autonomy, ' +
@@ -635,7 +635,7 @@
       '<div class="banner"><strong>Real records only — no fake life.</strong> ' +
       'This city is a deterministic projection of recorded ledger events: ' +
       s.buildings + ' buildings = ' + s.by_tier.pilot + ' pilot-tier + ' +
-      s.by_tier.promotion + ' promotion-tier (promo1-promo5), folded from ' +
+      s.by_tier.promotion + ' promotion-tier (promo1-promo6), folded from ' +
       s.ledger_events + ' ledger events, plus ' + s.docks +
       ' unconnected connector docks. Retention pending on every building; ' +
       'promotion: none. ' + esc(w.ceiling) + ' ' +
