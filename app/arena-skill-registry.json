@@ -3576,7 +3576,7 @@
    },
    "record": {
     "path": "app/arena-promo4-record.json",
-    "file_sha256": "3fbe63fe1c8aa88de1b42f3626a961b7e8699b18b8b561df91990572e0695978",
+    "file_sha256": "e3710a4107a4cdfb2c75e3f62dd56a6a484dbb2e570b31c37780b9a8837f1e0b",
     "ledger_head_hash": "d37f9ebfb97a2719db5e506ce22844f2ad7c30d847d5c9841ab65b204194483e",
     "events": 4,
     "chain_recomputed_ok": true
@@ -3901,5 +3901,5 @@
    }
   }
  ],
- "registry_hash": "0823276c68e8c80a24cf342d196119b30a3074411763c8cf5c20d0bbb83a79fd"
+ "registry_hash": "9846422f4cc8e0c954c94550cacb0b721dda7708811c3f6dfb98247645753fc2"
 }
