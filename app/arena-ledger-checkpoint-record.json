@@ -5,9 +5,9 @@
  "prev_checkpoint_digest": null,
  "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b",
  "ledger": {
-  "record_count": 50,
-  "event_count": 200,
-  "merkle_root": "c6629741db75b635a5cdee386effbe069774acb2a9085666d6d19b4971fef723",
+  "record_count": 51,
+  "event_count": 204,
+  "merkle_root": "c2f726ad1e6e7e8bd8853cd89d4cc0b8bc059ab0736aa85a3c4ccbbb3ae5cf21",
   "records": [
    {
     "record": "arena.cap1.two_step_percent",
@@ -408,6 +408,14 @@
     "events": 4,
     "head_hash": "d37f9ebfb97a2719db5e506ce22844f2ad7c30d847d5c9841ab65b204194483e",
     "record_digest": "1a4d51acfdb6b62afd741f67fe268f6fb8df531fdba5bcae96b963de7de6527b"
+   },
+   {
+    "record": "arena.promo5.disjunctive_routed_bundle",
+    "tier": "promotion",
+    "file": "app/arena-promo5-record.json",
+    "events": 4,
+    "head_hash": "a909ddcf112b06fffa22c355e59c9f7d6d69ebfa4bbb88cbfbad534f2b3acfa4",
+    "record_digest": "faf2c759b9a565473845f28331e153bb9a08884f18c6dced1a0c71fb7111cdc9"
    }
   ],
   "excluded_non_capability": [
@@ -420,7 +428,7 @@
  },
  "audit": {
   "pilot_records": 46,
-  "promotion_records": 4,
+  "promotion_records": 5,
   "promo1": {
    "record": "arena.promo1.two_step_percent",
    "head_hash": "7652732e345bfd0f0095aace0a234bbcdb4d00d7402f40a1d724d57e5b621e1f",
@@ -441,6 +449,6 @@
   "key_id": "29fa45f4cf81fe13",
   "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAE9Vzg2guSekVrQPmc3vxfAxx0B/7icF+ogNUAvQzrEc=\n-----END PUBLIC KEY-----\n"
  },
- "signature": "Ys9O2Oph3nrTL7YPyEiTi624r/t1stdWzer+DP3MmAdMvY45FU7D87Qt05ovab1E8tk/MkUHVQV8xzXjHHrgBQ==",
- "checkpoint_digest": "518e808298f4d35444709e8530d249a89fd17e42a79d103c605bff6d6d5f7bde"
+ "signature": "mUCtk0vSknYFizGf/bHoOkWV2Ia5FyWkLUqEvZT3bXS2xqlMjV8QoANYmUQHTMhh/phXsjCITJqIByxEGWlKBA==",
+ "checkpoint_digest": "3bc67618db1a51cbd6e51baf3d793ce71da2ecd99a7cd75e6e07fb4f15e96785"
 }

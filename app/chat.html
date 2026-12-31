@@ -2254,7 +2254,15 @@ I often need help with: client quotes, contract review, business Instagram posts
          flag unknown, and never nudge or invite a blind overwrite.
          PGRST116 (no profile row) is a confirmed empty. */
       if(r.error && r.error.code!=='PGRST116') throw r.error;
-      workspaceContext = (r.data && r.data.workspace_context) ? r.data.workspace_context : null;
+      /* Shape honesty: workspace_context is text or null. A non-string
+         value (or a non-object row) is not a confirmed context — the
+         modal would coerce it ("[object Object]") with Save enabled
+         and overwrite the original. Treat as couldn't-load instead:
+         prior value kept, saving paused. */
+      var wc = r.data ? r.data.workspace_context : null;
+      if(r.data && (typeof r.data!=='object' || Array.isArray(r.data))) throw new Error('workspace_context row malformed');
+      if(wc!=null && typeof wc!=='string') throw new Error('workspace_context malformed');
+      workspaceContext = wc ? wc : null;
       workspaceContextUnknown = false;
     }catch(e){ workspaceContextUnknown = true; }
     setWorkspaceActive(!!workspaceContext);
@@ -2394,7 +2402,15 @@ I often need help with: client quotes, contract review, business Instagram posts
       var r=await supabase.from('referral_codes').select('code').eq('user_id',session.user.id).single();
       if(r.error && r.error.code!=='PGRST116') throw r.error;
       /* PGRST116 = confirmed no code row; anything else is unknown. */
-      userReferralCode=(r.data&&r.data.code)||null;
+      /* Shape honesty: code is text or absent. A non-string value (or
+         a non-object row) is not a confirmed code — the modal would
+         render/copy a coerced ?ref=[object Object] link as if it
+         works. Treat as couldn't-load instead: prior code kept,
+         Copy stays disabled. */
+      var rc=r.data?r.data.code:null;
+      if(r.data&&(typeof r.data!=='object'||Array.isArray(r.data))) throw new Error('referral code row malformed');
+      if(rc!=null&&typeof rc!=='string') throw new Error('referral code malformed');
+      userReferralCode=rc||null;
       referralCodeUnknown=false;
     }catch(e){ referralCodeUnknown=true; }
   }
@@ -2449,15 +2465,22 @@ I often need help with: client quotes, contract review, business Instagram posts
     /* A select error is not "no token": inserting here could mint a
        second token or fail on uniqueness while a live one exists. */
     if(r.error){ showToast('Could not load that webhook — try again.','err'); closeWebhookModal(); return; }
-    var token=r.data&&r.data.token;
+    /* A returned row with a malformed token is not "no token": only a
+       null row is confirmed-absent. Inserting over an existing row
+       could mint a second token, and a non-string truthy token would
+       coerce into a ?token=[object Object] URL presented as live. */
+    if(r.data!=null&&(typeof r.data!=='object'||Array.isArray(r.data)||typeof r.data.token!=='string'||!r.data.token)){
+      showToast('Could not load that webhook — try again.','err'); closeWebhookModal(); return;
+    }
+    var token=r.data?r.data.token:null;
     if(!token){
       var ins; try{ ins=await supabase.from('routine_webhooks').insert({routine_id:routineId}).select('token').single(); }catch(e){ ins={error:e}; }
       if(seq!==_webhookSeq) return;
       if(ins.error){ showToast('Could not create webhook','err'); closeWebhookModal(); return; }
-      token=ins.data.token;
-      /* Insert 'success' with no returned token must not present
-         a token=undefined URL as live. */
-      if(!token){ showToast('Could not create webhook','err'); closeWebhookModal(); return; }
+      token=ins.data&&ins.data.token;
+      /* Insert 'success' with no usable returned token must not
+         present a token=undefined / coerced URL as live. */
+      if(typeof token!=='string'||!token){ showToast('Could not create webhook','err'); closeWebhookModal(); return; }
     }
     $('webhookLinkInput').value=window.AETHYRO_FN_URL+'/webhook-routine-trigger?token='+token;
   }
