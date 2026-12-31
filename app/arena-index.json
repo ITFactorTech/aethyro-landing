@@ -8,18 +8,18 @@
  "promotion": "none",
  "facts": {
   "registry": {
-   "total": 47,
+   "total": 51,
    "pilot": 46,
-   "promotion": 1,
-   "hash": "6c31cd6442c6f05c20e57a6699b90a0c1de542bf04ca6b9a58ff97f2f90ae6f8"
+   "promotion": 5,
+   "hash": "5f20f14879d45188ae3a1bc2f148b4c4ed55c2ad13da97b6aba42d8f77e991dc"
   },
   "proof_cards": {
    "count": 46
   },
   "village": {
-   "total": 47,
+   "total": 51,
    "pilot": 46,
-   "promotion": 1,
+   "promotion": 5,
    "agents": 0,
    "activity_events": 0,
    "queue": "not_wired"
@@ -82,7 +82,7 @@
    "title": "Agent Village",
    "href": "./arena-agent-village.html",
    "kind": "village",
-   "tier_label": "MIXED TIERS, KEPT SEPARATE — 47 plots = 46 pilot + 1 promotion-tier (promo1)",
+   "tier_label": "MIXED TIERS, KEPT SEPARATE — 51 plots = 46 pilot + 5 promotion-tier (promo1-promo5)",
    "ceiling": "Read-only projection of the skill registry. No agents, no activity, queue not_wired — empty is shown as empty. Not a society of agents, not autonomy.",
    "public_claim": false,
    "live_write": false,
@@ -104,12 +104,12 @@
    "title": "Verified Skill Registry (JSON)",
    "href": "./arena-skill-registry.json",
    "kind": "registry",
-   "tier_label": "MIXED TIERS, KEPT SEPARATE — 47 entries = 46 pilot + 1 promotion-tier (promo1)",
-   "ceiling": "\"Verified\" means record/mechanism hashes and ledger chains recomputed — integrity, not secrecy, not general intelligence, not promotion. Registry hash 6c31cd6442c6f05c20e57a6699b90a0c1de542bf04ca6b9a58ff97f2f90ae6f8.",
+   "tier_label": "MIXED TIERS, KEPT SEPARATE — 51 entries = 46 pilot + 5 promotion-tier (promo1-promo5)",
+   "ceiling": "\"Verified\" means record/mechanism hashes and ledger chains recomputed — integrity, not secrecy, not general intelligence, not promotion. Registry hash 5f20f14879d45188ae3a1bc2f148b4c4ed55c2ad13da97b6aba42d8f77e991dc.",
    "public_claim": false,
    "live_write": false,
    "promotion": "none"
   }
  ],
- "index_hash": "4a301b1b90973a3f33d09e26cbbee3a7b241013d247d5dafbec8f8724cdc812f"
+ "index_hash": "7d02cade38e21e4f09ede67ac07e340561dc19d488b93fb5459a295905b4b2bc"
 }

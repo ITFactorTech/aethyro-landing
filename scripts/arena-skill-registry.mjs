@@ -21,14 +21,14 @@ const SOURCES = [];
 for (let n = 1; n <= 41; n++) SOURCES.push({ kind: 'cap', file: `app/arena-cap${n}-record.json` });
 for (let n = 1; n <= 5; n++)
   SOURCES.push({ kind: 'compose', file: n === 1 ? 'app/arena-compose-record.json' : `app/arena-compose${n}-record.json` });
-SOURCES.push({ kind: 'promo', file: 'app/arena-promo1-record.json' });
+for (let n = 1; n <= 5; n++)
+  SOURCES.push({ kind: 'promo', file: `app/arena-promo${n}-record.json` });
 const EXCLUDED = [
   { file: 'app/arena-capture-audit-record.json', reason: 'audit record, not a capability acquisition' },
   { file: 'app/arena-custody-rehearsal-record.json', reason: 'rehearsal-only, dummy seed burned, never evidence' },
   { file: 'app/arena-ledger-audit-record.json', reason: 'audit record, not a capability acquisition' },
   { file: 'app/arena-multidecider-record.json', reason: 'stress record, not a capability acquisition' },
   { file: 'app/arena-specificity-record.json', reason: 'specificity record, not a capability acquisition' },
-  { file: 'app/arena-promo2.js', reason: 'promo2 preregistered and unscored; no record exists, awaiting Terry seed commitment' },
 ];
 
 const sha256File = (rel) => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, rel))).digest('hex');
@@ -47,7 +47,7 @@ function buildEntry({ kind, file }) {
   const id = record.record;
   if (!id || record.state.capability_id !== id) problems.push('id_state_mismatch');
   if (record.events.some((e) => e.capability_id !== id)) problems.push('event_id_mismatch');
-  // Tier: candidate-recorded and outcome events must agree; promo1 all four.
+  // Tier: candidate-recorded and outcome events must agree; promos all four.
   const tier = out?.payload.tier;
   if (rec?.payload.tier !== tier) problems.push('tier_disagreement_recorded_vs_outcome');
   if (tier === 'promotion' && record.events.some((e) => e.payload.tier !== 'promotion'))
@@ -144,7 +144,7 @@ export function buildRegistry() {
     phase0_sha256: PHASE0,
     generated_from: 'existing capability ledger records only; no new scoring',
     verified_means: 'record file hashes, mechanism hashes, and ledger entry-hash chains recomputed at build time — integrity, not secrecy, not general intelligence, not promotion',
-    ceiling: '46 pilot entries: author-generated templates, bounded families, not promotion-tier, not public claims. 1 promotion entry (promo1): Terry-held seed custody claim for one bounded family, retention pending, promotion none. This registry adds no claim any record lacks.',
+    ceiling: '46 pilot entries: author-generated templates, bounded families, not promotion-tier, not public claims. 5 promotion entries (promo1-promo5): Terry-held seed custody claims for bounded families, retention pending, promotion none. This registry adds no claim any record lacks.',
     public_claim: false,
     promotion: 'none',
     live_write: false,

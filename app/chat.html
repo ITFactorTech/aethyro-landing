@@ -2463,6 +2463,10 @@ I often need help with: client quotes, contract review, business Instagram posts
     var seq=++_webhookSeq;
     currentWebhookRoutineId=routineId;
     $('webhookLinkInput').value='Loading…';
+    /* Copy stays disabled until a real URL replaces the placeholder:
+       copying "Loading…" with a "Copied!" label sends a non-URL into
+       whatever system the user pastes it into. Mirrors referral modal. */
+    $('webhookCopyBtn').disabled=true;
     $('webhookModal').classList.add('show');
     var r; try{ r=await supabase.from('routine_webhooks').select('token').eq('routine_id',routineId).maybeSingle(); }catch(e){ r={error:e}; }
     if(seq!==_webhookSeq) return;
@@ -2487,12 +2491,14 @@ I often need help with: client quotes, contract review, business Instagram posts
       if(typeof token!=='string'||!token){ showToast('Could not create webhook','err'); closeWebhookModal(); return; }
     }
     $('webhookLinkInput').value=window.AETHYRO_FN_URL+'/webhook-routine-trigger?token='+token;
+    $('webhookCopyBtn').disabled=false;
   }
   function closeWebhookModal(){ _webhookSeq++; $('webhookModal').classList.remove('show'); currentWebhookRoutineId=null; }
   $('webhookClose').addEventListener('click', closeWebhookModal);
   $('webhookModal').addEventListener('click',function(e){ if(e.target===this) closeWebhookModal(); });
   $('webhookCopyBtn').addEventListener('click',function(){
     var val=$('webhookLinkInput').value;
+    if(val.indexOf('/webhook-routine-trigger?token=')===-1){ showToast("Your webhook URL hasn't loaded — reopen to retry",'err'); return; }
     copyTextHonest(val).then(function(ok){
       if(ok){ $('webhookCopyBtn').textContent='Copied!'; $('webhookCopyBtn').classList.add('copied'); }
       else { $('webhookCopyBtn').textContent='Copy failed'; $('webhookLinkInput').focus(); $('webhookLinkInput').select(); }
@@ -3973,13 +3979,32 @@ I often need help with: client quotes, contract review, business Instagram posts
            overwrite share_token and invalidate previously shared links. */
         if(existing.error) throw new Error(existing.error.message);
         if(existing.data && existing.data.share_token){
+          /* A malformed token is not "no token": minting over it would
+             invalidate links, coercing it would copy a dead URL. */
+          if(typeof existing.data.share_token!=='string')
+            throw new Error('share token malformed');
           token=existing.data.share_token;
         } else {
           /* Generate a token: uuid via crypto */
           token=crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,function(c){ return (c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16); });
-          var upd=await supabase.from('conversations').update({share_token:token}).eq('id',convId).select('share_token');
+          /* Fill only an empty slot: a concurrent share in another tab
+             may have minted since our select, and overwriting it would
+             kill the link that tab just copied. */
+          var upd=await supabase.from('conversations').update({share_token:token}).eq('id',convId).is('share_token',null).select('share_token');
           if(upd.error) throw new Error(upd.error.message);
-          if(!upd.data || !upd.data.length) throw new Error('share token update matched no conversation');
+          if(upd.data && upd.data.length){
+            /* Copy only the token confirmed stored, never the guess. */
+            if(typeof upd.data[0].share_token!=='string' || !upd.data[0].share_token)
+              throw new Error('share token not confirmed stored');
+            token=upd.data[0].share_token;
+          } else {
+            /* 0 rows: another tab minted first — adopt its token. */
+            var again=await supabase.from('conversations').select('share_token').eq('id',convId).single();
+            if(again.error) throw new Error(again.error.message);
+            if(!again.data || typeof again.data.share_token!=='string' || !again.data.share_token)
+              throw new Error('share token update matched no conversation');
+            token=again.data.share_token;
+          }
         }
         var shareUrl=location.origin+'/app/share.html?t='+token;
         var copied=false;
