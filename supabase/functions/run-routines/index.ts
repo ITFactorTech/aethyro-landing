@@ -434,7 +434,7 @@ serve(async (req) => {
       .or(`next_run_at.is.null,next_run_at.lte.${new Date().toISOString()}`)
       .order("next_run_at", { ascending: true, nullsFirst: true })
       .order("created_at", { ascending: true })
-      .limit(ROUTINE_SCAN_LIMIT);
+      .limit(ROUTINE_SCAN_LIMIT + 1); // +1 sentinel: proves a deferred backlog exists
   }
 
   if (userFilter)      query = query.eq("user_id", userFilter);
@@ -450,19 +450,24 @@ serve(async (req) => {
       status: 503, headers: { ...CORS, "Content-Type": "application/json" },
     });
   }
-  if (!routines?.length) {
-    return new Response(JSON.stringify({ ran: 0 }), {
+  // Exactly ROUTINE_SCAN_LIMIT due defers nothing; only the sentinel
+  // row proves a backlog. It is sliced off before the loop, so it is
+  // never claimed, run, or billed — it stays due for the next tick.
+  const scanDeferred = !singleRoutineId && (routines?.length ?? 0) > ROUTINE_SCAN_LIMIT;
+  const dueRoutines = scanDeferred ? routines!.slice(0, ROUTINE_SCAN_LIMIT) : (routines ?? []);
+  if (!dueRoutines.length) {
+    return new Response(JSON.stringify({ ran: 0, deferred: false }), {
       headers: { ...CORS, "Content-Type": "application/json" },
     });
   }
-  if (!singleRoutineId && routines.length === ROUTINE_SCAN_LIMIT) {
-    console.warn("run-routines: scan page full, due backlog deferred to next tick");
+  if (scanDeferred) {
+    console.warn("run-routines: due backlog deferred to next tick");
   }
 
   const anthropic = new Anthropic({ apiKey: ANTHROPIC_API_KEY });
   const results: { id: string; name: string; status: string }[] = [];
 
-  for (const routine of routines) {
+  for (const routine of dueRoutines) {
     let modelKey = ["haiku", "sonnet", "opus"].includes(routine.model) ? routine.model : "haiku";
     let model = MODEL_MAP[modelKey];
     let rates = CREDIT_RATES[modelKey];
@@ -810,7 +815,7 @@ serve(async (req) => {
     }
   }
 
-  return new Response(JSON.stringify({ ran: results.length, results }), {
+  return new Response(JSON.stringify({ ran: results.length, deferred: scanDeferred, results }), {
     headers: { ...CORS, "Content-Type": "application/json" },
   });
 });

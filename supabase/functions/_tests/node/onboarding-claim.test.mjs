@@ -22,8 +22,9 @@ await t("atomic claim precedes balance check and Resend send", () => {
 });
 await t("release only own claim, on failure paths, not on skip/success", () => {
   assert.match(src, /\.update\(\{ claimed_at: null \}\)\n\s+\.eq\("id", row\.id\)\.eq\("claimed_at", claimTs\)/);
-  // 4 lookup failures + Resend failure release; definition is the 6th hit.
-  assert.equal((src.match(/await releaseClaim\(\)/g) || []).length, 5);
+  // 3 lookup failures (balance/message/purchase; conv+msg merged into one
+  // existence query 2026-12-30) + Resend failure release.
+  assert.equal((src.match(/await releaseClaim\(\)/g) || []).length, 4);
   const decideAt = src.indexOf("if (!verdict.send)");
   assert.doesNotMatch(src.slice(decideAt, decideAt + 120), /releaseClaim/);
 });

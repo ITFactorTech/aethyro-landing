@@ -109,17 +109,31 @@ Deno.serve(async (req) => {
         return json({ sent: 0, error: "recipient load failed" }, 503);
       }
     } else {
+      // Same exact-count guard as the premium path: a signup added or
+      // removed mid-load, or a short collect, must fail loud before the
+      // claim, never silently broadcast to an incomplete list that the
+      // claim then blocks forever.
+      let expected: number | null = null;
       for (let from = 0; ; from += SIGNUP_PAGE_SIZE) {
-        const r = await admin.from("newsletter_signups").select("email")
+        const r = await admin.from("newsletter_signups").select("email", { count: "exact" })
           .order("email", { ascending: true })
           .range(from, from + SIGNUP_PAGE_SIZE - 1);
         if (r.error) {
           console.error("send-newsletter: signup load failed", r.error.message);
           return json({ sent: 0, error: "recipient load failed" }, 503);
         }
+        if (expected === null) expected = r.count ?? null;
+        else if (r.count !== expected) {
+          console.error("send-newsletter: signup total changed mid-load", expected, r.count);
+          return json({ sent: 0, error: "recipient load failed" }, 503);
+        }
         const page = r.data ?? [];
         rawRecipients.push(...page.map((x: { email: string }) => x.email));
         if (page.length < SIGNUP_PAGE_SIZE) break;
+      }
+      if (expected !== null && rawRecipients.length !== expected) {
+        console.error("send-newsletter: signup load incomplete", rawRecipients.length, expected);
+        return json({ sent: 0, error: "recipient load failed" }, 503);
       }
     }
     const { recipients, dropped } = cleanRecipients(rawRecipients);
