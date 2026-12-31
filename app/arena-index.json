@@ -11,7 +11,7 @@
    "total": 53,
    "pilot": 46,
    "promotion": 7,
-   "hash": "0823276c68e8c80a24cf342d196119b30a3074411763c8cf5c20d0bbb83a79fd"
+   "hash": "9846422f4cc8e0c954c94550cacb0b721dda7708811c3f6dfb98247645753fc2"
   },
   "proof_cards": {
    "count": 46
@@ -105,11 +105,11 @@
    "href": "./arena-skill-registry.json",
    "kind": "registry",
    "tier_label": "MIXED TIERS, KEPT SEPARATE — 53 entries = 46 pilot + 7 promotion-tier (promo1-promo6 + promo-ultimate)",
-   "ceiling": "\"Verified\" means record/mechanism hashes and ledger chains recomputed — integrity, not secrecy, not general intelligence, not promotion. Registry hash 0823276c68e8c80a24cf342d196119b30a3074411763c8cf5c20d0bbb83a79fd.",
+   "ceiling": "\"Verified\" means record/mechanism hashes and ledger chains recomputed — integrity, not secrecy, not general intelligence, not promotion. Registry hash 9846422f4cc8e0c954c94550cacb0b721dda7708811c3f6dfb98247645753fc2.",
    "public_claim": false,
    "live_write": false,
    "promotion": "none"
   }
  ],
- "index_hash": "08147a04518e9f87cec5947c7abbd245573e18c363c41a704183b493fb17a848"
+ "index_hash": "9bf4a5cc412cbee7f26a3b5ed5846aee36f8ee262013f4ccee1bc6c509cf545c"
 }

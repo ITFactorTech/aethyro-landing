@@ -4,7 +4,7 @@
  "prereg": "docs/arena-agent-village-prereg-2026-12-30.md",
  "source": {
   "registry": "app/arena-skill-registry.json",
-  "registry_hash": "0823276c68e8c80a24cf342d196119b30a3074411763c8cf5c20d0bbb83a79fd",
+  "registry_hash": "9846422f4cc8e0c954c94550cacb0b721dda7708811c3f6dfb98247645753fc2",
   "registry_entries": 53
  },
  "ceiling": "Presentation projection of bounded-family records only: 46 pilot (author-generated templates, not promotion-tier, not public claims) + 1 promotion-tier custody entry (promo1, retention pending, promotion none). Not a society of agents, not autonomy, not general intelligence. Adds no claim any record lacks.",
@@ -3317,7 +3317,7 @@
    },
    "record": {
     "path": "app/arena-promo4-record.json",
-    "file_sha256": "3fbe63fe1c8aa88de1b42f3626a961b7e8699b18b8b561df91990572e0695978",
+    "file_sha256": "e3710a4107a4cdfb2c75e3f62dd56a6a484dbb2e570b31c37780b9a8837f1e0b",
     "ledger_head_hash": "d37f9ebfb97a2719db5e506ce22844f2ad7c30d847d5c9841ab65b204194483e",
     "events": 4,
     "chain_recomputed_ok": true
@@ -3603,5 +3603,5 @@
    "reason": "specificity record, not a capability acquisition"
   }
  ],
- "village_hash": "208dcc5d5f39463fc9c054bc9dcf0f9f53378c3b864b78ef287304eea9dfeeda"
+ "village_hash": "e18c3353c2cad5db2f77cedccb246157b4724fa7c7c1bb8adf5f499dca5f6a3e"
 }

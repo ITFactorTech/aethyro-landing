@@ -1,7 +1,7 @@
 {
  "record": "arena.promo4.routed_composed_bundle",
  "tier": "promotion",
- "status": "scoring_complete_acquisition_recorded_retention24h_commitment_recorded_retention_pending_promotion_none",
+ "status": "scoring_complete_acquisition_recorded_retention24h_recorded_retention7d30d_pending_promotion_none",
  "events": [
   {
    "schema_version": 1,
@@ -160,6 +160,31 @@
    "payload_hash": "99f957af0c726266a00b19fd9073fdc301d92fea5ec001cdb586b83b8d32ee28",
    "hash_alg": "sha256",
    "validator_version": 1
+  },
+  {
+   "rejected": true,
+   "reason": "retention_without_live_promotion",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "RETENTION_CHECKPOINT_PASSED",
+    "capability_id": "arena.promo4.routed_composed_bundle",
+    "payload": {
+     "horizon": "24h",
+     "fresh_set": true,
+     "evaluation_valid": true,
+     "set_hash": "12c0d8d18ececbbc452ccb114bc162c5f2a7ff414d7c2ee6587966dbf233c2be",
+     "n": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "reveal_verified": true
+    },
+    "timestamp": "2026-12-31T18:47:25-05:00",
+    "prev_hash": "d37f9ebfb97a2719db5e506ce22844f2ad7c30d847d5c9841ab65b204194483e"
+   },
+   "payload_hash": "962ea9e17c017de475fab5993af8e9ea5b141dcb9547714136f0409db348a485",
+   "hash_alg": "sha256",
+   "validator_version": 1
   }
  ],
  "negative_control_rejected": true,
@@ -203,13 +228,78 @@
    "seed_saved_as": "arena promo4 retention-24h seed",
    "scoring_at": "2026-12-30T18:47:22-05:00",
    "due_at": "2026-12-31T18:47:22-05:00",
-   "checkpoint_run": false,
-   "retention_status": "pending",
+   "checkpoint_run": true,
+   "retention_status": "retention-24h_recorded_7d_30d_pending",
    "package": "aethyro-arena-promo4-retention-package.zip",
    "package_sha256": "ff0000d99931f5d6ce72609776092e1823936764b1bd3cd9cbc94e2c86233acd",
    "package_manifest_verified": "67/67 OK",
-   "note": "Fresh Terry-held seed for this checkpoint only; scoring seed not reused. Commitment recorded before scoring; checkpoint due 2026-12-31 18:47:22 EST, scoring only at/after due time, harness refuses early runs without burning checkpoint. Seed never reaches Mira; output JSON only after Terry runs locally."
+   "note": "Fresh Terry-held seed for this checkpoint only; scoring seed not reused. Commitment recorded before scoring; checkpoint due 2026-12-31 18:47:22 EST, scoring only at/after due time, harness refuses early runs without burning checkpoint. Seed never reaches Mira; output JSON only after Terry runs locally.",
+   "run_at": "2026-12-31T23:47:25.589Z",
+   "elapsed_hours": 24,
+   "reveal_verified": true,
+   "result": "200/200 correct_pass, wrong_pass 0, floors possessed, wrong_pass inconclusive n=200 preregistered, anyFail false",
+   "set_hash": "12c0d8d18ececbbc452ccb114bc162c5f2a7ff414d7c2ee6587966dbf233c2be"
   }
  ],
- "live_write": false
+ "live_write": false,
+ "retention_results": [
+  {
+   "capability_id": "arena.promo4.routed_composed_bundle",
+   "session": "retention-24h",
+   "arms": {
+    "retention-24h": {
+     "system": "arena-promo4",
+     "form": "T0",
+     "n": 200,
+     "set_hash": "12c0d8d18ececbbc452ccb114bc162c5f2a7ff414d7c2ee6587966dbf233c2be",
+     "counts": {
+      "n": 200,
+      "fully_completed": 200,
+      "correct_pass": 200,
+      "completed": 200,
+      "wrong_pass": 0,
+      "abstained": 0
+     },
+     "determination_parts": {
+      "fully_completed": "possessed",
+      "correct_pass": "possessed",
+      "completion": "possessed",
+      "wrong_pass": "inconclusive",
+      "abstention": "possessed",
+      "coverage": "possessed"
+     },
+     "allPass": false,
+     "anyFail": false
+    }
+   },
+   "promo": "promo4",
+   "checkpoint": "retention-24h",
+   "context": "arena.promo4.routed_composed_bundle:retention-24h-v1",
+   "seed_commitment": "0ff31b8c88de44604a5407adc477d02d44ecc3875d0bb6161277130dbb075d2b",
+   "reveal_verified": true,
+   "harness": {
+    "file": "scripts/arena-retention.mjs",
+    "version": 3
+   },
+   "frozen_file_sha256": {
+    "scripts/arena-promo4.mjs": "f54b94b83d3f433260201dc83aa2365f86538fc3a35aacc1d4e5bd54c5abe5b8",
+    "scripts/arena-promo3.mjs": "e5427bd0402a48bee84f8f73e1ecd20a77416694f322e6ca0d886f3e09faa538",
+    "scripts/arena-cap17.mjs": "92306664f090f6fc36b49b3a9e46424d05dcf1160577e72fee05ad67c1518689",
+    "app/arena-promo4.js": "3d690d1286464490b8ee8243a81ce45cb83bbd16ca6c8f3ec9c229c2a6d2edca",
+    "app/arena-promo3.js": "26c8dd70bb0efd293acfd581172086a0dbc60c72b9a71954ac2a8b524311a8bd",
+    "app/arena-custody.js": "b54de0d21541a7108c34ed4b5deb17a93d2110c59a9079a2c36d8e21d61f2d06",
+    "app/arena-ledger.js": "aee558f15e2abf3b53830fffd2139bd0685fd84145f06fbc09b04315190567c1"
+   },
+   "timing": {
+    "scoring_at": "2026-12-30T23:47:22.000Z",
+    "due_at": "2026-12-31T23:47:22.000Z",
+    "run_at": "2026-12-31T23:47:25.589Z",
+    "elapsed_hours": 24
+   },
+   "error_file_empty": true,
+   "seed_seen_by_mira": false,
+   "run_locally_by": "terry",
+   "note": "wrong_pass inconclusive at n=200 is preregistered descriptive (Wilson CI cannot clear 0.01 ceiling); floors possessed, anyFail false, allPass false for that reason only. Not a failure, not allPass."
+  }
+ ]
 }
