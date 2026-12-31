@@ -22,7 +22,7 @@ t("thrown insert maps to could-not-create close", () => {
 });
 
 t("tokenless insert success never builds the URL", () => {
-  const guard = open.indexOf("if(!token){ showToast('Could not create webhook'");
+  const guard = open.indexOf("if(typeof token!=='string'||!token){ showToast('Could not create webhook'");
   const url = open.indexOf("webhook-routine-trigger?token=");
   assert.ok(guard > 0 && guard < url);
   // URL built exactly once, after both error guards

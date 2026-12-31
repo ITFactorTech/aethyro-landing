@@ -1,0 +1,90 @@
+{
+ "generated_from": "app/arena-promo5-record.json@a909ddcf112b06fffa22c355e59c9f7d6d69ebfa4bbb88cbfbad534f2b3acfa4",
+ "note": "Local draft rendering of the promotion-tier Promo5 ledger record. Not public, promotion none, retention pending. Public Proof Card wording/launch and any promotion require Terry taps.",
+ "model": {
+  "card_version": 1,
+  "capability_id": "arena.promo5.disjunctive_routed_bundle",
+  "valid": true,
+  "problems": [],
+  "tier": "promotion",
+  "tier_label": "PROMOTION TIER — Terry-held seed custody, reveal_verified against pre-scoring commitment; not public, promotion: none",
+  "claim_allowed": true,
+  "outcome": "acquisition",
+  "baseline": {
+   "determination": "baseline_lacked",
+   "counts": {
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "wrong_pass": 0,
+    "abstained": 400
+   },
+   "system": "arena-promo4",
+   "seed_hash": null,
+   "set_hash": "8efb527a4c05c68d2979a5d1080c0b09d5abb1d0543fcd6827def790861ed9b3",
+   "components": "5/6 clearly_failed, wrong_pass possessed"
+  },
+  "candidate": {
+   "determination": "candidate_acquired",
+   "counts": {
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "wrong_pass": 0,
+    "abstained": 0
+   },
+   "seed_hash": null,
+   "transfer": {
+    "form": "T1",
+    "n": 200,
+    "fully_completed": 200,
+    "correct_pass": 200,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "set_hash": "24ce9acae759e125b59250e5e485510945f0f7a45507608de56461c7b5622b07",
+    "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+   },
+   "retention_immediate": {
+    "form": "T0",
+    "n": 200,
+    "fully_completed": 200,
+    "correct_pass": 200,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "set_hash": "8ce7e2d8a42da9edb808c2a1f5af6b660ded17973df9ffcdb581657998f5544a",
+    "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+   },
+   "set_hash": "2ae31f1b5019c88a42f12e7f0dbb6e4c518a471f6f327baae1a1e6cd8a4838c7",
+   "components": "6/6 possessed"
+  },
+  "retention_status": "pending",
+  "retention_note": "retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked",
+  "promotion_state": "none",
+  "mechanism": "app/arena-promo5.js@sha256:8a948f89f8c9e55dba3893c52f4ae0cbcb2a3d7b6672fd595da7bc0d11f177e9",
+  "threshold_ref": "prereg-2026-12-31-arena-promo5-disjunctive-routed-bundle#tcap",
+  "ceiling": "promotion-tier custody claim, bounded deterministic family arena.promo5.disjunctive_routed_bundle; not general intelligence, no public claim, no live promotion",
+  "disclosures": [],
+  "negative_control_rejected": true,
+  "ledger": {
+   "events": 4,
+   "head_hash": "a909ddcf112b06fffa22c355e59c9f7d6d69ebfa4bbb88cbfbad534f2b3acfa4",
+   "chain_ok": true,
+   "chain_note": "ledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)"
+  },
+  "live_write": false,
+  "custody": {
+   "option": "terry_held_seed",
+   "context": "arena.promo5.disjunctive_routed_bundle:scoring-v1",
+   "seed_commitment": "06d9f5f727a10d0570198a3833e82ce6137b683de41af0ad072ca20ee535b8ad",
+   "commitment_received": "2026-12-31T17:26:42-05:00",
+   "seed_seen_by_mira": false,
+   "reveal_verified": true,
+   "scoring_run": true,
+   "scoring_run_locally_by": "terry",
+   "scoring_timestamp": "2026-12-31T17:30:02-05:00",
+   "commitments_match": true
+  },
+  "card_hash": "ca20772421fcc72c52095411fd7e0a3c0d9acb18ea85458f6c8689c3ed54b500"
+ },
+ "text": "[PROMOTION TIER — Terry-held seed custody, reveal_verified against pre-scoring commitment; not public, promotion: none]\narena.promo5.disjunctive_routed_bundle\nOutcome: acquisition (promotion tier)\nBaseline: baseline_lacked — 0/400 fully completed, wrong-PASS 0, abstained 400\nCandidate: candidate_acquired — 400/400 fully completed, wrong-PASS 0, abstained 0\nTransfer: 200/200, wrong-PASS 0\nRetention (immediate): 200/200, wrong-PASS 0\nCustody: terry_held_seed, seed_seen_by_mira=false, commitment 06d9f5f727a10d0570198a3833e82ce6137b683de41af0ad072ca20ee535b8ad received 2026-12-31T17:26:42-05:00\nScoring: run locally by terry at 2026-12-31T17:30:02-05:00; reveal_verified=true (seed reveal checked against the pre-scoring commitment; custody only, nothing broader)\nRetention: pending — retention pending — 24h/7d/30d wall-clock checkpoints not yet due; not passed, not faked\nPromotion: none\nCeiling: promotion-tier custody claim, bounded deterministic family arena.promo5.disjunctive_routed_bundle; not general intelligence, no public claim, no live promotion\nledger chain integrity: OK (hash chain only — integrity, not secrecy, not promotion)\nCard hash: ca20772421fcc72c52095411fd7e0a3c0d9acb18ea85458f6c8689c3ed54b500 · local draft, not public"
+}

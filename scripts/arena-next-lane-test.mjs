@@ -1,0 +1,10 @@
+import {createRequire} from 'module';const r=createRequire(import.meta.url);const N=r('../app/arena-next-lane.js');
+let p=0,f=0;const t=(n,c)=>{c?p++:(f++,console.log('FAIL',n))};
+t('funnel ok',N.funnelCheck(N.FUNNEL).ok);
+t('funnel order',!N.funnelCheck(['signup_complete','guest_trial_start']).ok);
+t('funnel unknown',!N.funnelCheck(['x']).ok);
+t('github pilot ok',N.connectorPilotGate({provider:'github',per_user:true,scopes:['read:user','repo:status'],governor:1,quarantine:1,ledger:1}).ok);
+t('shared forbidden',!N.connectorPilotGate({provider:'github',per_user:true,shared_backend_account:1,scopes:[],governor:1,quarantine:1,ledger:1}).ok);
+t('write scope denied',!N.connectorPilotGate({provider:'github',per_user:true,scopes:['repo'],governor:1,quarantine:1,ledger:1}).ok);
+t('live_write false',N.live_write===false);
+console.log(`next-lane tests: ${p} pass / ${f} fail`);if(f)process.exit(1);
