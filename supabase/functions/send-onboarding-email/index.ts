@@ -234,25 +234,20 @@ serve(async (req) => {
     if (!verdict.send) return skip(CORS, verdict.reason ?? "skipped");
 
     // 4. Activity + purchase state, for the copy only.
-    const { data: convs, error: convErr } = await supa
-      .from("conversations").select("id").eq("user_id", uid).limit(50);
-    if (convErr) {
-      console.error("send-onboarding-email: conversation lookup failed", convErr.message);
+    // Existence only, via the messages->conversations FK inner join
+    // (same pattern as send-welcome-email): listing conversation ids
+    // first truncated at an arbitrary limit(50), so a user whose only
+    // user-role message sat outside those 50 was mailed as if they had
+    // never messaged. One bounded query, no truncation, fail closed.
+    const { data: msg, error: msgErr } = await supa
+      .from("messages").select("id,conversations!inner(user_id)")
+      .eq("conversations.user_id", uid).eq("role", "user").limit(1);
+    if (msgErr) {
+      console.error("send-onboarding-email: message lookup failed", msgErr.message);
       await releaseClaim();
       return reply(CORS, 503, { error: "lookup failed" });
     }
-    let hasMessaged = false;
-    if (convs && convs.length) {
-      const { data: msg, error: msgErr } = await supa
-        .from("messages").select("id").in("conversation_id", convs.map((c: { id: string }) => c.id))
-        .eq("role", "user").limit(1);
-      if (msgErr) {
-        console.error("send-onboarding-email: message lookup failed", msgErr.message);
-        await releaseClaim();
-        return reply(CORS, 503, { error: "lookup failed" });
-      }
-      hasMessaged = !!(msg && msg.length);
-    }
+    const hasMessaged = !!(msg && msg.length);
     const { data: buy, error: buyErr } = await supa
       .from("credit_ledger").select("id").eq("user_id", uid).eq("reason", "purchase").limit(1);
     if (buyErr) {

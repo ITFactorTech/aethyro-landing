@@ -61,7 +61,7 @@ await t("wiring: body cap < parse < validate < DB < claim < Resend", () => {
 await t("fail-loud loads + paged signups, claim still test-exempt", () => {
   assert.match(src, /maybeSingle\(\)/);
   assert.match(src, /issue load failed" \}, 503\)/);
-  assert.equal((src.match(/recipient load failed" \}, 503\)/g) ?? []).length, 4);
+  assert.equal((src.match(/recipient load failed" \}, 503\)/g) ?? []).length, 6); // +2 signup exact-count guards (1906)
   assert.match(src, /\.order\("email", \{ ascending: true \}\)\s*\n\s*\.range\(from, from \+ SIGNUP_PAGE_SIZE - 1\)/);
   assert.match(src, /if \(page\.length < SIGNUP_PAGE_SIZE\) break;/);
   // Premium RPC paged the same way, exact-count integrity before claim.

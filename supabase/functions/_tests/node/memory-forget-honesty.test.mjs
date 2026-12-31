@@ -14,7 +14,7 @@ const clear = slice("$('clearMemsBtn')", "/* ── Share conversation");
 
 t("sparkline load error is distinct from no activity, label reset each run", () => {
   assert.match(mem, /\$\('memSparkEmpty'\)\.textContent='no memory activity yet';/);
-  assert.match(mem, /if\(gr\.error\)\{ \$\('memSparkEmpty'\)\.textContent="couldn't load memory activity"; return; \}/);
+  assert.match(mem, /if\(gr\.error\|\|!Array\.isArray\(gr\.data\)\)\{ \$\('memSparkEmpty'\)\.textContent="couldn't load memory activity"; return; \}/);
 });
 t("facts load error is distinct from nothing learned", () => {
   assert.ok(mem.indexOf("if(pr.error){") > 0);

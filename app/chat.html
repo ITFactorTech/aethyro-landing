@@ -3525,9 +3525,18 @@ I often need help with: client quotes, contract review, business Instagram posts
       $('memSparkEmpty').style.display=''; $('memSparkEmpty').textContent='no memory activity yet';
       $('memSparkTotal').textContent=''; $('memSparkLabels').innerHTML='';
       var thirtyDaysAgo=new Date(Date.now()-30*86400000).toISOString();
-      var gr=await supabase.from('memory_embeddings').select('created_at').gte('created_at',thirtyDaysAgo);
-      if(gr.error){ $('memSparkEmpty').textContent="couldn't load memory activity"; return; }
-      var rows=(gr.data||[]);
+      /* Bounded + exact-count: an unbounded select is silently capped
+         server-side (PostgREST max-rows), so bars and the total label
+         understated activity for heavy users. Exact count is the
+         truncation authority; desc order makes any subset the most
+         recent memories, disclosed in the label below. */
+      var SPARK_LIMIT=1000;
+      var gr=await supabase.from('memory_embeddings').select('created_at',{count:'exact'}).gte('created_at',thirtyDaysAgo).order('created_at',{ascending:false}).limit(SPARK_LIMIT+1);
+      if(gr.error||!Array.isArray(gr.data)){ $('memSparkEmpty').textContent="couldn't load memory activity"; return; }
+      var rows=gr.data.slice(0,SPARK_LIMIT);
+      var sparkTotal=(typeof gr.count==='number')?gr.count:null;
+      var sparkTruncated=(sparkTotal!==null&&sparkTotal>rows.length);
+      if(!rows.length&&sparkTotal>0){ $('memSparkEmpty').textContent="couldn't load memory activity"; return; }
       if(!rows.length) return; // leave the "no memory activity yet" placeholder text in the SVG
       var dayMap={};
       rows.forEach(function(r){
@@ -3557,8 +3566,9 @@ I often need help with: client quotes, contract review, business Instagram posts
       var lineEl=document.createElementNS('http://www.w3.org/2000/svg','polyline');
       lineEl.setAttribute('points',pts); lineEl.setAttribute('class','mem-spark-line');
       svg.appendChild(fillEl); svg.appendChild(lineEl);
-      var totalMems=vals.reduce(function(s,v){return s+v;},0);
-      $('memSparkTotal').textContent=totalMems.toLocaleString()+' memories';
+      $('memSparkTotal').textContent=sparkTruncated
+        ? 'most recent '+rows.length.toLocaleString()+' of '+sparkTotal.toLocaleString()+' memories'
+        : (sparkTotal!==null ? sparkTotal.toLocaleString()+' memories' : 'memory activity — total unavailable');
       $('memSparkLabels').innerHTML='<span>'+days[0].slice(5)+'</span><span>today</span>';
     })();
 
