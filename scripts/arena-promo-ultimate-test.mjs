@@ -1,0 +1,18 @@
+import{createRequire}from'module';import{genUltimate,runScoring}from'./arena-promo-ultimate.mjs';
+const require=createRequire(import.meta.url);
+const ult=require('../app/arena-promo-ultimate.js'),promo6=require('../app/arena-promo6.js');
+let pass=0,fail=0;const ok=(n,c)=>{c?pass++:(fail++,console.log('FAIL',n));};
+ok('malformed abstain',ult.check('ULTIMATE[SEC cik=1] AND x').verdict==='ABSTAIN');
+ok('delegate parity',ult.check('12 * 7 = 84').verdict===promo6.check('12 * 7 = 84').verdict);
+const tasks=genUltimate('ultimate-test-BURNED',40,'T0');
+ok('gen40 balance',tasks.length===40&&tasks.filter(t=>t.consistent).length===20);
+ok('baseline abstains',tasks.every(t=>promo6.check(t.text).verdict==='ABSTAIN'));
+ok('candidate correct',tasks.every(t=>ult.check(t.text).verdict===(t.consistent?'ANSWER':'REJECT')));
+const t1=genUltimate('ultimate-test-BURNED-t1',40,'T1');
+ok('transfer correct',t1.every(t=>ult.check(t.text).verdict===(t.consistent?'ANSWER':'REJECT')));
+const out=runScoring('ultimate-dummy-rehearsal-BURNED-20261231');
+ok('baseline 0/400',out.arms.baseline.counts.correct_pass===0&&out.arms.baseline.counts.abstained===400);
+ok('candidate 400/400',out.arms.candidate.counts.correct_pass===400&&out.arms.candidate.counts.wrong_pass===0);
+ok('transfer 200/200',out.arms.transfer.counts.correct_pass===200&&out.arms.transfer.counts.wrong_pass===0);
+ok('retention 200/200',out.arms.retention_immediate.counts.correct_pass===200);
+console.log(`arena-promo-ultimate-test: ${pass} pass / ${fail} fail`);process.exit(fail?1:0);

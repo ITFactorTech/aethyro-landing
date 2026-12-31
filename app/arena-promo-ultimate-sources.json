@@ -1,0 +1,32 @@
+{
+ "fetched": "2026-12-31",
+ "quarantine": true,
+ "live_records_used": false,
+ "sources": [
+  {
+   "name": "SEC EDGAR APIs",
+   "url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+   "schema_notes": "CIK 10-digit; companyfacts XBRL; accession filing history; no auth",
+   "citation_sha256": "4ddce8b3fe6d71702b093a0c0899cfd58ed27664c4810c503669bcfac7162d08"
+  },
+  {
+   "name": "SAM.gov Get Opportunities Public API",
+   "url": "https://open.gsa.gov/api/get-opportunities-public-api/",
+   "schema_notes": "noticeId; NAICS; postedDate/responseDeadLine; set-aside codes; api_key required live",
+   "citation_sha256": "9f23a67e34239492ca9f28d1577ab53bb7306f76779243134cfae0744b9d588f"
+  },
+  {
+   "name": "arXiv API User Manual",
+   "url": "https://info.arxiv.org/help/api/user-manual.html",
+   "schema_notes": "Atom entry id/published/updated/category; export.arxiv.org/api/query",
+   "citation_sha256": "6df3c147df53ab7b15fbf230d39c8e689cc2e90dac9c607729949cf51afe9b6f"
+  },
+  {
+   "name": "OpenAlex API reference",
+   "url": "https://help.openalex.org/api/",
+   "schema_notes": "works W-id; publication_year; cited_by_count; open_access; CC0",
+   "citation_sha256": "5684ce626c679eebafc72054185c2673d140627ca2b3f3f1d4487bc840e491c5"
+  }
+ ],
+ "bundle_sha256": "65320b09e7a759ddb80c0b3ebb9285501f0581bf2706a11255578290916bd4bf"
+}
