@@ -1,1 +1,33 @@
-{"capability_id":"arena.promo_ultimate.elites_real_schema","status":"preregistration_frozen_scoring_not_run_promotion_none","scoring_run":false,"live_write":false,"sources_bundle_sha256":"65320b09e7a759ddb80c0b3ebb9285501f0581bf2706a11255578290916bd4bf","dummy_rehearsal":"burned 400/400 wrong_pass 0, not a claim","ceiling":"bounded deterministic schema+routing, synthetic instances of real schemas, not live-data verification or general intelligence"}
+{
+ "capability_id": "arena.promo_ultimate.elites_real_schema",
+ "status": "scoring_complete_acquisition_recorded_retention_pending_promotion_none_public_none",
+ "scoring_run": true,
+ "live_write": false,
+ "sources_bundle_sha256": "65320b09e7a759ddb80c0b3ebb9285501f0581bf2706a11255578290916bd4bf",
+ "dummy_rehearsal": "burned 400/400 wrong_pass 0, not a claim",
+ "ceiling": "bounded deterministic schema+routing, synthetic instances of real schemas, not live-data verification or general intelligence",
+ "custody": {
+  "commitment": "15d0216d9ee325e57ff2bcefd5b07150dda7e5ca30bc8752375096af3027853f",
+  "context": "arena.promo_ultimate.elites_real_schema:scoring-v1",
+  "received": "2026-12-31 18:43 EST",
+  "seed_saved_as": "arena promo ultimate scoring seed",
+  "seed_seen_by_mira": false,
+  "prereg_sha256": "c176b099cdbd897f6000dd7540762bfbab68a07bbb4d4855a430a210c39e5a61"
+ },
+ "repeated_runs": 0,
+ "scoring": {
+  "timestamp": "2026-12-31T18:46:06-05:00",
+  "reveal_verified": true,
+  "manifest": "78/78 OK on Terry machine",
+  "baseline_promo6": "0/400 abstained 400 wrong_pass 0",
+  "candidate": "400/400 wrong_pass 0",
+  "transfer": "200/200 wrong_pass 0",
+  "retention_immediate": "200/200 wrong_pass 0",
+  "set_hashes": {
+   "baseline": "d8bca7305ae9742eaa18beb85adccd4fc9cb55f0688a1dd115e0e20a79505f0e",
+   "candidate": "44c36bcac84eee7f61e7463e5fe819232935b60fcbb5c77ca2b874b06f890fdc",
+   "transfer": "82cda9d1de07e554f5e3463ec5007eea2feae14b5c9985690f5edc5522594bca",
+   "retention_immediate": "116bacc0958e0fe0a7a3861dc1b30992584ca7efb114961195ef582ec6076207"
+  }
+ }
+}

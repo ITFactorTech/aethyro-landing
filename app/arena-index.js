@@ -93,7 +93,7 @@
           'answers, rejects, or learns from a challenge.' };
       case 'agent-village': return {
         tier_label: 'MIXED TIERS, KEPT SEPARATE — ' + vil.total + ' plots = ' +
-          vil.pilot + ' pilot + ' + vil.promotion + ' promotion-tier (promo1-promo6)',
+          vil.pilot + ' pilot + ' + vil.promotion + ' promotion-tier (promo1-promo6 + promo-ultimate)',
         ceiling: 'Read-only projection of the skill registry. No agents, ' +
           'no activity, queue not_wired — empty is shown as empty. Not a ' +
           'society of agents, not autonomy.' };
@@ -104,7 +104,7 @@
           'is not capability evidence. Pilot/promotion boards separate.' };
       case 'skill-registry': return {
         tier_label: 'MIXED TIERS, KEPT SEPARATE — ' + reg.total + ' entries = ' +
-          reg.pilot + ' pilot + ' + reg.promotion + ' promotion-tier (promo1-promo6)',
+          reg.pilot + ' pilot + ' + reg.promotion + ' promotion-tier (promo1-promo6 + promo-ultimate)',
         ceiling: '"Verified" means record/mechanism hashes and ledger ' +
           'chains recomputed — integrity, not secrecy, not general ' +
           'intelligence, not promotion. Registry hash ' + reg.hash + '.' };

@@ -23,6 +23,7 @@ for (let n = 1; n <= 5; n++)
   SOURCES.push({ kind: 'compose', file: n === 1 ? 'app/arena-compose-record.json' : `app/arena-compose${n}-record.json` });
 for (let n = 1; n <= 6; n++)
   SOURCES.push({ kind: 'promo', file: `app/arena-promo${n}-record.json` });
+SOURCES.push({ kind: 'promo', file: 'app/arena-promo-ultimate-record.json' });
 const EXCLUDED = [
   { file: 'app/arena-capture-audit-record.json', reason: 'audit record, not a capability acquisition' },
   { file: 'app/arena-custody-rehearsal-record.json', reason: 'rehearsal-only, dummy seed burned, never evidence' },
@@ -144,7 +145,7 @@ export function buildRegistry() {
     phase0_sha256: PHASE0,
     generated_from: 'existing capability ledger records only; no new scoring',
     verified_means: 'record file hashes, mechanism hashes, and ledger entry-hash chains recomputed at build time — integrity, not secrecy, not general intelligence, not promotion',
-    ceiling: '46 pilot entries: author-generated templates, bounded families, not promotion-tier, not public claims. 6 promotion entries (promo1-promo6): Terry-held seed custody claims for bounded families, retention pending, promotion none. This registry adds no claim any record lacks.',
+    ceiling: '46 pilot entries: author-generated templates, bounded families, not promotion-tier, not public claims. 7 promotion entries (promo1-promo6 + promo-ultimate): Terry-held seed custody claims for bounded families, retention pending, promotion none. This registry adds no claim any record lacks.',
     public_claim: false,
     promotion: 'none',
     live_write: false,

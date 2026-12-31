@@ -22,8 +22,8 @@ ok('real model valid', I.validateIndex(model, facts).valid);
 ok('7 surfaces', model.entries.length === 7);
 ok('ids in order', model.entries.map(e => e.id).join(',') ===
   'proof-cards,promo1-proof-card,checker,challenge-mode,agent-village,seasons,skill-registry');
-ok('registry facts 52=46+6', facts.registry.total === 52 &&
-  facts.registry.pilot === 46 && facts.registry.promotion === 6);
+ok('registry facts 53=46+7', facts.registry.total === 53 &&
+  facts.registry.pilot === 46 && facts.registry.promotion === 7);
 ok('proof cards complete at 46, no lag claimed',
   facts.proof_cards.count === 46 &&
   model.entries[0].tier_label.includes('all 46 pilot cards rendered') &&
