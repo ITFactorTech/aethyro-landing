@@ -4,8 +4,8 @@
  "prereg": "docs/arena-agent-village-prereg-2026-12-30.md",
  "source": {
   "registry": "app/arena-skill-registry.json",
-  "registry_hash": "f85311c81278a8e92ac5acf1fa19fba4b5df051f5c9ca90be25a99b617b351a5",
-  "registry_entries": 52
+  "registry_hash": "0823276c68e8c80a24cf342d196119b30a3074411763c8cf5c20d0bbb83a79fd",
+  "registry_entries": 53
  },
  "ceiling": "Presentation projection of bounded-family records only: 46 pilot (author-generated templates, not promotion-tier, not public claims) + 1 promotion-tier custody entry (promo1, retention pending, promotion none). Not a society of agents, not autonomy, not general intelligence. Adds no claim any record lacks.",
  "public_claim": false,
@@ -20,15 +20,15 @@
   "note": "No live or simulated activity. No task queue is wired. Empty is shown as empty; plots below are records, not workers."
  },
  "summary": {
-  "total": 52,
+  "total": 53,
   "by_tier": {
    "pilot": 46,
-   "promotion": 6
+   "promotion": 7
   },
   "by_kind": {
    "cap": 41,
    "compose": 5,
-   "promo": 6
+   "promo": 7
   }
  },
  "plots": [
@@ -3509,6 +3509,76 @@
      "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
     }
    }
+  },
+  {
+   "capability_id": "arena.promo_ultimate.elites_real_schema",
+   "kind": "promo",
+   "evidence_tier": "promotion",
+   "tier_label": "PROMOTION TIER — Terry-held seed custody, reveal_verified against pre-scoring commitment; not public, promotion: none",
+   "outcome": "acquisition",
+   "retention_status": "pending",
+   "promotion_state": "none",
+   "ceiling": "promotion-tier custody claim, bounded deterministic family arena.promo_ultimate.elites_real_schema (real SEC/SAM/arXiv/OpenAlex schemas, synthetic instances, not live-data verification); not general intelligence, no public claim, no live promotion",
+   "threshold_ref": "prereg-2026-12-31-arena-promo-ultimate-elites#tcap",
+   "mechanism": {
+    "path": "app/arena-promo-ultimate.js",
+    "sha256": "d1760b4575c6bca1c794a598f578efba89dd9defc11435b8d88bf78d230ec81e",
+    "verified_current_file": true
+   },
+   "record": {
+    "path": "app/arena-promo-ultimate-record.json",
+    "file_sha256": "73b964310f3cede877d6b22d0287e77d5eb40762e26c3326f44c141d703c0bb9",
+    "ledger_head_hash": "7998b799b9740f5d28300c393994c63315915928311c66c22a99d5f575f7c3e7",
+    "events": 4,
+    "chain_recomputed_ok": true
+   },
+   "receipts": {
+    "record": "app/arena-promo-ultimate-record.json",
+    "mechanism": "app/arena-promo-ultimate.js"
+   },
+   "baseline": {
+    "determination": "baseline_lacked",
+    "system": "arena-promo6",
+    "counts": {
+     "n": 400,
+     "fully_completed": 0,
+     "correct_pass": 0,
+     "wrong_pass": 0,
+     "abstained": 400
+    },
+    "set_hash": "d8bca7305ae9742eaa18beb85adccd4fc9cb55f0688a1dd115e0e20a79505f0e"
+   },
+   "candidate": {
+    "determination": "candidate_acquired",
+    "counts": {
+     "n": 400,
+     "fully_completed": 400,
+     "correct_pass": 400,
+     "wrong_pass": 0,
+     "abstained": 0
+    },
+    "set_hash": "44c36bcac84eee7f61e7463e5fe819232935b60fcbb5c77ca2b874b06f890fdc",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "82cda9d1de07e554f5e3463ec5007eea2feae14b5c9985690f5edc5522594bca",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    },
+    "retention_immediate": {
+     "form": "T0",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "116bacc0958e0fe0a7a3861dc1b30992584ca7efb114961195ef582ec6076207",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    }
+   }
   }
  ],
  "excluded": [
@@ -3533,5 +3603,5 @@
    "reason": "specificity record, not a capability acquisition"
   }
  ],
- "village_hash": "1ce9f3e47f1880dee072e004576b8d7217fc38fe8a125bbd7bb6ecf843f34789"
+ "village_hash": "208dcc5d5f39463fc9c054bc9dcf0f9f53378c3b864b78ef287304eea9dfeeda"
 }

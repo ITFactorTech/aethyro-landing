@@ -1,0 +1,199 @@
+{
+ "record": "arena.promo_ultimate.elites_real_schema",
+ "tier": "promotion",
+ "status": "scoring_complete_acquisition_recorded_retention_pending_promotion_none",
+ "events": [
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_CANDIDATE_RECORDED",
+   "capability_id": "arena.promo_ultimate.elites_real_schema",
+   "payload": {
+    "family": "arena.promo_ultimate.elites_real_schema",
+    "threshold_ref": "prereg-2026-12-31-arena-promo-ultimate-elites#tcap",
+    "mechanism": "app/arena-promo-ultimate.js@sha256:d1760b4575c6bca1c794a598f578efba89dd9defc11435b8d88bf78d230ec81e",
+    "baseline": "app/arena-promo6.js@sha256:2f6cfe0ad71508dafccf0dd27a6827215bc8e76f6c6feb63f1e4b698dc3aa485",
+    "sources": "app/arena-promo-ultimate-sources.json@sha256:b3e61eef879247a6ff21d6cec334ce9842fe4796e75a24ea361894b78d86e9a1 bundle_sha256:65320b09e7a759ddb80c0b3ebb9285501f0581bf2706a11255578290916bd4bf (SEC/SAM/arXiv/OpenAlex schema docs, quarantined/cited; synthetic instances, not live records)",
+    "generator_scorer": "scripts/arena-promo-ultimate.mjs@sha256:362648c7bbb2228237e43db4947d4edae5733bdc888aa5fec66baedc0b3d2672",
+    "ledger": "app/arena-ledger.js@sha256:aee558f15e2abf3b53830fffd2139bd0685fd84145f06fbc09b04315190567c1",
+    "custody_tooling": "app/arena-custody.js@sha256:b54de0d21541a7108c34ed4b5deb17a93d2110c59a9079a2c36d8e21d61f2d06",
+    "preregistration": "docs/prereg-2026-12-31-arena-promo-ultimate-elites.md@sha256:c176b099cdbd897f6000dd7540762bfbab68a07bbb4d4855a430a210c39e5a61",
+    "tier": "promotion",
+    "phase0_sha256": "38c25aceff9546782d2e618819ec5f5e7ad6952c26aff168a5788bf1d3457f4b",
+    "custody": {
+     "option": "terry_held_seed",
+     "context": "arena.promo_ultimate.elites_real_schema:scoring-v1",
+     "seed_commitment": "15d0216d9ee325e57ff2bcefd5b07150dda7e5ca30bc8752375096af3027853f",
+     "commitment_received": "2026-12-31T18:43:25-05:00",
+     "commitment_format_verified": "64-char lowercase hex",
+     "seed_seen_by_mira": false,
+     "scoring_run": false,
+     "scoring_mode": "terry_runs_locally_seed_never_reaches_mira_output_counts_set_hashes_only"
+    }
+   },
+   "timestamp": "2026-12-31T18:43:25-05:00",
+   "prev_hash": "GENESIS",
+   "entry_hash": "ecfeb29a18d4cfc38c48917ad43c32259e85470b88c783c7a18134dc020ef870",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "BASELINE_EVALUATED",
+   "capability_id": "arena.promo_ultimate.elites_real_schema",
+   "payload": {
+    "determination": "baseline_lacked",
+    "system": "arena-promo6",
+    "form": "T0",
+    "n": 400,
+    "fully_completed": 0,
+    "correct_pass": 0,
+    "completed": 0,
+    "wrong_pass": 0,
+    "abstained": 400,
+    "set_hash": "d8bca7305ae9742eaa18beb85adccd4fc9cb55f0688a1dd115e0e20a79505f0e",
+    "components": "5/6 clearly_failed, wrong_pass possessed",
+    "tier": "promotion",
+    "custody": {
+     "option": "terry_held_seed",
+     "context": "arena.promo_ultimate.elites_real_schema:scoring-v1",
+     "seed_commitment": "15d0216d9ee325e57ff2bcefd5b07150dda7e5ca30bc8752375096af3027853f",
+     "reveal_verified": true,
+     "seed_seen_by_mira": false,
+     "scoring_run": true,
+     "scoring_run_locally_by": "terry",
+     "scoring_timestamp": "2026-12-31T18:46:06-05:00",
+     "scoring_timestamp_note": "output report time; scorer emits no run timestamp",
+     "manifest": "78/78 OK on Terry machine"
+    }
+   },
+   "timestamp": "2026-12-31T18:46:06-05:00",
+   "prev_hash": "ecfeb29a18d4cfc38c48917ad43c32259e85470b88c783c7a18134dc020ef870",
+   "entry_hash": "594a57d28fe695dfa1d0353fc7e0d40f050b9957e222d30ae009a63e998a7a2a",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CANDIDATE_EVALUATED",
+   "capability_id": "arena.promo_ultimate.elites_real_schema",
+   "payload": {
+    "determination": "candidate_acquired",
+    "system": "arena-promo-ultimate",
+    "form": "T0",
+    "n": 400,
+    "fully_completed": 400,
+    "correct_pass": 400,
+    "completed": 400,
+    "wrong_pass": 0,
+    "abstained": 0,
+    "set_hash": "44c36bcac84eee7f61e7463e5fe819232935b60fcbb5c77ca2b874b06f890fdc",
+    "components": "6/6 possessed",
+    "transfer": {
+     "form": "T1",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "82cda9d1de07e554f5e3463ec5007eea2feae14b5c9985690f5edc5522594bca",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    },
+    "retention_immediate": {
+     "form": "T0",
+     "n": 200,
+     "fully_completed": 200,
+     "correct_pass": 200,
+     "wrong_pass": 0,
+     "abstained": 0,
+     "set_hash": "116bacc0958e0fe0a7a3861dc1b30992584ca7efb114961195ef582ec6076207",
+     "note": "floors possessed; wrong_pass component inconclusive at n=200, descriptive preregistered"
+    },
+    "tier": "promotion",
+    "custody": {
+     "option": "terry_held_seed",
+     "context": "arena.promo_ultimate.elites_real_schema:scoring-v1",
+     "seed_commitment": "15d0216d9ee325e57ff2bcefd5b07150dda7e5ca30bc8752375096af3027853f",
+     "reveal_verified": true,
+     "seed_seen_by_mira": false,
+     "scoring_run": true,
+     "scoring_run_locally_by": "terry",
+     "scoring_timestamp": "2026-12-31T18:46:06-05:00",
+     "scoring_timestamp_note": "output report time; scorer emits no run timestamp",
+     "manifest": "78/78 OK on Terry machine"
+    }
+   },
+   "timestamp": "2026-12-31T18:46:06-05:00",
+   "prev_hash": "594a57d28fe695dfa1d0353fc7e0d40f050b9957e222d30ae009a63e998a7a2a",
+   "entry_hash": "647954c2685795a52b5e376313fca9be5a438fb6cb3fee9278d4dc3e3f02d7f0",
+   "hash_alg": "sha256"
+  },
+  {
+   "schema_version": 1,
+   "validator_version": 1,
+   "type": "CAPABILITY_OUTCOME_ASSIGNED",
+   "capability_id": "arena.promo_ultimate.elites_real_schema",
+   "payload": {
+    "outcome": "acquisition",
+    "tier": "promotion",
+    "retention_status": "pending",
+    "retention_checkpoints": "24h/7d/30d pending wall-clock, fresh Terry-held seed+commitment each; never blocks other work",
+    "promotion": "none_separate_terry_tap",
+    "ceiling": "promotion-tier custody claim, bounded deterministic family arena.promo_ultimate.elites_real_schema (real SEC/SAM/arXiv/OpenAlex schemas, synthetic instances, not live-data verification); not general intelligence, no public claim, no live promotion"
+   },
+   "timestamp": "2026-12-31T18:46:06-05:00",
+   "prev_hash": "647954c2685795a52b5e376313fca9be5a438fb6cb3fee9278d4dc3e3f02d7f0",
+   "entry_hash": "7998b799b9740f5d28300c393994c63315915928311c66c22a99d5f575f7c3e7",
+   "hash_alg": "sha256"
+  }
+ ],
+ "audit": [
+  {
+   "rejected": true,
+   "reason": "missing_terry_approval_ref",
+   "attempted": {
+    "schema_version": 1,
+    "validator_version": 1,
+    "type": "PROMOTION_APPROVED",
+    "capability_id": "arena.promo_ultimate.elites_real_schema",
+    "payload": {},
+    "timestamp": "2026-12-31T18:46:06-05:00",
+    "prev_hash": "7998b799b9740f5d28300c393994c63315915928311c66c22a99d5f575f7c3e7"
+   },
+   "payload_hash": "91c6fa93b64500b962f7e8978986650ea2aac9993e5b61210611577e7e444273",
+   "hash_alg": "sha256",
+   "validator_version": 1
+  }
+ ],
+ "negative_control_rejected": true,
+ "state": {
+  "capability_id": "arena.promo_ultimate.elites_real_schema",
+  "recorded": true,
+  "baseline_determination": "baseline_lacked",
+  "candidate_determination": "candidate_acquired",
+  "capability_outcome": "acquisition",
+  "retention_status": "pending",
+  "promotion_state": "none",
+  "terry_approval_refs": [],
+  "retention_origin": null,
+  "rolled_back": false,
+  "events_applied": 4,
+  "projection_version": 1,
+  "family": "arena.promo_ultimate.elites_real_schema",
+  "threshold_ref": "prereg-2026-12-31-arena-promo-ultimate-elites#tcap",
+  "mechanism": "app/arena-promo-ultimate.js@sha256:d1760b4575c6bca1c794a598f578efba89dd9defc11435b8d88bf78d230ec81e"
+ },
+ "chain": {
+  "ok": true,
+  "count": 4
+ },
+ "budget": {
+  "ok": true,
+  "exceeded": [],
+  "unknown": [],
+  "unique_tasks": "1200/1800",
+  "repeated_runs": 0,
+  "spend_usd": 0
+ },
+ "live_write": false
+}
