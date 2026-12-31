@@ -215,7 +215,7 @@
       '<div class="banner"><strong>Real records only — no fake activity.</strong> ' +
       'This page is a read-only projection of the verified skill registry: ' +
       v.summary.total + ' plots = ' + v.summary.by_tier.pilot + ' pilot-tier + ' +
-      v.summary.by_tier.promotion + ' promotion-tier (promo1-promo5) bounded-family records. ' +
+      v.summary.by_tier.promotion + ' promotion-tier (promo1-promo6) bounded-family records. ' +
       'Retention pending on every plot; promotion: none; not public. ' +
       '<a href="./arena-index.html">All Arena draft surfaces</a>. ' +
       esc(v.ceiling) + '</div>\n' +

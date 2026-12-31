@@ -32,9 +32,9 @@ t('registry valid', registryLib.validateRegistry(reg).valid);
 const base = V.projectVillage(reg);
 const check = V.validateVillage(base, reg);
 t('village validates vs registry', check.valid, JSON.stringify(check.problems));
-t('51 plots', base.summary.total === 51 && base.plots.length === 51);
-t('46 pilot + 5 promotion', base.summary.by_tier.pilot === 46 && base.summary.by_tier.promotion === 5);
-t('kinds 41/5/5', base.summary.by_kind.cap === 41 && base.summary.by_kind.compose === 5 && base.summary.by_kind.promo === 5);
+t('52 plots', base.summary.total === 52 && base.plots.length === 52);
+t('46 pilot + 6 promotion', base.summary.by_tier.pilot === 46 && base.summary.by_tier.promotion === 6);
+t('kinds 41/5/6', base.summary.by_kind.cap === 41 && base.summary.by_kind.compose === 5 && base.summary.by_kind.promo === 6);
 t('no agents invented', Array.isArray(base.agents) && base.agents.length === 0);
 t('no activity', base.activity.live === false && base.activity.simulated === false &&
   base.activity.queue === 'not_wired' && base.activity.activity_events.length === 0);

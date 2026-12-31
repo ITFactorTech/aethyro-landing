@@ -20,8 +20,8 @@ const rejected = (n, mutate, part) => {
 t('model validates vs summary', S.validateModel(base, world.summary).valid);
 t('8 surfaces exact order', base.surfaces.map((s) => s.city_id).join(',') ===
   'chat-port,forge,relay,memory-vault,arena,agent-village,connector-docks,terminal-dock');
-t('counts fidelity 51/39/204', base.counts.buildings === 51 &&
-  base.counts.docks === 39 && base.counts.ledger_events === 204 &&
+t('counts fidelity 52/39/208', base.counts.buildings === 52 &&
+  base.counts.docks === 39 && base.counts.ledger_events === 208 &&
   base.counts.docks_connected === 0);
 t('flags closed', !base.public_claim && !base.live_write && !base.simulated &&
   base.promotion === 'none' && base.feed === 'none');
