@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>Aethyro Arena — Live Real-World Lane (draft, noindex)</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0b0e14;color:#e6e6e6;margin:0;padding:2rem 1rem}
+  .wrap{max-width:820px;margin:0 auto;line-height:1.55}
+  .banner{border:1px solid #f59e0b;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem}
+  .card{border:1px solid #2a3242;border-radius:12px;padding:1rem 1.25rem;margin:1.25rem 0;background:#11161f}
+  .mono{font-family:ui-monospace,monospace;word-break:break-all;font-size:.85rem;white-space:pre-wrap}
+  .PASS{color:#34d399}.FAIL{color:#f87171}.ABSTAIN{color:#fbbf24}
+  a{color:#7dd3fc} :focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+</style>
+<link rel="stylesheet" href="./arena-polish.css"/>
+<link rel="stylesheet" href="../holographic-theme.css"/>
+</head>
+<body>
+<main class="wrap">
+<div class="banner"><strong>Draft — noindex, no public claim.</strong>
+This lane points Arena's receipt discipline at live external records and
+unseen problem domains. It does <strong>not</strong> prove general
+intelligence. PASS means a live record satisfied stated checks at fetch
+time. <a href="./arena-index.html">All Arena draft surfaces</a>.</div>
+
+<h1>Live real-world lane</h1>
+
+<section class="card" aria-label="Live verification">
+<h2>1. Live read-only verification — SEC / SAM / arXiv / OpenAlex</h2>
+<p>Allowlisted hosts only, GET only, fetched bytes quarantined (never
+executed, never rendered, never sent to a model), every receipt cites
+source URL + fetch time + payload SHA-256. Malformed or unconfigured
+⇒ ABSTAIN, never a fake PASS. SAM.gov needs an API key (Terry-gated);
+until then it honestly abstains.</p>
+<div id="liveReceipts" class="mono">Loading last recorded run…</div>
+</section>
+
+<section class="card" aria-label="Organic intake">
+<h2>2. Real problems — organic intake</h2>
+<p>General-intelligence evidence needs problems nobody authored for the
+test. Submit a real problem you actually ran into, commit-then-reveal:
+<a href="./arena-organic-submit.html">Submit a real problem</a>.
+Submissions are research-quarantine only, burned for promotion, count
+toward no sample size, and are never trained on.</p>
+<p class="mono" id="organicState">organic_new: loading…</p>
+</section>
+
+<section class="card" aria-label="Transfer benchmark">
+<h2>3. Unseen-domain transfer benchmark</h2>
+<p>600 seeded tasks across 6 domains outside the Promo bundle families:
+calendar arithmetic, FX conversion with fee, recipe scaling, dice
+probability, map-scale distance, simple-interest payoff. Preregistered
+bars: correct ≥ 90%, wrong ≤ 1%, abstain ≤ 5% — per domain and overall.
+Scoring uses a Terry-held seed; no solver score is claimed yet.
+“Unseen” means unseen by the promo checker lineage, not by any model.</p>
+<p class="mono">status: benchmark built, scoring not run, promotion: none</p>
+</section>
+
+<footer class="mono">Prereg: docs/prereg-2026-12-31-live-realworld-transfer-lane.md ·
+live_write=false · public_claim=false · promotion: none</footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  function esc(s) { return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  fetch('./arena-live-verify-receipt.json').then(function (r) { return r.json(); })
+    .then(function (run) {
+      document.getElementById('liveReceipts').innerHTML =
+        'run ' + esc(run.generated_at) + ' — PASS ' + run.summary.pass +
+        ' / FAIL ' + run.summary.fail + ' / ABSTAIN ' + run.summary.abstain + '\n' +
+        run.receipts.map(function (x) {
+          return '<span class="' + esc(x.verdict) + '">' + esc(x.verdict) + '</span> ' +
+            esc(x.source) + ' ' + esc(x.record_id || x.reason || '') +
+            '\n  ' + esc(x.url) + '\n  sha256 ' + esc(x.payload_sha256 || '—');
+        }).join('\n');
+    }).catch(function () {
+      document.getElementById('liveReceipts').textContent =
+        'No recorded live run yet — ABSTAIN (nothing claimed).';
+    });
+  fetch('./arena-organic-ledger.json').then(function (r) { return r.json(); })
+    .then(function (l) {
+      document.getElementById('organicState').textContent =
+        'organic_new: ' + l.organic_new + ' · deficit candidates: ' +
+        l.deficit_candidates + ' · live_write=false';
+    }).catch(function () {
+      document.getElementById('organicState').textContent =
+        'organic_new: unknown — ledger unreadable, nothing claimed.';
+    });
+})();
+</script>
+</body>
+</html>
