@@ -47,6 +47,15 @@
             : nextParam==='chat' ? './chat.html'
             : './dashboard.html';
 
+  // Only an error-free result carrying a real session object with a
+  // non-empty access token proves confirmation; a truthy-but-malformed
+  // session (or an error alongside one) must not claim confirmed.
+  function confirmedSession(r){
+    return !!(r && typeof r==='object' && !Array.isArray(r) && r.error===null &&
+      r.data && typeof r.data==='object' && !Array.isArray(r.data) &&
+      r.data.session && typeof r.data.session==='object' && !Array.isArray(r.data.session) &&
+      typeof r.data.session.access_token==='string' && r.data.session.access_token.length>0);
+  }
   function confirmed(){
     document.getElementById('icon').textContent='✓';
     document.getElementById('headline').textContent='Email confirmed';
@@ -63,13 +72,13 @@
     try{
       // Supabase processes the #access_token fragment automatically on getSession()
       var r=await supabase.auth.getSession();
-      if(r.data && r.data.session){ confirmed(); return; }
+      if(confirmedSession(r)){ confirmed(); return; }
       // No session in hash — might be a PKCE flow or already confirmed
       // Try exchangeCodeForSession in case Supabase sent a ?code= param
       var code=new URLSearchParams(location.search).get('code');
       if(code){
         var r2=await supabase.auth.exchangeCodeForSession(code);
-        if(!r2.error && r2.data && r2.data.session){ confirmed(); return; }
+        if(confirmedSession(r2)){ confirmed(); return; }
         showErr('Could not confirm your email. The link may have expired or already been used — please log in or request a new link.');
         return;
       }

@@ -25,7 +25,9 @@ t("reaction counts: load failure flagged, not zero-claimed", () => {
 });
 t("subscribe: confirmed/already/unknown distinct, button restored", () => {
   assert.match(nl, /catch\(e\)\{ return \{state:'unknown'\}; \}/);
-  assert.match(nl, /if\(ins\.error\.code==='23505'\) return \{state:'already'\};/);
+  // re-pinned 2027-01-01 q30 0306 to the shape classifier (same intent)
+  assert.match(nl, /if\(err\.code==='23505'\) return ins\.status===409\?'already':'unknown';/);
+  assert.match(nl, /return \{state:subscribeResultState\(ins\)\};/);
   assert.match(nl, /already subscribed/);
   assert.match(nl, /could not confirm whether that subscribed/);
   assert.equal((nl.match(/await subscribeHonest\(em\)/g) || []).length, 2);

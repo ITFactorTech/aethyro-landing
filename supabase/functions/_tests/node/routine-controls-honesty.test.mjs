@@ -21,8 +21,8 @@ t("all five routine writes confirm a returned row", () => {
 t("0-row write is refused/unchanged, never success", () => {
   // scoped to routine controls: later arms reuse the same guard shape
   const routineSlice = page.slice(page.indexOf("update({is_public:next})"), page.indexOf("from('user_routines').delete()"));
-  assert.equal((routineSlice.match(/ur\.error\|\|!ur\.data\|\|!ur\.data\.length/g) || []).length, 4);
-  assert.match(page, /dr\.error\|\|!dr\.data\|\|!dr\.data\.length/);
+  assert.equal((routineSlice.match(/!routineWriteRow\(ur,rt\.id\)/g) || []).length, 4);
+  assert.match(page, /if\(!routineWriteRow\(dr,rt\.id\)\)\{ delBtn\.disabled=false;/);
   const guardIdx = page.indexOf("update({enabled:next})");
   const revertIdx = page.indexOf("rt.enabled=prev; paint(prev)", guardIdx);
   assert.ok(revertIdx > guardIdx, "toggle reverts paint on failure");

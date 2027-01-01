@@ -85,7 +85,25 @@
   // homepage pricing grid's signup.html?next=buy&pack=... link) should go
   // straight to nextUrl instead of seeing a signup form — matches the same
   // check login.html already does.
-  supabase.auth.getSession().then(function(r){ if(r.data && r.data.session) location.href=nextUrl; }).catch(function(){});
+  // Only an error-free result carrying a real session object with a
+  // non-empty access token proves signed-in; a truthy-but-malformed
+  // session (or an error alongside one) must stay on signup.
+  function confirmedSession(r){
+    return !!(r && typeof r==='object' && !Array.isArray(r) && r.error===null &&
+      r.data && typeof r.data==='object' && !Array.isArray(r.data) &&
+      r.data.session && typeof r.data.session==='object' && !Array.isArray(r.data.session) &&
+      typeof r.data.session.access_token==='string' && r.data.session.access_token.length>0);
+  }
+  // Same honesty rule for the signUp response below: only a user object
+  // with a non-empty string id confirms account creation; a truthy-but-
+  // malformed user must not claim "account created".
+  function confirmedUser(r){
+    return !!(r && typeof r==='object' && !Array.isArray(r) && r.error===null &&
+      r.data && typeof r.data==='object' && !Array.isArray(r.data) &&
+      r.data.user && typeof r.data.user==='object' && !Array.isArray(r.data.user) &&
+      typeof r.data.user.id==='string' && r.data.user.id.length>0);
+  }
+  supabase.auth.getSession().then(function(r){ if(confirmedSession(r)) location.href=nextUrl; }).catch(function(){});
 
   // Signup-source attribution: prefer the first-touch snapshot captured on
   // index.html/chat.html (survives the index->chat trial->"Sign up free" hop,
@@ -146,14 +164,22 @@
   }
   function humanData(d){ if(tsSiteKey && humanToken) d.cf_turnstile_token = humanToken; return d; }
   function humanReset(){ humanToken = ''; try{ if(tsWidget !== null) turnstile.reset(tsWidget); }catch(e){} }
-  // When the signup-gate hook refuses a sign-up, Supabase Auth does not pass the hook's message
-  // on: its docs treat an HTTP hook's 400/403 as an internal error, and the client gets a 500
-  // "Invalid payload sent to hook" (seen live 2026-11-15). Show a useful message instead.
-  function authMsg(err){
-    var m = (err && err.message) || String(err || '');
-    return /hook/i.test(m)
-      ? "We couldn't confirm you're human. Complete the human check, turn off blockers for this page, and try again, or sign up with Google or GitHub."
-      : m;
+  function oauthResultState(r){
+    // Only the auth-js success shape means a redirect is underway:
+    // error null with a data object carrying the provider url.
+    // Anything else must not leave the button disabled in silence.
+    if(!r || typeof r!=='object' || Array.isArray(r)) return 'unknown';
+    if(r.error===null){
+      var d=r.data;
+      return (d && typeof d==='object' && !Array.isArray(d) &&
+        typeof d.url==='string' && d.url) ? 'redirect' : 'unknown';
+    }
+    var err=r.error;
+    if(err && typeof err==='object' && Number.isInteger(err.status)){
+      if(err.status===429) return 'rate';
+      if(err.status>=400 && err.status<=599) return 'error';
+    }
+    return 'unknown';
   }
 
   document.getElementById('githubBtn').addEventListener('click', async function(){
@@ -161,7 +187,13 @@
     var oauthBtn=document.getElementById('githubBtn'); oauthBtn.disabled=true;
     try{
       var r=await supabase.auth.signInWithOAuth({provider:'github',options:{redirectTo:nextAbs}});
-      if(r.error){ show(r.error.message,'err'); oauthBtn.disabled=false; }
+      var state=oauthResultState(r);
+      if(state==='redirect') return; // navigation underway; stay disabled
+      // No confirmed redirect: generic copy only, never the raw message.
+      show(state==='rate' ? 'Too many sign-in attempts — wait a moment and try again.'
+        : state==='error' ? 'We could not start that sign-up — try again, or use email below.'
+        : 'We could not confirm that sign-up started — check your connection and try again.','err');
+      oauthBtn.disabled=false;
     }catch(e){ show('Could not reach the sign-in service — check your connection and try again.','err'); oauthBtn.disabled=false; }
   });
 
@@ -170,9 +202,36 @@
     var oauthBtn=document.getElementById('googleBtn'); oauthBtn.disabled=true;
     try{
       var r=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:nextAbs}});
-      if(r.error){ show(r.error.message,'err'); oauthBtn.disabled=false; }
+      var state=oauthResultState(r);
+      if(state==='redirect') return; // navigation underway; stay disabled
+      // No confirmed redirect: generic copy only, never the raw message.
+      show(state==='rate' ? 'Too many sign-in attempts — wait a moment and try again.'
+        : state==='error' ? 'We could not start that sign-up — try again, or use email below.'
+        : 'We could not confirm that sign-up started — check your connection and try again.','err');
+      oauthBtn.disabled=false;
     }catch(e){ show('Could not reach the sign-in service — check your connection and try again.','err'); oauthBtn.disabled=false; }
   });
+
+  function magicResultState(r){
+    // Only the auth-js success shape confirms a link was sent:
+    // error null with a data object. A malformed result confirms
+    // nothing; coded HTTP errors are a confirmed refusal. The hook
+    // refusal keeps its human-check copy; raw messages never show.
+    if(!r || typeof r!=='object' || Array.isArray(r)) return 'unknown';
+    if(r.error===null){
+      var d=r.data;
+      return (d && typeof d==='object' && !Array.isArray(d)) ? 'sent' : 'unknown';
+    }
+    var err=r.error;
+    if(err && typeof err==='object'){
+      if(typeof err.message==='string' && /hook/i.test(err.message)) return 'hook';
+      if(Number.isInteger(err.status)){
+        if(err.status===429) return 'rate';
+        if(err.status>=400 && err.status<=599) return 'error';
+      }
+    }
+    return 'unknown';
+  }
 
   document.getElementById('magicBtn').addEventListener('click', async function(){
     var email=document.getElementById('email').value.trim();
@@ -184,7 +243,14 @@
     try{ r=await supabase.auth.signInWithOtp({ email:email, options:{ emailRedirectTo:nextAbs, data:humanData({ signup_referrer:signupAttribution.referrer, signup_utm:signupAttribution.utm }) } }); }
     catch(e){ humanReset(); show('We could not confirm whether a magic link was sent — check your inbox before retrying.','err'); magicBtn.disabled=false; magicBtn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg> Sign up with magic link'; return; }
     humanReset();
-    if(r.error){ show(authMsg(r.error),'err'); magicBtn.disabled=false; magicBtn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg> Sign up with magic link'; return; }
+    var state=magicResultState(r);
+    if(state!=='sent'){
+      // No confirmed send: no gtag/"sent" claim, never the raw message.
+      show(state==='hook' ? "We couldn't confirm you're human. Complete the human check, turn off blockers for this page, and try again, or sign up with Google or GitHub."
+        : state==='rate' ? 'Too many sign-in attempts — wait a moment and try again.'
+        : state==='error' ? 'We could not send a magic link — check the email address and try again.'
+        : 'We could not confirm whether a magic link was sent — check your inbox before retrying.','err');
+      magicBtn.disabled=false; magicBtn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg> Sign up with magic link'; return; }
     if(typeof gtag!=='undefined'){ gtag('event','sign_up',{method:'magic_link', source: nextParam==='chat' ? 'chat_trial' : 'direct'}); }
     show('Magic link sent — check your inbox. Clicking it creates your account and grants 100 free credits.','ok');
     magicBtn.textContent='Link sent ✓';
@@ -220,6 +286,35 @@
     finally{ if(timer) clearTimeout(timer); }
   }
 
+  function signupResultState(r){
+    // Only the auth-js signUp success shapes confirm creation:
+    // error null with a session carrying an access_token (signed
+    // in), or a user with an id and session null (confirm email).
+    // Anything else confirms nothing; coded HTTP errors are a
+    // confirmed refusal. The signup-gate hook refusal (client sees
+    // a 500 "Invalid payload sent to hook", seen live 2026-11-15)
+    // keeps its human-check copy; raw messages never show.
+    if(!r || typeof r!=='object' || Array.isArray(r)) return 'unknown';
+    if(r.error===null){
+      var d=r.data;
+      if(!d || typeof d!=='object' || Array.isArray(d)) return 'unknown';
+      if(d.session && typeof d.session==='object' && !Array.isArray(d.session) &&
+        typeof d.session.access_token==='string' && d.session.access_token) return 'session';
+      if(d.session===null && d.user && typeof d.user==='object' && !Array.isArray(d.user) &&
+        typeof d.user.id==='string' && d.user.id) return 'confirm';
+      return 'unknown';
+    }
+    var err=r.error;
+    if(err && typeof err==='object'){
+      if(typeof err.message==='string' && /hook/i.test(err.message)) return 'hook';
+      if(Number.isInteger(err.status)){
+        if(err.status===429) return 'rate';
+        if(err.status>=400 && err.status<=599) return 'error';
+      }
+    }
+    return 'unknown';
+  }
+
   form.addEventListener('submit', async function(e){
     e.preventDefault();
     if(!humanOk()) return;
@@ -233,11 +328,23 @@
       var confirmUrl=window.location.origin+'/app/confirm.html'+nextQs;
       var r=await supabase.auth.signUp({ email:email, password:password, options:{ emailRedirectTo:confirmUrl, data:humanData({ signup_referrer:signupAttribution.referrer, signup_utm:signupAttribution.utm }) } });
       humanReset();
-      if(r.error){ show(authMsg(r.error),'err'); btn.disabled=false; btn.textContent='Create account →'; return; }
-      if(typeof gtag!=='undefined'){ gtag('event','sign_up',{method:'email', source: nextParam==='chat' ? 'chat_trial' : 'direct'}); }
-      if(r.data && r.data.session){ location.href=nextUrl; return; }
-      if(r.data && r.data.user){ show('Account created — check your email to confirm, then log in to claim your 100 free credits.','ok'); btn.textContent='Check your email ✓'; return; }
-      // No error, but also no user/session: nothing confirms creation.
+      // Restack union (2027-01-01): stricter signupResultState gate
+      // (hook/rate/coded-error copy, no raw message) runs first; the
+      // fresh-stack confirmedSession/confirmedUser checks still gate
+      // (no checkout-start event here: main checkout-funnel pin)
+      // the gtag, redirect, and created claim inside it.
+      var state=signupResultState(r);
+      if(state!=='session' && state!=='confirm'){
+        show(state==='hook' ? "We couldn't confirm you're human. Complete the human check, turn off blockers for this page, and try again, or sign up with Google or GitHub."
+          : state==='rate' ? 'Too many sign-in attempts — wait a moment and try again.'
+          : state==='error' ? 'We could not create your account — check the email address and password and try again.'
+          : 'We could not confirm whether your account was created — check your inbox for a confirmation email, or try logging in, before signing up again.','err');
+        btn.disabled=false; btn.textContent='Create account →'; return; }
+      if(confirmedSession(r) || confirmedUser(r)){
+        if(typeof gtag!=='undefined'){ gtag('event','sign_up',{method:'email', source: nextParam==='chat' ? 'chat_trial' : 'direct'}); }
+      }
+      if(confirmedSession(r)){ location.href=nextUrl; return; }
+      if(confirmedUser(r)){ show('Account created — check your email to confirm, then log in to claim your 100 free credits.','ok'); btn.textContent='Check your email ✓'; return; }
       show('We could not confirm whether your account was created — check your inbox for a confirmation email, or try logging in, before signing up again.','err');
       btn.disabled=false; btn.textContent='Create account →';
     }catch(err){

@@ -12,7 +12,7 @@ const slice = (a, b) => src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a))
 t("conversation list: silent error return is gone", () => {
   const s = slice("async function loadConversationList", "function makeConvItem");
   assert.doesNotMatch(s, /if\(r\.error\|\|!r\.data\) return;/);
-  assert.match(s, /if\(r\.error\|\|!Array\.isArray\(r\.data\)\)\{/);
+  assert.match(s, /if\(r\.error\|\|!rowsValid\)\{/);
 });
 t("conversation list: first-load error is distinct from empty state", () => {
   const s = slice("async function loadConversationList", "Conversation search (client-side filter)");

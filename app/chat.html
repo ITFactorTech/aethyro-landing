@@ -1400,7 +1400,17 @@ I often need help with: client quotes, contract review, business Instagram posts
         .order('updated_at',{ascending:false})
         .limit(CONV_LIST_LIMIT + 1);
     }catch(e){ r={error:e}; }
-    if(r.error||!Array.isArray(r.data)){
+    /* Row shape too, not just array-ness: a null row throws in
+       makeConvItem after the sidebar is cleared, a non-string title
+       coerces and breaks search, and a non-uuid id reaches queries
+       as-is. Only displayed rows are gated (the sentinel row is never
+       rendered); id/title match their column types (uuid / text). */
+    var rowsValid=Array.isArray(r.data) && r.data.slice(0,CONV_LIST_LIMIT).every(function(c){
+      return !!c && typeof c==='object' && typeof c.title==='string' &&
+        typeof c.id==='string' &&
+        /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(c.id);
+    });
+    if(r.error||!rowsValid){
       /* A failed/malformed load must not read as an empty account: on first load
          say so in the sidebar; on a refresh keep the stale list + toast. */
       if(_allConvs.length){ showToast('Couldn\'t refresh your conversations — showing the last loaded list','err'); }
@@ -1458,12 +1468,24 @@ I often need help with: client quotes, contract review, business Instagram posts
       var r=null;
       try{ r=await supabase.from('conversations').update({title:newTitle}).eq('id',c.id).select('id'); }
       catch(e){ r={error:e,thrown:true}; }
-      if(r.error||!r.data||!r.data.length){
+      /* A returned row only confirms the rename if it is this
+         conversation's row: exactly one non-array object whose id
+         matches c.id. Anything else (wrong id, extra rows, null
+         result) is unconfirmed — the update may or may not have
+         saved — so revert and say reload to check. A clean 0-row
+         result saved nothing and keeps the firmer wording. */
+      if(!r||typeof r!=='object'||Array.isArray(r)) r={thrown:true};
+      var _rowOk=!r.error&&Array.isArray(r.data)&&r.data.length===1
+        &&r.data[0]&&typeof r.data[0]==='object'&&!Array.isArray(r.data[0])
+        &&typeof r.data[0].id==='string'
+        &&r.data[0].id.toLowerCase()===String(c.id).toLowerCase();
+      var _unconfirmed=r.thrown||(!r.error&&!(Array.isArray(r.data)&&r.data.length===0));
+      if(r.error||!_rowOk){
         titleSpan.textContent=oldTitle;
         titleSpan.title=oldTitle;
         c.title=oldTitle;
         if(currentConvId===c.id) $('chatTitle').textContent=oldTitle;
-        if(r.thrown) showToast('Could not confirm whether that conversation was renamed — the old title is shown; reload to check.','err');
+        if(_unconfirmed) showToast('Could not confirm whether that conversation was renamed — the old title is shown; reload to check.','err');
         else showToast('Couldn\'t rename that conversation — its old title is still saved. Try again.','err');
       }
     }
@@ -1528,7 +1550,17 @@ I often need help with: client quotes, contract review, business Instagram posts
     try{ convR=await supabase.from('conversations').select('id,title').eq('id',convId).single(); }
     catch(e){ convR={error:e}; }
     if(seq!==_loadConvSeq) return;
-    if(convR.error||!convR.data){ showToast('Couldn\'t open that conversation — it may have been deleted, or check your connection.','err'); return; }
+    /* Row shape too, not just truthiness: a non-string title coerces
+       into chatTitle after the thread is replaced, and a row whose id
+       is not the requested convId would title this thread with
+       another conversation's name. id/title match their column types
+       (uuid / text NOT NULL); empty title stays valid. */
+    var convValid=!!convR.data && typeof convR.data==='object' && !Array.isArray(convR.data) &&
+      typeof convR.data.title==='string' && typeof convR.data.id==='string' &&
+      typeof convId==='string' &&
+      /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(convR.data.id) &&
+      convR.data.id.toLowerCase()===convId.toLowerCase();
+    if(convR.error||!convValid){ showToast('Couldn\'t open that conversation — it may have been deleted, or check your connection.','err'); return; }
     /* Bounded newest-first fetch with a sentinel row: an unbounded
        ascending select lets a server row cap silently drop the newest
        messages and pose as the whole thread. The sentinel proves older
@@ -1605,13 +1637,48 @@ I often need help with: client quotes, contract review, business Instagram posts
   /* ── Delete a conversation (with a signed deletion receipt) ── */
   async function deleteConversation(convId, el){
     if(!confirm('Delete this conversation? This cannot be undone.')) return;
-    var r=await supabase.rpc('delete_conversation_with_receipt',{p_conversation_id:convId});
-    if(r.error){ alert('Could not delete conversation. Please try again.'); return; }
+    var r=null;
+    try{ r=await supabase.rpc('delete_conversation_with_receipt',{p_conversation_id:convId}); }
+    catch(e){ r=null; }
+    if(r&&typeof r==='object'&&!Array.isArray(r)&&r.error){ alert('Could not delete conversation. Please try again.'); return; }
+    /* The RPC raises on failure and returns a signed receipt naming the
+       deleted conversation on success; only that receipt confirms the
+       delete — anything else may or may not have deleted server-side. */
+    var _rc=(r&&typeof r==='object'&&!Array.isArray(r))?r.data:null;
+    var _rcOk=!!(_rc&&typeof _rc==='object'&&!Array.isArray(_rc)
+      &&typeof _rc.receipt_id==='string'&&_rc.receipt_id
+      &&typeof _rc.signature==='string'&&_rc.signature
+      &&_rc.payload&&typeof _rc.payload==='object'&&!Array.isArray(_rc.payload)
+      &&typeof _rc.payload.conversation_id==='string'
+      &&_rc.payload.conversation_id.toLowerCase()===String(convId).toLowerCase());
+    if(!_rcOk){ alert('Could not confirm the deletion — please reload to check whether this conversation was deleted.'); return; }
     el.remove();
     if(currentConvId===convId) startNewChat();
-    if(r.data) showDeletionReceipt(r.data);
+    showDeletionReceipt(_rc);
   }
 
+  /* Verify RPCs raise on failure and return {valid:boolean, payload,
+     signature} on success. Only that exact shape, naming the shown
+     receipt's signature, earns a valid/mismatch verdict — anything
+     else is unconfirmed, never a false valid or false tamper alarm. */
+  function receiptVerifyOutcome(vr, receipt){
+    if(vr&&typeof vr==='object'&&!Array.isArray(vr)&&vr.error){
+      var m=(vr.error&&typeof vr.error.message==='string'&&vr.error.message)?vr.error.message:'unknown error';
+      return {kind:'error',message:m};
+    }
+    var d=(vr&&typeof vr==='object'&&!Array.isArray(vr))?vr.data:null;
+    if(d&&typeof d==='object'&&!Array.isArray(d)&&typeof d.valid==='boolean'
+      &&typeof d.signature==='string'&&receipt&&d.signature===receipt.signature)
+      return {kind:d.valid?'valid':'mismatch'};
+    return {kind:'unconfirmed'};
+  }
+  function renderReceiptVerify(out, vr, receipt){
+    var o=receiptVerifyOutcome(vr, receipt);
+    if(o.kind==='error'){ out.textContent='Could not verify: '+o.message; out.className='receipt-verify-result invalid'; }
+    else if(o.kind==='valid'){ out.textContent='✓ Signature valid — recomputed server-side from the stored payload and matched exactly.'; out.className='receipt-verify-result valid'; }
+    else if(o.kind==='mismatch'){ out.textContent='✗ Signature mismatch — this receipt may have been altered.'; out.className='receipt-verify-result invalid'; }
+    else { out.textContent='Could not confirm the signature — please try again.'; out.className='receipt-verify-result invalid'; }
+  }
   var _lastReceipt = null;
   function showDeletionReceipt(receipt){
     _lastReceipt = receipt;
@@ -1625,13 +1692,11 @@ I often need help with: client quotes, contract review, business Instagram posts
   if($('receiptVerifyBtn')) $('receiptVerifyBtn').addEventListener('click',async function(){
     if(!_lastReceipt) return;
     var btn=$('receiptVerifyBtn'); btn.disabled=true; btn.textContent='Verifying…';
-    try{
-      var vr=await supabase.rpc('verify_deletion_receipt',{p_receipt_id:_lastReceipt.receipt_id});
-      var out=$('receiptVerifyResult');
-      if(vr.error){ out.textContent='Could not verify: '+vr.error.message; out.className='receipt-verify-result invalid'; }
-      else if(vr.data && vr.data.valid){ out.textContent='✓ Signature valid — recomputed server-side from the stored payload and matched exactly.'; out.className='receipt-verify-result valid'; }
-      else { out.textContent='✗ Signature mismatch — this receipt may have been altered.'; out.className='receipt-verify-result invalid'; }
-    } finally { btn.disabled=false; btn.textContent='Verify signature'; }
+    var vr=null;
+    try{ vr=await supabase.rpc('verify_deletion_receipt',{p_receipt_id:_lastReceipt.receipt_id}); }
+    catch(e){ vr=null; }
+    renderReceiptVerify($('receiptVerifyResult'), vr, _lastReceipt);
+    btn.disabled=false; btn.textContent='Verify signature';
   });
   if($('receiptDownloadBtn')) $('receiptDownloadBtn').addEventListener('click',function(){
     if(!_lastReceipt) return;
@@ -1653,13 +1718,11 @@ I often need help with: client quotes, contract review, business Instagram posts
   if($('genReceiptVerifyBtn')) $('genReceiptVerifyBtn').addEventListener('click',async function(){
     if(!_lastGenReceipt) return;
     var btn=$('genReceiptVerifyBtn'); btn.disabled=true; btn.textContent='Verifying…';
-    try{
-      var vr=await supabase.rpc('verify_generation_receipt',{p_receipt_id:_lastGenReceipt.receipt_id});
-      var out=$('genReceiptVerifyResult');
-      if(vr.error){ out.textContent='Could not verify: '+vr.error.message; out.className='receipt-verify-result invalid'; }
-      else if(vr.data && vr.data.valid){ out.textContent='✓ Signature valid — recomputed server-side from the stored payload and matched exactly.'; out.className='receipt-verify-result valid'; }
-      else { out.textContent='✗ Signature mismatch — this receipt may have been altered.'; out.className='receipt-verify-result invalid'; }
-    } finally { btn.disabled=false; btn.textContent='Verify signature'; }
+    var vr=null;
+    try{ vr=await supabase.rpc('verify_generation_receipt',{p_receipt_id:_lastGenReceipt.receipt_id}); }
+    catch(e){ vr=null; }
+    renderReceiptVerify($('genReceiptVerifyResult'), vr, _lastGenReceipt);
+    btn.disabled=false; btn.textContent='Verify signature';
   });
   if($('genReceiptDownloadBtn')) $('genReceiptDownloadBtn').addEventListener('click',function(){
     if(!_lastGenReceipt) return;
@@ -1674,6 +1737,18 @@ I often need help with: client quotes, contract review, business Instagram posts
     var cut=t.lastIndexOf(' ',52);
     return (cut>8 ? t.slice(0,cut) : t.slice(0,52))+'…';
   }
+  /* Only the exact inserted row confirms creation: conversations.id
+     is a uuid and title is text NOT NULL inserted verbatim, so a
+     returned row without a non-empty string id or with a different
+     title is unconfirmed — never activate it, list it, or return
+     its id as if the conversation exists. */
+  function createdConversationRow(r, title){
+    if(!r||typeof r!=='object'||Array.isArray(r)||r.error) return null;
+    var d=r.data;
+    if(!d||typeof d!=='object'||Array.isArray(d)) return null;
+    if(typeof d.id!=='string'||!d.id||d.title!==title) return null;
+    return d;
+  }
   async function ensureConversation(firstMessage){
     if(currentConvId) return currentConvId;
     var title=makeTitle(firstMessage);
@@ -1681,20 +1756,146 @@ I often need help with: client quotes, contract review, business Instagram posts
       .insert({user_id:session.user.id, title:title})
       .select('id,title')
       .single();
-    if(r.error||!r.data) throw new Error('Could not create conversation');
-    setActiveConv(r.data.id);
-    $('chatTitle').textContent=r.data.title;
+    var row=createdConversationRow(r,title);
+    if(!row) throw new Error('Could not create conversation');
+    setActiveConv(row.id);
+    $('chatTitle').textContent=row.title;
     // prepend to sidebar list
     var list=$('convList');
-    list.insertBefore(makeConvItem(r.data),list.firstChild);
-    return r.data.id;
+    list.insertBefore(makeConvItem(row),list.firstChild);
+    return row.id;
   }
 
   /* ── Persist a message ── */
+  /* Only the inserted row confirms persistence: messages.id is a
+     uuid, so a returned row without a non-empty string id (or an
+     error/array/string payload) is unconfirmed — never report the
+     message saved on a truthy non-string id. */
+  function savedMessageRow(r){
+    if(!r||typeof r!=='object'||Array.isArray(r)||r.error) return null;
+    var d=r.data;
+    if(!d||typeof d!=='object'||Array.isArray(d)) return null;
+    if(typeof d.id!=='string'||!d.id) return null;
+    return d;
+  }
+  /* Only the updated row confirms an auto-title landed: the update
+     filters on the conversations uuid PK and selects id without
+     .single(), so confirmation is exactly one returned row whose
+     id is this conversation — never show the AI title on a truthy
+     length, a string/object payload, or another row. */
+  function titleUpdateRow(tr, convId){
+    if(!tr||typeof tr!=='object'||Array.isArray(tr)||tr.error) return null;
+    if(typeof convId!=='string'||!convId) return null;
+    var d=tr.data;
+    if(!Array.isArray(d)||d.length!==1) return null;
+    var row=d[0];
+    if(!row||typeof row!=='object'||Array.isArray(row)) return null;
+    if(row.id!==convId) return null;
+    return row;
+  }
+  /* Same contract for routine writes: publish/toggle/email/chain/
+     delete filter on the user_routines uuid PK and select id
+     without .single(), so only exactly one returned row whose id
+     is this routine confirms the write — never mutate local state,
+     toast success, or remove the card on a truthy length, a
+     string/object payload, or another routine's row. */
+  function routineWriteRow(r, routineId){
+    if(!r||typeof r!=='object'||Array.isArray(r)||r.error) return null;
+    if(typeof routineId!=='string'||!routineId) return null;
+    var d=r.data;
+    if(!Array.isArray(d)||d.length!==1) return null;
+    var row=d[0];
+    if(!row||typeof row!=='object'||Array.isArray(row)) return null;
+    if(row.id!==routineId) return null;
+    return row;
+  }
+  /* Routine inserts select id,user_id with .single(), so only a
+     returned non-array row with a non-empty string id bound to
+     this user confirms creation — never toast scheduled/created
+     (or clear the form) on a truthy non-string id or another
+     user's row, and never claim "nothing was saved" on a
+     no-error malformed shape: the insert may have landed and a
+     retry would duplicate a credit-spending routine. */
+  function routineInsertRow(r, userId){
+    if(!r||typeof r!=='object'||Array.isArray(r)||r.error) return null;
+    if(typeof userId!=='string'||!userId) return null;
+    var d=r.data;
+    if(!d||typeof d!=='object'||Array.isArray(d)) return null;
+    if(typeof d.id!=='string'||!d.id) return null;
+    if(d.user_id!==userId) return null;
+    return d;
+  }
+  /* Webhook revoke deletes by routine_id (unique) and selects
+     id,routine_id without .single(), so only exactly one deleted
+     row bound to this routine confirms revocation — never reopen
+     and present a URL as rotated on a truthy length, a
+     string/object payload, or another routine's webhook row. */
+  function webhookRevokeRow(r, routineId){
+    if(!r||typeof r!=='object'||Array.isArray(r)||r.error) return null;
+    if(typeof routineId!=='string'||!routineId) return null;
+    var d=r.data;
+    if(!Array.isArray(d)||d.length!==1) return null;
+    var row=d[0];
+    if(!row||typeof row!=='object'||Array.isArray(row)) return null;
+    if(typeof row.id!=='string'||!row.id) return null;
+    if(row.routine_id!==routineId) return null;
+    return row;
+  }
+  /* Document remove deletes by the user_documents uuid PK and
+     selects id without .single(), so only exactly one deleted row
+     whose id is this document confirms removal — never fade the
+     card on a truthy length, a string/object payload, or another
+     document's row while this one may still be in the knowledge
+     base and retrievable. */
+  function documentDeleteRow(r, docId){
+    if(!r||typeof r!=='object'||Array.isArray(r)||r.error) return null;
+    if(typeof docId!=='string'||!docId) return null;
+    var d=r.data;
+    if(!Array.isArray(d)||d.length!==1) return null;
+    var row=d[0];
+    if(!row||typeof row!=='object'||Array.isArray(row)) return null;
+    if(row.id!==docId) return null;
+    return row;
+  }
+  /* Profile-fact forget updates profiles by id = session user and
+     selects id,memory without .single(), so only exactly one
+     returned row for this user whose stored memory no longer
+     contains the key confirms it was forgotten — never remove the
+     chip on a truthy length, a string/object payload, another
+     user's row, or a row still carrying the fact. */
+  function profileForgetRow(r, userId, key){
+    if(!r||typeof r!=='object'||Array.isArray(r)||r.error) return null;
+    if(typeof userId!=='string'||!userId) return null;
+    if(typeof key!=='string'||!key) return null;
+    var d=r.data;
+    if(!Array.isArray(d)||d.length!==1) return null;
+    var row=d[0];
+    if(!row||typeof row!=='object'||Array.isArray(row)) return null;
+    if(row.id!==userId) return null;
+    if(!row.memory||typeof row.memory!=='object'||Array.isArray(row.memory)) return null;
+    if(Object.prototype.hasOwnProperty.call(row.memory,key)) return null;
+    return row;
+  }
+  /* Memory-entry delete removes by the memory_embeddings uuid PK
+     and selects id without .single(), so only exactly one deleted
+     row whose id is this memory confirms deletion — never remove
+     the entry on a truthy length, a string/object payload, or
+     another memory's row while this one may still be saved and
+     retrieved as context. */
+  function memoryEntryDeleteRow(r, memId){
+    if(!r||typeof r!=='object'||Array.isArray(r)||r.error) return null;
+    if(typeof memId!=='string'||!memId) return null;
+    var d=r.data;
+    if(!Array.isArray(d)||d.length!==1) return null;
+    var row=d[0];
+    if(!row||typeof row!=='object'||Array.isArray(row)) return null;
+    if(row.id!==memId) return null;
+    return row;
+  }
   async function saveMessage(convId, role, content){
     try{
       var r=await supabase.from('messages').insert({conversation_id:convId, role:role, content:content}).select('id').single();
-      if(r.error||!r.data||!r.data.id) throw new Error('unconfirmed');
+      if(!savedMessageRow(r)) throw new Error('unconfirmed');
       return true;
     }catch(e){
       showToast('Couldn\'t confirm that message saved — it may not appear when you reopen this conversation.','err');
@@ -2157,7 +2358,7 @@ I often need help with: client quotes, contract review, business Instagram posts
           (async function(){
             try{
               var tr=await supabase.from('conversations').update({title:aiTitle}).eq('id',convId).select('id');
-              if(tr.error||!tr.data||!tr.data.length) return; /* keep existing title; never show an unconfirmed one */
+              if(!titleUpdateRow(tr,convId)) return; /* keep existing title; never show an unconfirmed one */
               var sidebarTitle=document.querySelector('.conv-item.active .conv-title');
               if(sidebarTitle) sidebarTitle.textContent=aiTitle;
               if(sidebarTitle) sidebarTitle.title=aiTitle;
@@ -2316,6 +2517,19 @@ I often need help with: client quotes, contract review, business Instagram posts
     }
   }
 
+  /* Only exactly one returned profile row with id === user id
+     confirms a workspace save; truthy-length payloads (string,
+     {length:1}, wrong-id or multi-row) must not toast saved. */
+  function workspaceSaveRow(r, userId){
+    if(!r||typeof r!=='object'||Array.isArray(r)||r.error) return null;
+    if(typeof userId!=='string'||!userId) return null;
+    var d=r.data;
+    if(!Array.isArray(d)||d.length!==1) return null;
+    var row=d[0];
+    if(!row||typeof row!=='object'||Array.isArray(row)) return null;
+    if(row.id!==userId) return null;
+    return row;
+  }
   async function openWorkspaceModal(){
     if(workspaceContextUnknown) await loadWorkspaceContext();
     $('workspaceInput').value = workspaceContext || '';
@@ -2356,9 +2570,11 @@ I often need help with: client quotes, contract review, business Instagram posts
         workspace_context: text || null,
         updated_at: new Date().toISOString()
       }).eq('id', session.user.id).select('id');
-      if(r.error){ confirmedError = true; throw r.error; }
+      if(r && r.error){ confirmedError = true; throw r.error; }
       /* 0 rows updated = nothing persisted; never toast saved. */
-      if(!r.data || !r.data.length){ showToast('Could not save — your profile row was not found, so nothing was stored', 'err'); return; }
+      if(r && Array.isArray(r.data) && r.data.length===0){ showToast('Could not save — your profile row was not found, so nothing was stored', 'err'); return; }
+      /* Any other unconfirmed shape: outcome unknown, re-read truth. */
+      if(!workspaceSaveRow(r, session.user.id)){ showToast('Save outcome unknown — reopening Workspace will show what is actually saved', 'err'); loadWorkspaceContext(); return; }
       workspaceContext = text || null;
       setWorkspaceActive(!!workspaceContext);
       closeWorkspaceModal();
@@ -2527,14 +2743,15 @@ I often need help with: client quotes, contract review, business Instagram posts
     if(!confirm('Revoke this webhook URL? Any system using it will stop working until you get the new one.')) return;
     var routineId=currentWebhookRoutineId;
     var dr;
-    try{ dr=await supabase.from('routine_webhooks').delete().eq('routine_id',routineId).select('id'); }
+    try{ dr=await supabase.from('routine_webhooks').delete().eq('routine_id',routineId).select('id,routine_id'); }
     catch(e){ dr={error:e,thrown:true}; }
     /* On failure do NOT reopen: re-selecting would re-present the same
        live token as if rotated. A 0-row delete (RLS refusal / row gone)
-       is not a revocation either — only a returned row confirms one.
+       is not a revocation either — only exactly one deleted row bound
+       to this routine confirms one (webhookRevokeRow).
        Keep the modal on the still-valid URL. */
-    if(dr.error||!dr.data||!dr.data.length){
-      if(dr.thrown) showToast('Could not confirm whether that webhook was revoked — close and reopen this dialog to check which URL is live before trusting either.','err');
+    if(!webhookRevokeRow(dr,routineId)){
+      if(dr&&dr.thrown) showToast('Could not confirm whether that webhook was revoked — close and reopen this dialog to check which URL is live before trusting either.','err');
       else showToast('Could not revoke that webhook — the URL above still works. Try again.','err');
       return;
     }
@@ -2790,8 +3007,9 @@ I often need help with: client quotes, contract review, business Instagram posts
         schedule:'0 9 * * *',
         model:'haiku',
         email_on_result:true
-      }).select('id').single();
-      if(r.error||!r.data||!r.data.id){ showToast('Could not schedule briefing — nothing was scheduled, try again','err'); return; }
+      }).select('id,user_id').single();
+      if(r && r.error){ showToast('Could not schedule briefing — nothing was scheduled, try again','err'); return; }
+      if(!routineInsertRow(r, session.user.id)){ showToast('Briefing schedule unconfirmed — check Routines before retrying, it may already be scheduled','err'); openIntelPanel(); var rTab3=document.querySelector('.intel-tab[data-tab="routines"]'); if(rTab3) rTab3.click(); loadRoutines(); return; }
       showToast('✓ Daily briefing scheduled — we\'ll email you each morning','ok');
       openIntelPanel();
       var rTab=document.querySelector('.intel-tab[data-tab="routines"]');
@@ -2985,8 +3203,9 @@ I often need help with: client quotes, contract review, business Instagram posts
       var chainTo=$('routineChainSelect').value||null;
       var btn=$('routineSaveBtn'); btn.disabled=true; btn.textContent='Saving…';
       try{
-        var r=await supabase.from('user_routines').insert({user_id:session.user.id,name:name,prompt:prompt,schedule:schedule,model:$('routineModel').value,next_routine_id:chainTo,email_on_result:$('routineEmailOnResult').checked}).select('id').single();
-        if(r.error||!r.data||!r.data.id){ showToast('Could not save routine — nothing was saved, your entries are kept','err'); return; }
+        var r=await supabase.from('user_routines').insert({user_id:session.user.id,name:name,prompt:prompt,schedule:schedule,model:$('routineModel').value,next_routine_id:chainTo,email_on_result:$('routineEmailOnResult').checked}).select('id,user_id').single();
+        if(r && r.error){ showToast('Could not save routine — nothing was saved, your entries are kept','err'); return; }
+        if(!routineInsertRow(r, session.user.id)){ showToast('Routine save unconfirmed — check the list below before retrying, it may already be saved','err'); loadRoutines(); return; }
         $('routineName').value=''; $('routinePrompt').value=''; $('routineSchedule').value='0 9 * * 1-5'; $('routineChainSelect').value=''; $('routineEmailOnResult').checked=false;
         showToast('Routine "'+name+'" created','ok'); loadRoutines();
       }catch(e){ showToast('Routine save unconfirmed — check the list below before retrying, it may already be saved','err'); loadRoutines(); }
@@ -3274,7 +3493,7 @@ I often need help with: client quotes, contract review, business Instagram posts
         delBtn.disabled=true; delBtn.textContent='Removing…';
         var res; try{ res=await supabase.from('user_documents').delete().eq('id',doc.id).select('id'); }
         catch(e){ showToast('Could not confirm whether that document was removed — reopen this panel to check before retrying.','err'); delBtn.disabled=false; delBtn.textContent='Remove'; return; }
-        if(res.error||!res.data||!res.data.length){ showToast('Delete failed — that document is still in your knowledge base.','err'); delBtn.disabled=false; delBtn.textContent='Remove'; return; }
+        if(!documentDeleteRow(res,doc.id)){ showToast('Delete failed — that document is still in your knowledge base.','err'); delBtn.disabled=false; delBtn.textContent='Remove'; return; }
         card.style.opacity='0'; card.style.transition='opacity .25s'; setTimeout(function(){ card.remove(); },260);
         loadIntelStats();
       });
@@ -3420,7 +3639,7 @@ I often need help with: client quotes, contract review, business Instagram posts
            (RLS / row gone) returns no error and must not toast success. */
         var ur; try{ ur=await supabase.from('user_routines').update({is_public:next}).eq('id',rt.id).select('id'); }
         catch(e){ showToast('Could not confirm that change — reopen this panel to see whether it went through.','err'); pubBtn.disabled=false; return; }
-        if(ur.error||!ur.data||!ur.data.length){ showToast('Could not update — that routine is unchanged.','err'); pubBtn.disabled=false; return; }
+        if(!routineWriteRow(ur,rt.id)){ showToast('Could not update — that routine is unchanged.','err'); pubBtn.disabled=false; return; }
         rt.is_public=next;
         showToast(next?'Published to community gallery':'Made private','ok');
         loadRoutines();
@@ -3442,7 +3661,7 @@ I often need help with: client quotes, contract review, business Instagram posts
         catch(e){ thrown=true; }
         togBusy=false;
         if(thrown){ rt.enabled=prev; paint(prev); showToast('Could not confirm whether that routine is now '+(next?'on':'off')+' — reopen this panel to check before relying on it.','err'); }
-        else if(ur.error||!ur.data||!ur.data.length){ rt.enabled=prev; paint(prev); showToast('Could not '+(next?'enable':'disable')+' that routine — it is still '+(prev?'on':'off')+'.','err'); }
+        else if(!routineWriteRow(ur,rt.id)){ rt.enabled=prev; paint(prev); showToast('Could not '+(next?'enable':'disable')+' that routine — it is still '+(prev?'on':'off')+'.','err'); }
       });
       var emailBtn=document.createElement('button'); emailBtn.className='intel-btn intel-btn-sm'; emailBtn.textContent=rt.email_on_result?'Email: on':'Email: off';
       emailBtn.title='Email you a short summary every time this routine produces a result';
@@ -3451,7 +3670,7 @@ I often need help with: client quotes, contract review, business Instagram posts
         var next=!rt.email_on_result;
         var ur; try{ ur=await supabase.from('user_routines').update({email_on_result:next}).eq('id',rt.id).select('id'); }
         catch(e){ showToast('Could not confirm that change — reopen this panel to see whether it went through.','err'); emailBtn.disabled=false; return; }
-        if(ur.error||!ur.data||!ur.data.length){ showToast('Could not update — that routine is unchanged.','err'); emailBtn.disabled=false; return; }
+        if(!routineWriteRow(ur,rt.id)){ showToast('Could not update — that routine is unchanged.','err'); emailBtn.disabled=false; return; }
         rt.email_on_result=next;
         emailBtn.textContent=next?'Email: on':'Email: off';
         showToast(next?'Will email you when this runs':'Email notifications off','ok');
@@ -3507,7 +3726,7 @@ I often need help with: client quotes, contract review, business Instagram posts
         /* On failure revert the select: it must not keep showing a
            target the DB never accepted. */
         if(thrown){ chainSel.value=rt.next_routine_id||''; showToast('Could not confirm whether the chain changed — reopen this panel to check.','err'); return; }
-        if(ur.error||!ur.data||!ur.data.length){ chainSel.value=rt.next_routine_id||''; showToast('Could not update chain — it is unchanged.','err'); return; }
+        if(!routineWriteRow(ur,rt.id)){ chainSel.value=rt.next_routine_id||''; showToast('Could not update chain — it is unchanged.','err'); return; }
         rt.next_routine_id=newTarget;
         showToast(newTarget?'Chained to "'+intelEsc(routineNameById[newTarget])+'"':'Chain removed','ok');
         loadRoutines();
@@ -3518,7 +3737,7 @@ I often need help with: client quotes, contract review, business Instagram posts
         delBtn.disabled=true;
         var dr; try{ dr=await supabase.from('user_routines').delete().eq('id',rt.id).select('id'); }
         catch(e){ delBtn.disabled=false; showToast('Could not confirm whether that routine was deleted — reopen this panel to check; it may still run.','err'); return; }
-        if(dr.error||!dr.data||!dr.data.length){ delBtn.disabled=false; showToast('Could not delete that routine — it still exists and may still run.','err'); return; }
+        if(!routineWriteRow(dr,rt.id)){ delBtn.disabled=false; showToast('Could not delete that routine — it still exists and may still run.','err'); return; }
         card.style.opacity='0'; card.style.transition='opacity .25s'; setTimeout(function(){ card.remove(); },260);
         loadIntelStats();
       });
@@ -3790,9 +4009,9 @@ I often need help with: client quotes, contract review, business Instagram posts
         del.addEventListener('click',async function(){
           del.disabled=true;
           var next=Object.assign({},facts); delete next[k];
-          var ur; try{ ur=await supabase.from('profiles').update({memory:next}).eq('id',session.user.id).select('id'); }
+          var ur; try{ ur=await supabase.from('profiles').update({memory:next}).eq('id',session.user.id).select('id,memory'); }
           catch(e){ del.disabled=false; showToast('Could not confirm whether that was forgotten — reopen this panel to check.','err'); return; }
-          if(ur.error||!ur.data||!ur.data.length){ del.disabled=false; showToast('Could not forget that — it is still saved.','err'); return; }
+          if(!profileForgetRow(ur,session.user.id,k)){ del.disabled=false; showToast('Could not forget that — it is still saved.','err'); return; }
           delete facts[k]; chip.remove();
           if(!Object.keys(facts).length) grid.innerHTML='<p style="font-size:.75rem;color:var(--t3)">Nothing learned yet.</p>';
         });
@@ -3845,7 +4064,7 @@ I often need help with: client quotes, contract review, business Instagram posts
         entry.style.opacity='.4';
         var dr; try{ dr=await supabase.from('memory_embeddings').delete().eq('id',mem.id).select('id'); }
         catch(e){ entry.style.opacity=''; showToast('Could not confirm whether that memory was deleted — reopen this panel to check.','err'); return; }
-        if(dr.error||!dr.data||!dr.data.length){ entry.style.opacity=''; showToast('Could not delete that memory — it is still saved.','err'); return; }
+        if(!memoryEntryDeleteRow(dr,mem.id)){ entry.style.opacity=''; showToast('Could not delete that memory — it is still saved.','err'); return; }
         entry.remove();
         var cur=parseInt($('statMems').textContent,10);
         if(!isNaN(cur)) $('statMems').textContent=Math.max(0,cur-1);

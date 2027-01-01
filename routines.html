@@ -197,6 +197,23 @@
   var GALLERY_LIMIT = 30;
   function renderRoutines(rows, hasMore){
     var area = document.getElementById('routinesArea');
+    /* A malformed row is a server shape fault, not a gallery to render
+       partially: fork_count reaches innerHTML unescaped and id reaches
+       a quoted onclick string, so both must match their column types
+       (uuid / int) before any HTML is built. Throwing lands in init's
+       catch, which shows couldn't-load with the starters. */
+    rows.forEach(function(rt){
+      if(!rt || typeof rt !== 'object' ||
+         typeof rt.id !== 'string' ||
+         !/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(rt.id) ||
+         typeof rt.name !== 'string' || typeof rt.prompt !== 'string' ||
+         typeof rt.schedule !== 'string' ||
+         (rt.model != null && typeof rt.model !== 'string') ||
+         (rt.fork_count != null &&
+          (!Number.isInteger(rt.fork_count) || rt.fork_count < 0))){
+        throw new Error('Unexpected routine row shape');
+      }
+    });
     if(!rows.length){
       area.innerHTML = '<div class="empty-box"><h3>No public routines yet</h3>'+
         '<p>Nobody has published a routine to the community gallery yet — be the first. Build one in the app, then hit "Publish" in the Routines tab.</p>'+

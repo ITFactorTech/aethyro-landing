@@ -14,7 +14,7 @@ const save = slice("async function saveMessage(convId, role, content)", "/* â”€â
 t("rename update result is checked, unchecked await gone", () => {
   assert.doesNotMatch(ren, /^\s*await supabase\.from\('conversations'\)\.update/m);
   assert.match(ren, /r=await supabase\.from\('conversations'\)\.update\(\{title:newTitle\}\)\.eq\('id',c\.id\)\.select\('id'\);/);
-  assert.match(ren, /if\(r\.error\|\|!r\.data\|\|!r\.data\.length\)\{/);
+  assert.match(ren, /if\(r\.error\|\|!_rowOk\)\{/); // gate strengthened 2026-12-31 q30 2036
 });
 t("rename failure reverts sidebar, model, and header, then toasts", () => {
   const err = ren.slice(ren.indexOf("if(r.error||"));
@@ -33,7 +33,7 @@ t("saveMessage checks insert error and returns false instead of throwing", () =>
   assert.match(save, /var r=await supabase\.from\('messages'\)\.insert/);
   // Strengthened 2026-12-30 (message-persist arm): returned id required,
   // failure wording unconfirmed rather than claimed unsaved.
-  assert.match(save, /if\(r\.error\|\|!r\.data\|\|!r\.data\.id\) throw/);
+  assert.match(save, /if\(!savedMessageRow\(r\)\) throw/); // strengthened 2026-12-31 2236
   assert.match(save, /catch\(e\)\{[\s\S]*showToast\('Couldn\\'t confirm that message saved[^']*','err'\);[\s\S]*return false;/);
   assert.match(save, /return true;/);
 });

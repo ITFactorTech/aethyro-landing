@@ -14,8 +14,8 @@ const form = src.slice(src.indexOf("$('routineForm').addEventListener"),
   src.indexOf("/* Integrations forms */"));
 
 t("daily briefing confirms returned id before success toast", () => {
-  assert.match(briefing, /email_on_result:true\s*\}\)\.select\('id'\)\.single\(\);/);
-  const guard = briefing.indexOf("if(r.error||!r.data||!r.data.id)");
+  assert.match(briefing, /email_on_result:true\s*\}\)\.select\('id,user_id'\)\.single\(\);/);
+  const guard = briefing.indexOf("if(!routineInsertRow(r, session.user.id))");
   const ok = briefing.indexOf("Daily briefing scheduled");
   assert.ok(guard > 0 && guard < ok);
   assert.doesNotMatch(briefing, /r\.error\.message/);
@@ -27,8 +27,8 @@ t("thrown briefing insert is unconfirmed, opens routines to verify", () => {
 });
 
 t("routine form confirms returned id before clearing/success", () => {
-  assert.match(form, /email_on_result:\$\('routineEmailOnResult'\)\.checked\}\)\.select\('id'\)\.single\(\);/);
-  const guard = form.indexOf("if(r.error||!r.data||!r.data.id)");
+  assert.match(form, /email_on_result:\$\('routineEmailOnResult'\)\.checked\}\)\.select\('id,user_id'\)\.single\(\);/);
+  const guard = form.indexOf("if(!routineInsertRow(r, session.user.id))");
   const clear = form.indexOf("$('routineName').value=''");
   const ok = form.indexOf("created','ok')");
   assert.ok(guard > 0 && guard < clear && clear < ok);

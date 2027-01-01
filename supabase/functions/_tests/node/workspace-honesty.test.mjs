@@ -25,10 +25,11 @@ t("modal: reopening retries load, save paused while unknown", () => {
 });
 t("save: row-checked update, 0 rows never toasts saved", () => {
   assert.match(chat, /\}\)\.eq\('id', session\.user\.id\)\.select\('id'\);/);
-  assert.match(chat, /if\(!r\.data \|\| !r\.data\.length\)\{ showToast\('Could not save — your profile row was not found, so nothing was stored', 'err'\); return; \}/);
+  assert.match(chat, /if\(r && Array\.isArray\(r\.data\) && r\.data\.length===0\)\{ showToast\('Could not save — your profile row was not found, so nothing was stored', 'err'\); return; \}/);
+  assert.match(chat, /if\(!workspaceSaveRow\(r, session\.user\.id\)\)/);
 });
 t("save: confirmed error vs thrown-unknown distinct, truth re-read", () => {
-  assert.match(chat, /if\(r\.error\)\{ confirmedError = true; throw r\.error; \}/);
+  assert.match(chat, /if\(r && r\.error\)\{ confirmedError = true; throw r\.error; \}/);
   assert.match(chat, /if\(confirmedError\) showToast\('Could not save — please try again', 'err'\);/);
   assert.match(chat, /Save outcome unknown — reopening Workspace will show what is actually saved/);
 });

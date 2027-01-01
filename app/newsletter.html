@@ -273,20 +273,38 @@
      ISSUE LIST
   ══════════════════════════════════════════ */
   /* Subscribe insert, honest outcomes: confirmed insert, already
-     subscribed (23505), confirmed error, or thrown = unknown (the
-     insert may have landed; retrying is safe — duplicate is 23505). */
+     subscribed (23505), confirmed error, or unknown (thrown or a
+     malformed result shape; the insert may have landed, retrying
+     is safe — duplicate is 23505). newsletter_signups is anon
+     INSERT-only, so no returned row is requested (that would need
+     a SELECT policy); confirmation is PostgREST's 201 contract:
+     error null, data null (no representation requested), status
+     exactly 201. Anything off-contract confirms nothing, and raw
+     DB error detail is never shown to the reader. */
+  function subscribeResultState(ins){
+    if(!ins||typeof ins!=='object'||Array.isArray(ins)) return 'unknown';
+    var statusOk=typeof ins.status==='number'&&isFinite(ins.status)
+      &&Math.floor(ins.status)===ins.status;
+    if(ins.error==null){
+      return (ins.data===null&&statusOk&&ins.status===201)?'subscribed':'unknown';
+    }
+    var err=ins.error;
+    if(!err||typeof err!=='object'||Array.isArray(err)) return 'unknown';
+    if(typeof err.code!=='string'||err.code===''||!statusOk) return 'unknown';
+    if(err.code==='23505') return ins.status===409?'already':'unknown';
+    return (ins.status>=400&&ins.status<=599)?'error':'unknown';
+  }
   async function subscribeHonest(em){
     var ins; try{ ins=await sb.from('newsletter_signups').insert({email:em}); }
     catch(e){ return {state:'unknown'}; }
-    if(!ins.error) return {state:'subscribed'};
-    if(ins.error.code==='23505') return {state:'already'};
-    return {state:'error', message:ins.error.message};
+    return {state:subscribeResultState(ins)};
   }
   function subscribeMsg(res){
-    if(res.state==='subscribed') return {ok:true,text:'\u2713 Subscribed \u2014 welcome to the Dispatch.'};
-    if(res.state==='already') return {ok:true,text:'That email is already subscribed \u2014 you\u2019re on the list.'};
-    if(res.state==='unknown') return {ok:false,text:'We could not confirm whether that subscribed \u2014 it may have gone through. Try again; if it says already subscribed, it landed.'};
-    return {ok:false,text:res.message||'Could not subscribe right now \u2014 try again.'};
+    var state=(res&&typeof res==='object')?res.state:null;
+    if(state==='subscribed') return {ok:true,text:'\u2713 Subscribed \u2014 welcome to the Dispatch.'};
+    if(state==='already') return {ok:true,text:'That email is already subscribed \u2014 you\u2019re on the list.'};
+    if(state==='error') return {ok:false,text:'Could not subscribe right now \u2014 try again.'};
+    return {ok:false,text:'We could not confirm whether that subscribed \u2014 it may have gone through. Try again; if it says already subscribed, it landed.'};
   }
 
   async function listIssues(){
