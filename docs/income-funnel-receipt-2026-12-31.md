@@ -1,0 +1,2 @@
+# Income funnel receipt 2026-12-31
+Starter $4 featured (Start here, lowest first step), Pro best per-credit note, pack numbers unchanged. Checkout resume banner 30m, stores only {pack,started_at}, malformed/expired fail closed, cleared success/cancel, events checkout_resume_shown/clicked. Low-balance preselects Starter. Tests: new 3/3, checkout-funnel 4/4, full node 223/224 (sole arena-retention /tmp path artifact, known). Measurement: pack_selected->buy_signup_viewed->checkout_redirect->completed by pack; no revenue claim until Stripe data.
