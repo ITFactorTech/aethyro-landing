@@ -1,9 +1,11 @@
 {
   "kind": "arena_keyless_receipt",
-  "generated_at": "2027-01-01T01:02:27.597Z",
+  "generated_at": "2027-01-01T01:07:59.776Z",
   "prereg": "docs/prereg-2026-12-31-keyless-plan.md",
   "prereg_sha256": "60729d061da699ecdced74230c913ae90450d060c368a4b34df4d29a7e49f64d",
   "fixtures_pinned_at": "2027-01-01T01:02:06.426Z",
+  "fixtures_file": "app/arena-keyless-fixtures.json",
+  "fixtures_file_sha256": "70a707d5fa30eae23bc6516373b152eea158a650493668e9110642090239923d",
   "fixture_sources": {
     "sec": {
       "url": "https://data.sec.gov/submissions/CIK0000320193.json",
@@ -27,6 +29,7 @@
       "last_modified": null
     }
   },
+  "degraded_gate": "circuit/http/fetch/schema failure => degraded, promotion_paused, stale cache never promotion-eligible; SAM not_configured excluded",
   "drift": {
     "rows": [
       {
@@ -367,7 +370,7 @@
       },
       {
         "name": "arena-live-verify-receipt.json",
-        "sha256": "a99b4aa5e7414c26d0fedaa90d45bac2b56b5e903de14b06626aae650336c45e"
+        "sha256": "4c5dc4089eed033079c827d5a0f3a7ffbdb085fb667c9d6ff0cbd08f2eb264f8"
       },
       {
         "name": "arena-multidecider-record.json",

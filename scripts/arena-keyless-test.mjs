@@ -38,7 +38,8 @@ t('backoff retry-after',k.backoffMs(0,5)===5000&&k.backoffMs(0,9999)===60000);
 // circuit breaker
 const br=k.createBreaker({threshold:3,cooldownMs:60000});
 br.record('http429',0);br.record('http5xx',1);t('breaker closed at 2',br.allow(2).ok);
-br.record('schema',3);t('breaker open at 3',!br.allow(4).ok&&br.allow(4).fallback==='cached_or_local');
+br.record('schema',3);t('breaker open at 3',!br.allow(4).ok&&br.allow(4).fallback==='none_promotion_paused');
+t('breaker open degraded+promotion paused',br.allow(4).degraded===true&&br.allow(4).promotion_paused===true&&br.state(4).degraded===true);
 t('breaker half-open after cooldown',br.allow(60004).ok);
 br.record('ok',60005);t('breaker resets on ok',br.state(60006).fails===0);
 // encoding guard
@@ -83,5 +84,22 @@ t('shadow no side effects',j.assertNoSideEffects()&&j.entries().length===2);
 t('audit clean',k.auditRecords([{name:'a.json',text:'{"live_write":false}',parsed:{live_write:false}}]).ok);
 t('audit catches secret',!k.auditRecords([{name:'b',text:'key sk-1234567890abcdef1234',parsed:{}}]).ok);
 t('audit catches live_write',!k.auditRecords([{name:'c',text:'{}',parsed:{live_write:true}}]).ok);
-console.log(`arena-keyless-test: ${pass} pass / ${fail} fail (drift rows ${drift.rows.length})`);
+// receipt redaction: enforced strip + query scrub, hashes/urls kept
+const red=k.redactReceipt({url:'https://api.sam.gov/x?limit=1&api_key=SECRET123',payload_sha256:'abc',
+  headers:{Authorization:'Bearer x'},nested:{access_token:'t',verdict:'PASS'},list:[{cookie:'c',ok:1}]});
+t('redact strips headers/token/cookie',!('headers' in red)&&!('access_token' in red.nested)&&!('cookie' in red.list[0]));
+t('redact scrubs api_key query, keeps sha',red.url.includes('api_key=REDACTED')&&!red.url.includes('SECRET123')&&red.payload_sha256==='abc');
+// degraded gate: failure pauses promotion, stale cache never eligible
+const healthy=k.connectorHealth([{source:'sec',verdict:'PASS'},{source:'sam',verdict:'ABSTAIN',reason:'not_configured_api_key_required'}]);
+t('health sam-not-configured not degraded',healthy.degraded===false&&healthy.promotion_paused===false&&healthy.promotion_eligible_pass===1);
+const degraded=k.connectorHealth([{source:'sec',verdict:'PASS'},{source:'arxiv',verdict:'ABSTAIN',reason:'circuit_open:http429:429'}]);
+t('health circuit-open degraded+paused+zero eligible',degraded.degraded&&degraded.promotion_paused&&degraded.promotion_eligible_pass===0);
+const stale=k.connectorHealth([{source:'sec',verdict:'PASS',from_cache_304:true,promotion_eligible:false}]);
+t('health 304 cache pass not promotion-eligible',stale.promotion_eligible_pass===0&&stale.stale_cache_pass===1&&!stale.degraded);
+t('health schema abstain degraded',k.connectorHealth([{source:'openalex',verdict:'ABSTAIN',reason:'missing_id'}]).degraded);
+// fixture pinning: committed fixtures file, drift/adversarial derive from it
+import { createHash } from 'node:crypto';
+const fxSha=createHash('sha256').update(readFileSync(new URL('../app/arena-keyless-fixtures.json',import.meta.url))).digest('hex');
+t('fixtures file sha256 pinned form',/^[0-9a-f]{64}$/.test(fxSha)&&drift.rows.length===17&&adversarial.length===12);
+console.log(`arena-keyless-test: ${pass} pass / ${fail} fail (drift rows ${drift.rows.length}, fixtures sha256 ${fxSha})`);
 process.exit(fail?1:0);

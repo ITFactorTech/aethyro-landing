@@ -68,8 +68,8 @@ function createBreaker(opts){opts=opts||{};var threshold=opts.threshold||3,coold
       fails++;lastReason=outcome+(detail?':'+detail:'');
       if(fails>=threshold)openUntil=now+cooldownMs;
       return{state:fails>=threshold?'open':'closed',fails:fails,reason:lastReason};},
-    allow:function(now){return now>=openUntil?{ok:true,halfOpen:openUntil>0}:{ok:false,verdict:'ABSTAIN',reason:'circuit_open:'+lastReason,fallback:'cached_or_local',retryAt:openUntil};},
-    state:function(now){return{open:now<openUntil,fails:fails,reason:lastReason};}
+    allow:function(now){return now>=openUntil?{ok:true,halfOpen:openUntil>0}:{ok:false,verdict:'ABSTAIN',reason:'circuit_open:'+lastReason,fallback:'none_promotion_paused',degraded:true,promotion_paused:true,retryAt:openUntil};},
+    state:function(now){var open=now<openUntil;return{open:open,degraded:open,promotion_paused:open,fails:fails,reason:lastReason};}
   };}
 // --- encoding guard ---
 function encodingOf(bytes){ // array-like of byte numbers
@@ -108,7 +108,39 @@ function auditRecords(records){ // [{name,text,parsed}]
   });
   return{ok:findings.length===0,checked:records.length,findings:findings};
 }
+// --- receipt redaction: enforced before any receipt is written ---
+var SENSITIVE_KEY=/^(authorization|proxy-authorization|cookie|set-cookie|x-api-key|api[_-]?key|access[_-]?token|refresh[_-]?token|id[_-]?token|token|secret|password|headers|request_headers|response_headers)$/i;
+function redactReceipt(value){
+  if(Array.isArray(value))return value.map(redactReceipt);
+  if(value&&typeof value==='object'){var out={};
+    Object.keys(value).forEach(function(key){
+      if(!SENSITIVE_KEY.test(key))out[key]=redactReceipt(value[key]);});
+    return out;}
+  if(typeof value==='string')
+    return value.replace(/([?&](?:api_key|access_token|token|key)=)[^&\s"']+/gi,'$1REDACTED');
+  return value;
+}
+// --- degraded gate: failure pauses promotion, stale never counts ---
+function connectorHealth(receipts){
+  var degraded=[];
+  (receipts||[]).forEach(function(r){
+    var reason=String(r.reason||'');
+    if(reason==='not_configured_api_key_required')return; // key-gated, excluded
+    if(/^(circuit_open|http_|fetch_failed|payload_over_size_cap|304_without_cache)/.test(reason)
+       ||(r.verdict==='ABSTAIN'&&reason)
+       ||r.verdict==='FAIL')
+      degraded.push({source:r.source,reason:reason||r.verdict});
+  });
+  var eligible=(receipts||[]).filter(function(r){
+    return r.verdict==='PASS'&&!r.from_cache_304;}).length;
+  return{degraded:degraded.length>0,degraded_reasons:degraded,
+    promotion_paused:degraded.length>0,
+    promotion_eligible_pass:degraded.length>0?0:eligible,
+    stale_cache_pass:(receipts||[]).filter(function(r){
+      return r.verdict==='PASS'&&r.from_cache_304;}).length};
+}
 var api={driftVariants:driftVariants,driftSuite:driftSuite,crossCheck:crossCheck,
+  redactReceipt:redactReceipt,connectorHealth:connectorHealth,
   createCache:createCache,createThrottle:createThrottle,backoffMs:backoffMs,
   createBreaker:createBreaker,encodingOf:encodingOf,assertUtf8NoBom:assertUtf8NoBom,
   compose:compose,createShadowJournal:createShadowJournal,auditRecords:auditRecords,
