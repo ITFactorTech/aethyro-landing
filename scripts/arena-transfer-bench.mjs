@@ -9,7 +9,7 @@
 // Wrong seed: exit 1, no output. One-shot scoring; output JSON only.
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readJsonFile } from './arena-json-file.mjs';
 const require = createRequire(import.meta.url);
 const bench = require('../app/arena-transfer-bench.js');
 const CONTEXT = 'arena.transfer.unseen_domains:scoring-v1';
@@ -24,7 +24,7 @@ if (mode === 'tasks') {
   console.log(JSON.stringify({ context: CONTEXT, n: tasks.length,
     tasks: tasks.map(({ id, domain, prompt }) => ({ id, domain, prompt })) }, null, 2));
 } else if (mode === 'score') {
-  const answers = JSON.parse(readFileSync(answersPath, 'utf8'));
+  const answers = readJsonFile(answersPath);
   console.log(JSON.stringify({ context: CONTEXT, seed_commitment: commitment,
     reveal_verified: true, ...bench.score(tasks, answers) }, null, 2));
 } else if (mode === 'baseline') {

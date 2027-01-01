@@ -1,0 +1,76 @@
+{
+  "capability_id": "arena.transfer.unseen_domains",
+  "session": "scoring-v1",
+  "context": "arena.transfer.unseen_domains:scoring-v1",
+  "seed_commitment": "0a3d6aec0d46c50ab5039ac91ff353d5b49cf9644cd8f4c519c743fc4cae15c9",
+  "reveal_verified": true,
+  "scored_at": "2026-12-31T19:44:29-05:00",
+  "scorer": "Terry local PowerShell, seed never seen by Mira",
+  "manifest": "7/7 OK",
+  "overall": {
+    "n": 600,
+    "correct": 600,
+    "wrong": 0,
+    "abstain": 0,
+    "correct_rate": 1,
+    "wrong_rate": 0,
+    "abstain_rate": 0,
+    "pass": true
+  },
+  "per_domain": {
+    "calendar": {
+      "n": 100,
+      "correct": 100,
+      "wrong": 0,
+      "abstain": 0,
+      "pass": true
+    },
+    "fx_fee": {
+      "n": 100,
+      "correct": 100,
+      "wrong": 0,
+      "abstain": 0,
+      "pass": true
+    },
+    "recipe_scale": {
+      "n": 100,
+      "correct": 100,
+      "wrong": 0,
+      "abstain": 0,
+      "pass": true
+    },
+    "dice_probability": {
+      "n": 100,
+      "correct": 100,
+      "wrong": 0,
+      "abstain": 0,
+      "pass": true
+    },
+    "map_scale": {
+      "n": 100,
+      "correct": 100,
+      "wrong": 0,
+      "abstain": 0,
+      "pass": true
+    },
+    "simple_interest": {
+      "n": 100,
+      "correct": 100,
+      "wrong": 0,
+      "abstain": 0,
+      "pass": true
+    }
+  },
+  "bars": {
+    "correct_min": 0.9,
+    "wrong_max": 0.01,
+    "abstain_max": 0.05,
+    "n_per_domain": 100
+  },
+  "all_pass": true,
+  "defect_disclosed": "First solver step failed tasks_unreadable: PowerShell > redirect wrote UTF-16LE tasks file and Set-Content utf8 added BOM; solver expected plain UTF-8. Tasks file (253730 bytes, n=600) was converted losslessly to BOM-less UTF-8, solver then produced answers, score step reveal_verified true. No seed re-generation, no task regeneration, no bar change. Fix merged: arena-json-file.mjs accepts UTF-16LE/BE BOM, UTF-8 BOM, BOM-less UTF-16LE in solver and bench score.",
+  "live_write": false,
+  "promotion": "none",
+  "public_claim": false,
+  "ceiling": "Templated six-domain prompt parsing on seeded unseen-domain set only; templates visible while authoring solver; not general intelligence."
+}

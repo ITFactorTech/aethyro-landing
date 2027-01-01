@@ -54,5 +54,14 @@ const judged = bench.score(tasks, result.answers);
 t('rehearsal meets bars (burned, not a claim)', judged.all_pass === true);
 console.log('rehearsal overall', JSON.stringify(judged.overall));
 
+// PowerShell encoding regression (2026-12-31 defect): UTF-16LE BOM,
+// UTF-8 BOM, BOM-less UTF-16LE must all parse.
+const { decodeJsonBytes } = await import('./arena-json-file.mjs');
+const sample = JSON.stringify({tasks:[{id:'x',domain:'calendar',prompt:'p'}]});
+t('utf16le bom parses', decodeJsonBytes(Buffer.concat([Buffer.from([0xff,0xfe]), Buffer.from(sample,'utf16le')])).tasks.length===1);
+t('utf8 bom parses', decodeJsonBytes(Buffer.concat([Buffer.from([0xef,0xbb,0xbf]), Buffer.from(sample,'utf8')])).tasks.length===1);
+t('utf16le no bom parses', decodeJsonBytes(Buffer.from(sample,'utf16le')).tasks.length===1);
+t('plain utf8 parses', decodeJsonBytes(Buffer.from(sample,'utf8')).tasks.length===1);
+
 console.log(`arena-transfer-solver-test: ${pass} pass / ${fail} fail`);
 process.exit(fail ? 1 : 0);
