@@ -46,13 +46,20 @@ test. Submit a real problem you actually ran into, commit-then-reveal:
 Submissions are research-quarantine only, burned for promotion, count
 toward no sample size, and are never trained on.</p>
 <ol>
-<li><strong>Commit:</strong> hash your problem locally, send only the hash.</li>
-<li><strong>Reveal:</strong> after the commitment is recorded, reveal the problem.</li>
+<li><strong>Commit:</strong> hash your problem locally (first-problem tool,
+save name <span class="mono">arena organic first problem</span>), send only
+the commitment JSON.</li>
+<li><strong>Record:</strong> the hash is entered in the hash-only commitment
+registry before anyone sees the problem.</li>
+<li><strong>Reveal:</strong> only after recorded confirmation, reveal the
+payload; processing requires the pending registry entry and flips it to
+revealed-processed. Unrecorded or replayed reveals are rejected.</li>
 <li><strong>Screen:</strong> it is checked for deficits; similar problems cluster
 (≥3 candidate, ≥10 quest-eligible with human review) before any new
 family is preregistered — on fresh authored tasks, never on submissions.</li>
 </ol>
 <p class="mono" id="organicState">organic_new: loading…</p>
+<p class="mono" id="commitmentState">commitment registry: loading…</p>
 </section>
 
 <section class="card" aria-label="Transfer benchmark">
@@ -122,6 +129,16 @@ live_write=false · public_claim=false · promotion: none</footer>
     }).catch(function () {
       document.getElementById('organicState').textContent =
         'organic_new: unknown — ledger unreadable, nothing claimed.';
+    });
+  fetch('./arena-organic-commitments.json').then(function (r) { return r.json(); })
+    .then(function (l) {
+      document.getElementById('commitmentState').textContent =
+        'commitment registry: pending ' + l.pending + ' · recorded ' +
+        l.recorded_total + ' · revealed-processed ' +
+        l.revealed_processed_total + ' · hash-only, live_write=false';
+    }).catch(function () {
+      document.getElementById('commitmentState').textContent =
+        'commitment registry unreadable — nothing claimed.';
     });
 fetch('./arena-keyless-receipt.json').then(function (r) { return r.json(); })
     .then(function (x) {

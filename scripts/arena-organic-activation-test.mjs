@@ -221,7 +221,7 @@ for (const s of ['', 'abc', 'héllo ✓ 40 liters', 'x'.repeat(5000)])
   ok('form noindex + commit-before-reveal copy',
     form.includes('noindex') && form.includes('Step 1') && form.includes('Step 2'));
   const tool = readFileSync(new URL(
-    '../../your_files/aethyro-arena-organic-submit-tool-2026-12-30.html',
+    '../../your_files/aethyro-arena-organic-first-problem-tool.html',
     import.meta.url), 'utf8');
   const sha = (p) => createHash('sha256')
     .update(readFileSync(new URL(p, import.meta.url))).digest('hex');
@@ -231,11 +231,60 @@ for (const s of ['', 'abc', 'héllo ✓ 40 liters', 'x'.repeat(5000)])
     && !tool.includes('<script src='));
 }
 
+
+// --- commitment registry: record before reveal, hash-only, fail-closed ---
+{
+  const b = bundle();
+  const empty = A.emptyCommitmentRegistry();
+  ok('registry empty verifies', A.verifyCommitmentRegistry(empty).ok === true
+    && empty.pending === 0);
+  const rec = A.recordCommitment(empty, b.commitmentFile, T1);
+  ok('registry recorded pending', rec.status === 'recorded'
+    && rec.registry.pending === 1 && rec.registry.recorded_total === 1
+    && !JSON.stringify(rec.registry).includes('pump')
+    && !JSON.stringify(rec.registry).includes(NONCE));
+  ok('registry duplicate rejected', A.recordCommitment(
+    rec.registry, b.commitmentFile, T1).status === 'duplicate');
+  ok('registry text-bearing commitment rejected', A.recordCommitment(
+    A.emptyCommitmentRegistry(),
+    Object.assign({}, b.commitmentFile, { problem: 'x' }), T1).status === 'rejected');
+  const noReg = run({}, A.emptyLedger(),
+    { commitmentRegistry: A.emptyCommitmentRegistry() });
+  ok('reveal without record rejected, no count',
+    noReg.status === 'rejected' && noReg.organic_new === 0
+    && noReg.reasons.includes('commitment_not_recorded_or_already_revealed'));
+  const wrongTime = run({}, A.emptyLedger(), { commitmentRegistry: rec.registry,
+    commitmentReceivedAt: '2026-12-30T15:06:00-05:00' });
+  ok('registry received-at mismatch rejected',
+    wrongTime.status === 'rejected' && wrongTime.organic_new === 0);
+  const good = run({}, A.emptyLedger(), { commitmentRegistry: rec.registry });
+  ok('recorded reveal processed + registry flipped', good.status === 'processed'
+    && good.organic_new === 1 && good.commitmentRegistry.pending === 0
+    && good.commitmentRegistry.revealed_processed_total === 1
+    && A.verifyCommitmentRegistry(good.commitmentRegistry).ok === true);
+  const replay = A.processSubmission(Object.assign(bundle(),
+    { ledger: good.ledger, commitmentRegistry: good.commitmentRegistry }));
+  ok('registry replay rejected no double count', replay.status === 'rejected'
+    && replay.organic_new === 1);
+  const tampered = JSON.parse(JSON.stringify(rec.registry));
+  tampered.entries[0].commitment_received_at = T2;
+  ok('registry tamper detected',
+    A.verifyCommitmentRegistry(tampered).ok === false);
+  const fx = A.processSubmission(Object.assign(bundle(),
+    { ledger: A.emptyLedger(), fixture: true,
+      payload: Object.assign({}, b.payload, { origin: 'synthetic_fixture' }),
+      commitmentRegistry: rec.registry }));
+  ok('fixture cannot use registry', fx.status === 'rejected'
+    && fx.organic_new === 0);
+}
+
 // --- processor CLI end-to-end on temp ledger (fixture + real-shaped) ---
 {
   const dir = mkdtempSync(join(tmpdir(), 'organic-'));
   const ledgerPath = join(dir, 'ledger.json');
+  const registryPath = join(dir, 'commitments.json');
   writeFileSync(ledgerPath, JSON.stringify(A.emptyLedger(), null, 2));
+  writeFileSync(registryPath, JSON.stringify(A.emptyCommitmentRegistry(), null, 2));
   const b = bundle();
   writeFileSync(join(dir, 'commitment.json'), JSON.stringify(b.commitmentFile));
   writeFileSync(join(dir, 'payload.json'), JSON.stringify(b.payload));
@@ -245,24 +294,35 @@ for (const s of ['', 'abc', 'héllo ✓ 40 liters', 'x'.repeat(5000)])
   const past = new Date(Date.now() - 120000).toISOString();
   writeFileSync(join(dir, 'commitment.json'),
     JSON.stringify(A.buildCommitmentFile(fields(), NONCE, past)));
+  // payload as UTF-16LE+BOM (PowerShell `>` shape) must still parse
+  writeFileSync(join(dir, 'payload.json'),
+    Buffer.concat([Buffer.from([0xff, 0xfe]),
+      Buffer.from(JSON.stringify(b.payload), 'utf16le')]));
+  const recOut = execFileSync('node', [cli, '--record-commitment',
+    '--commitment', join(dir, 'commitment.json'), '--received-at', received,
+    '--registry', registryPath], { encoding: 'utf8' });
+  ok('cli commitment recorded pending', JSON.parse(recOut).status === 'recorded'
+    && JSON.parse(readFileSync(registryPath, 'utf8')).pending === 1);
   const out = execFileSync('node', [cli, '--commitment', join(dir, 'commitment.json'),
-    '--payload', join(dir, 'payload.json'), '--commitment-received-at', received,
-    '--ledger', ledgerPath], { encoding: 'utf8' });
+    '--payload', join(dir, 'payload.json'),
+    '--ledger', ledgerPath, '--registry', registryPath], { encoding: 'utf8' });
   const receipt = JSON.parse(out);
   const ledger = JSON.parse(readFileSync(ledgerPath, 'utf8'));
   ok('cli processed abstain candidate', receipt.status === 'processed'
     && receipt.verdict === 'ABSTAIN' && receipt.deficit_candidate_only === true
     && receipt.organic_new === 1 && ledger.organic_new === 1
-    && !JSON.stringify(ledger).includes('pump'));
+    && receipt.commitment_registry_pending === 0
+    && !JSON.stringify(ledger).includes('pump')
+    && !JSON.stringify(JSON.parse(readFileSync(registryPath, 'utf8'))).includes('pump'));
   // replay same submission: duplicate, exit 2, count unchanged
   let code = 0, out2 = '';
   try {
     out2 = execFileSync('node', [cli, '--commitment', join(dir, 'commitment.json'),
-      '--payload', join(dir, 'payload.json'), '--commitment-received-at', received,
-      '--ledger', ledgerPath], { encoding: 'utf8' });
+      '--payload', join(dir, 'payload.json'),
+      '--ledger', ledgerPath, '--registry', registryPath], { encoding: 'utf8' });
   } catch (e) { code = e.status; out2 = e.stdout; }
-  ok('cli replay duplicate exit2 count unchanged', code === 2
-    && JSON.parse(out2).status === 'duplicate'
+  ok('cli replay rejected exit2 count unchanged', code === 2
+    && JSON.parse(out2).status === 'rejected'
     && JSON.parse(readFileSync(ledgerPath, 'utf8')).organic_new === 1);
 }
 
@@ -272,6 +332,11 @@ for (const s of ['', 'abc', 'héllo ✓ 40 liters', 'x'.repeat(5000)])
     new URL('../app/arena-organic-ledger.json', import.meta.url), 'utf8'));
   ok('shipped ledger organic_new=0', shipped.organic_new === 0
     && shipped.entries.length === 0 && A.verifyLedger(shipped).ok === true);
+  const shippedReg = JSON.parse(readFileSync(
+    new URL('../app/arena-organic-commitments.json', import.meta.url), 'utf8'));
+  ok('shipped registry pending=0 honest', shippedReg.pending === 0
+    && shippedReg.entries.length === 0
+    && A.verifyCommitmentRegistry(shippedReg).ok === true);
 }
 
 console.log(`organic-activation: ${pass} pass, ${fail} fail, live_write=false`);

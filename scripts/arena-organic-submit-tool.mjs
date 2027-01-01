@@ -2,7 +2,7 @@
 // with arena-organic-intake.js + arena-organic-activation.js inlined, so
 // Terry can open one local file offline. No network/storage/checker.
 //   node scripts/arena-organic-submit-tool.mjs [--check] [--out <path>]
-// Default out: ../your_files/aethyro-arena-organic-submit-tool-2026-12-30.html
+// Default out: ../your_files/aethyro-arena-organic-first-problem-tool.html
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
@@ -21,7 +21,7 @@ if (html.includes('src="arena-')) { console.error('inline failed'); process.exit
 const args = process.argv.slice(2);
 const outIdx = args.indexOf('--out');
 const out = outIdx >= 0 ? args[outIdx + 1]
-  : root + '../your_files/aethyro-arena-organic-submit-tool-2026-12-30.html';
+  : root + '../your_files/aethyro-arena-organic-first-problem-tool.html';
 if (args.includes('--check')) {
   const ok = existsSync(out) && readFileSync(out, 'utf8') === html;
   console.log(`organic-submit-tool check: ${ok ? 'identical' : 'STALE/missing'} ${out}`);
