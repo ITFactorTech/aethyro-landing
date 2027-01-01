@@ -1,0 +1,63 @@
+// Live read-only fetch + quarantine verify: SEC / SAM / arXiv / OpenAlex.
+// Prereg: docs/prereg-2026-12-31-live-realworld-transfer-lane.md
+// GET only, allowlisted hosts, size cap, timeout, payload SHA-256 cited
+// in every receipt. Fetched bytes are quarantined: parsed as data only,
+// never executed/rendered, never sent to a model. SAM needs SAM_API_KEY
+// in environment (Terry-gated); without it the receipt is ABSTAIN
+// not_configured — never a fake PASS. Key is never logged or written.
+// Usage: node scripts/arena-live-fetch.mjs [--out app/arena-live-verify-receipt.json]
+import { createHash } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const live = require('../app/arena-live-verify.js');
+
+const UA = 'AethyroArenaLiveVerify/1.0 (read-only research; contact via aethyro.com)';
+const MAX_BYTES = 2_000_000, TIMEOUT_MS = 20_000;
+const TARGETS = [
+  { source: 'sec', url: 'https://data.sec.gov/submissions/CIK0000320193.json', kind: 'json' },
+  { source: 'arxiv', url: 'https://export.arxiv.org/api/query?id_list=1706.03762', kind: 'text' },
+  { source: 'openalex', url: 'https://api.openalex.org/works/W2626778328?select=id,title,publication_year,cited_by_count,open_access', kind: 'json' },
+  { source: 'sam', url: 'https://api.sam.gov/opportunities/v2/search?limit=1&postedFrom=12/01/2026&postedTo=12/31/2026', kind: 'json', needsKey: true },
+];
+async function fetchOne(t) {
+  const fetched_at = new Date().toISOString();
+  if (!live.isAllowlisted(t.url))
+    return live.verify(t.source, null, { url: t.url, fetched_at });
+  if (t.needsKey && !process.env.SAM_API_KEY)
+    return live.verify(t.source, null, { url: t.url, fetched_at, configured: false });
+  const url = t.needsKey ? t.url + '&api_key=' + encodeURIComponent(process.env.SAM_API_KEY) : t.url;
+  try {
+    const res = await fetch(url, { method: 'GET', redirect: 'manual',
+      headers: { 'User-Agent': UA, 'Accept': 'application/json, application/atom+xml, text/xml' },
+      signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (res.status >= 300 && res.status < 400)
+      return live.verify(t.source, null, { url: t.url, fetched_at });
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > MAX_BYTES)
+      return { ...live.verify(t.source, null, { url: t.url, fetched_at }), reason: 'payload_over_size_cap' };
+    const sha = createHash('sha256').update(buf).digest('hex');
+    if (!res.ok)
+      return { ...live.verify(t.source, null, { url: t.url, fetched_at, payload_sha256: sha }),
+        reason: 'http_' + res.status };
+    const payload = t.kind === 'json' ? JSON.parse(buf.toString('utf8')) : buf.toString('utf8');
+    return live.verify(t.source, payload, { url: t.url, fetched_at, payload_sha256: sha });
+  } catch (e) {
+    return { ...live.verify(t.source, null, { url: t.url, fetched_at }),
+      reason: 'fetch_failed:' + String(e && e.name || 'error') };
+  }
+}
+const receipts = [];
+for (const t of TARGETS) receipts.push(await fetchOne(t));
+const out = { kind: 'arena_live_verify_run', generated_at: new Date().toISOString(),
+  prereg: 'docs/prereg-2026-12-31-live-realworld-transfer-lane.md',
+  prereg_sha256: '604517abfece536fb24f6f3170aab7be1078c08e55ec6a1e62a5f74221987c6e',
+  summary: { pass: receipts.filter(r => r.verdict === 'PASS').length,
+    fail: receipts.filter(r => r.verdict === 'FAIL').length,
+    abstain: receipts.filter(r => r.verdict === 'ABSTAIN').length },
+  receipts, quarantine: true, live_write: false, public_claim: false,
+  ceiling: 'Live-record structural checks at fetch time only; not truth in the world, not general intelligence.' };
+const idx = process.argv.indexOf('--out');
+const path = idx >= 0 ? process.argv[idx + 1] : 'app/arena-live-verify-receipt.json';
+writeFileSync(new URL('../' + path, import.meta.url), JSON.stringify(out, null, 2) + '\n');
+console.log(JSON.stringify(out.summary), receipts.map(r => r.source + '=' + r.verdict + (r.reason ? '(' + r.reason + ')' : '')).join(' '));
