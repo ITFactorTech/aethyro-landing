@@ -61,7 +61,7 @@ async function fetchOne(t) {
       if (!hit.fromCache) return { ...live.verify(t.source, null, { url: t.url, fetched_at }), reason: hit.reason };
       breakerFor(host).record('ok', Date.now());
       const payload304 = t.kind === 'json' ? JSON.parse(hit.body) : hit.body;
-      return { ...live.verify(t.source, payload304, { url: t.url, fetched_at, payload_sha256: hit.sha256 }), from_cache_304: true };
+      return { ...live.verify(t.source, payload304, { url: t.url, fetched_at, payload_sha256: hit.sha256 }), from_cache_304: true, promotion_eligible: false };
     }
     if (res.status >= 300 && res.status < 400)
       return live.verify(t.source, null, { url: t.url, fetched_at });
@@ -101,9 +101,12 @@ const out = { kind: 'arena_live_verify_run', generated_at: new Date().toISOStrin
       pass: receipts.filter(r => r.source === src && r.verdict === 'PASS').length,
       fail: receipts.filter(r => r.source === src && r.verdict === 'FAIL').length,
       abstain: receipts.filter(r => r.source === src && r.verdict === 'ABSTAIN').length }])) },
+  health: keyless.connectorHealth(receipts),
   receipts, quarantine: true, live_write: false, public_claim: false,
   ceiling: 'Live-record structural checks at fetch time only; not truth in the world, not general intelligence.' };
 const idx = process.argv.indexOf('--out');
 const path = idx >= 0 ? process.argv[idx + 1] : 'app/arena-live-verify-receipt.json';
-writeFileSync(new URL('../' + path, import.meta.url), JSON.stringify(out, null, 2) + '\n');
-console.log(JSON.stringify(out.summary), receipts.map(r => r.source + '=' + r.verdict + (r.reason ? '(' + r.reason + ')' : '')).join(' '));
+writeFileSync(new URL('../' + path, import.meta.url),
+  JSON.stringify(keyless.redactReceipt(out), null, 2) + '\n');
+console.log(JSON.stringify(out.summary), JSON.stringify(out.health),
+  receipts.map(r => r.source + '=' + r.verdict + (r.reason ? '(' + r.reason + ')' : '')).join(' '));

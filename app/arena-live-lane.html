@@ -83,7 +83,9 @@ composition requires exact intermediate receipts. ETag caching, per-host
 throttling, backoff, circuit breakers, UTF-8-no-BOM guard, custody/ledger
 audit, and a shadow journal (proposed actions, zero side effects) run with
 no API keys. SAM.gov, GitHub OAuth/write tokens, and paid APIs stay excluded
-and fail-closed.</p>
+and fail-closed. A degraded connector (circuit open / HTTP / fetch / schema
+failure) pauses promotion — stale cache never counts as promotion-eligible,
+and receipts are redacted (headers/tokens/keys stripped) before writing.</p>
 <p class="mono" id="keylessState">keyless receipt: loading…</p>
 </section>
 <footer class="mono">Prereg: docs/prereg-2026-12-31-live-realworld-transfer-lane.md ·
