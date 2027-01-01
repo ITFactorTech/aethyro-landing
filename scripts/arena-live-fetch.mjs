@@ -14,10 +14,18 @@ const live = require('../app/arena-live-verify.js');
 
 const UA = 'AethyroArenaLiveVerify/1.0 (read-only research; contact via aethyro.com)';
 const MAX_BYTES = 2_000_000, TIMEOUT_MS = 20_000;
+// No-API-key expansion (prereg addendum 2026-12-31): 3 records per
+// keyless source; SAM stays ABSTAIN not_configured without a key.
 const TARGETS = [
   { source: 'sec', url: 'https://data.sec.gov/submissions/CIK0000320193.json', kind: 'json' },
+  { source: 'sec', url: 'https://data.sec.gov/submissions/CIK0000789019.json', kind: 'json' },
+  { source: 'sec', url: 'https://data.sec.gov/submissions/CIK0001018724.json', kind: 'json' },
   { source: 'arxiv', url: 'https://export.arxiv.org/api/query?id_list=1706.03762', kind: 'text' },
+  { source: 'arxiv', url: 'https://export.arxiv.org/api/query?id_list=2005.14165', kind: 'text' },
+  { source: 'arxiv', url: 'https://export.arxiv.org/api/query?id_list=1512.03385', kind: 'text' },
   { source: 'openalex', url: 'https://api.openalex.org/works/W2626778328?select=id,title,publication_year,cited_by_count,open_access', kind: 'json' },
+  { source: 'openalex', url: 'https://api.openalex.org/works/https://doi.org/10.1109/CVPR.2016.90?select=id,title,publication_year,cited_by_count,open_access', kind: 'json' },
+  { source: 'openalex', url: 'https://api.openalex.org/works/https://doi.org/10.18653/v1/N19-1423?select=id,title,publication_year,cited_by_count,open_access', kind: 'json' },
   { source: 'sam', url: 'https://api.sam.gov/opportunities/v2/search?limit=1&postedFrom=12/01/2026&postedTo=12/31/2026', kind: 'json', needsKey: true },
 ];
 async function fetchOne(t) {
@@ -48,13 +56,23 @@ async function fetchOne(t) {
   }
 }
 const receipts = [];
-for (const t of TARGETS) receipts.push(await fetchOne(t));
+for (const t of TARGETS) {
+  receipts.push(await fetchOne(t));
+  await new Promise(r => setTimeout(r, 1100)); // polite sequential delay
+}
 const out = { kind: 'arena_live_verify_run', generated_at: new Date().toISOString(),
   prereg: 'docs/prereg-2026-12-31-live-realworld-transfer-lane.md',
   prereg_sha256: '604517abfece536fb24f6f3170aab7be1078c08e55ec6a1e62a5f74221987c6e',
+  prereg_addendum: 'docs/prereg-2026-12-31-live-nokeys-transfer-solver.md',
+  prereg_addendum_sha256: 'ad1eade496e78ca34953525c12fb3e2cb29dd1011f67f603074fcfdc87a68227',
   summary: { pass: receipts.filter(r => r.verdict === 'PASS').length,
     fail: receipts.filter(r => r.verdict === 'FAIL').length,
-    abstain: receipts.filter(r => r.verdict === 'ABSTAIN').length },
+    abstain: receipts.filter(r => r.verdict === 'ABSTAIN').length,
+    total: receipts.length,
+    by_source: Object.fromEntries(['sec', 'arxiv', 'openalex', 'sam'].map(src => [src, {
+      pass: receipts.filter(r => r.source === src && r.verdict === 'PASS').length,
+      fail: receipts.filter(r => r.source === src && r.verdict === 'FAIL').length,
+      abstain: receipts.filter(r => r.source === src && r.verdict === 'ABSTAIN').length }])) },
   receipts, quarantine: true, live_write: false, public_claim: false,
   ceiling: 'Live-record structural checks at fetch time only; not truth in the world, not general intelligence.' };
 const idx = process.argv.indexOf('--out');

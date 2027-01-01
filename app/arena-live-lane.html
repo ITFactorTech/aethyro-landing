@@ -32,8 +32,9 @@ time. <a href="./arena-index.html">All Arena draft surfaces</a>.</div>
 <p>Allowlisted hosts only, GET only, fetched bytes quarantined (never
 executed, never rendered, never sent to a model), every receipt cites
 source URL + fetch time + payload SHA-256. Malformed or unconfigured
-⇒ ABSTAIN, never a fake PASS. SAM.gov needs an API key (Terry-gated);
-until then it honestly abstains.</p>
+⇒ ABSTAIN, never a fake PASS. Three records each from SEC, arXiv, and
+OpenAlex need no API key. SAM.gov needs an API key (Terry-gated);
+until then it honestly abstains — we build with what needs no key.</p>
 <div id="liveReceipts" class="mono">Loading last recorded run…</div>
 </section>
 
@@ -44,6 +45,13 @@ test. Submit a real problem you actually ran into, commit-then-reveal:
 <a href="./arena-organic-submit.html">Submit a real problem</a>.
 Submissions are research-quarantine only, burned for promotion, count
 toward no sample size, and are never trained on.</p>
+<ol>
+<li><strong>Commit:</strong> hash your problem locally, send only the hash.</li>
+<li><strong>Reveal:</strong> after the commitment is recorded, reveal the problem.</li>
+<li><strong>Screen:</strong> it is checked for deficits; similar problems cluster
+(≥3 candidate, ≥10 quest-eligible with human review) before any new
+family is preregistered — on fresh authored tasks, never on submissions.</li>
+</ol>
 <p class="mono" id="organicState">organic_new: loading…</p>
 </section>
 
@@ -55,7 +63,15 @@ probability, map-scale distance, simple-interest payoff. Preregistered
 bars: correct ≥ 90%, wrong ≤ 1%, abstain ≤ 5% — per domain and overall.
 Scoring uses a Terry-held seed; no solver score is claimed yet.
 “Unseen” means unseen by the promo checker lineage, not by any model.</p>
-<p class="mono">status: benchmark built, scoring not run, promotion: none</p>
+<p>A prompt-only solver candidate is now built: it reads prompt text
+only, refuses input containing expected answers, and ABSTAINs on
+anything unrecognized or ambiguous instead of guessing. Custody
+scoring (Terry-held seed, tasks → solver → score as three separated
+steps) has <strong>not</strong> run yet; a burned dummy rehearsal is
+not a claim. Honest ceiling: the prompt templates were visible while
+authoring the solver, so even a pass proves templated six-domain
+prompt parsing only.</p>
+<p class="mono">status: benchmark + solver candidate built, custody scoring not run, promotion: none</p>
 </section>
 
 <footer class="mono">Prereg: docs/prereg-2026-12-31-live-realworld-transfer-lane.md ·
@@ -70,7 +86,11 @@ live_write=false · public_claim=false · promotion: none</footer>
     .then(function (run) {
       document.getElementById('liveReceipts').innerHTML =
         'run ' + esc(run.generated_at) + ' — PASS ' + run.summary.pass +
-        ' / FAIL ' + run.summary.fail + ' / ABSTAIN ' + run.summary.abstain + '\n' +
+        ' / FAIL ' + run.summary.fail + ' / ABSTAIN ' + run.summary.abstain +
+        (run.summary.by_source ? ' · ' + Object.keys(run.summary.by_source).map(function (k) {
+          var b = run.summary.by_source[k];
+          return k + ' ' + b.pass + 'P/' + b.fail + 'F/' + b.abstain + 'A';
+        }).join(' · ') : '') + '\n' +
         run.receipts.map(function (x) {
           return '<span class="' + esc(x.verdict) + '">' + esc(x.verdict) + '</span> ' +
             esc(x.source) + ' ' + esc(x.record_id || x.reason || '') +
