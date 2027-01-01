@@ -220,6 +220,124 @@
     return { ok: true, ledger: withCounts(copy), live_write: false };
   }
 
+  // --- commitment registry (hash-only, append-only events) ---
+  // Recorded BEFORE reveal: proves ordering without seeing problem text.
+  // Events are immutable and hash-chained; pending = recorded, not yet
+  // revealed_processed. No problem text/nonce ever enters the registry.
+  function emptyCommitmentRegistry() {
+    return { schema_version: SCHEMA_VERSION,
+      kind: 'arena_organic_commitment_registry',
+      pending: 0, recorded_total: 0, revealed_processed_total: 0,
+      ceiling: CEILING, entries: [], live_write: false };
+  }
+  function registryCounts(reg) {
+    var recorded = {}, revealed = {};
+    reg.entries.forEach(function (e) {
+      if (e.event === 'recorded') recorded[e.commitment_hash] = 1;
+      if (e.event === 'revealed_processed') revealed[e.commitment_hash] = 1;
+    });
+    var pending = Object.keys(recorded).filter(function (h) {
+      return !revealed[h]; }).length;
+    return { pending: pending,
+      recorded_total: Object.keys(recorded).length,
+      revealed_processed_total: Object.keys(revealed).length };
+  }
+  function withRegistryCounts(reg) {
+    var c = registryCounts(reg);
+    reg.pending = c.pending; reg.recorded_total = c.recorded_total;
+    reg.revealed_processed_total = c.revealed_processed_total;
+    return reg;
+  }
+  function verifyCommitmentRegistry(reg) {
+    if (!reg || reg.kind !== 'arena_organic_commitment_registry' ||
+        !Array.isArray(reg.entries) || reg.live_write !== false)
+      return { ok: false, reason: 'bad_registry_shape', live_write: false };
+    var seenRecorded = {}, seenRevealed = {};
+    for (var i = 0; i < reg.entries.length; i++) {
+      var e = reg.entries[i];
+      var prev = i ? reg.entries[i - 1].entry_hash : 'GENESIS';
+      if (e.prev_hash !== prev)
+        return { ok: false, at: i, reason: 'prev_hash_mismatch', live_write: false };
+      if (e.live_write !== false || e.contains_problem_text !== false ||
+          !/^[0-9a-f]{64}$/.test(e.commitment_hash || '') ||
+          ['recorded', 'revealed_processed'].indexOf(e.event) < 0 ||
+          e.problem != null || e.claimed_answer != null || e.nonce != null)
+        return { ok: false, at: i, reason: 'registry_entry_not_hash_only', live_write: false };
+      var body = Object.assign({}, e); delete body.entry_hash;
+      if (sha256(canonical(body)) !== e.entry_hash)
+        return { ok: false, at: i, reason: 'entry_hash_mismatch', live_write: false };
+      if (e.event === 'recorded') {
+        if (seenRecorded[e.commitment_hash])
+          return { ok: false, at: i, reason: 'duplicate_recorded', live_write: false };
+        seenRecorded[e.commitment_hash] = 1;
+      } else {
+        if (!seenRecorded[e.commitment_hash] || seenRevealed[e.commitment_hash])
+          return { ok: false, at: i, reason: 'reveal_without_pending_record', live_write: false };
+        seenRevealed[e.commitment_hash] = 1;
+      }
+    }
+    var c = registryCounts(reg);
+    if (reg.pending !== c.pending || reg.recorded_total !== c.recorded_total ||
+        reg.revealed_processed_total !== c.revealed_processed_total)
+      return { ok: false, reason: 'counts_mismatch', live_write: false };
+    return { ok: true, entries: reg.entries.length, pending: c.pending,
+      recorded_total: c.recorded_total, live_write: false };
+  }
+  function appendRegistryEvent(reg, event) {
+    var next = JSON.parse(JSON.stringify(reg));
+    event.seq = next.entries.length + 1;
+    event.contains_problem_text = false;
+    event.live_write = false;
+    event.prev_hash = next.entries.length
+      ? next.entries[next.entries.length - 1].entry_hash : 'GENESIS';
+    event.entry_hash = sha256(canonical(event));
+    next.entries.push(event);
+    return withRegistryCounts(next);
+  }
+  function recordCommitment(registry, commitmentFile, receivedAt) {
+    var reg = registry || emptyCommitmentRegistry();
+    function done(status, reasons, extra) {
+      return Object.assign({ status: status, reasons: reasons || [],
+        registry: reg, pending: registryCounts(reg).pending,
+        ceiling: CEILING, live_write: false }, extra || {});
+    }
+    var v = verifyCommitmentRegistry(reg);
+    if (!v.ok) return done('rejected', ['registry_invalid:' + v.reason]);
+    var reasons = validateCommitmentFile(commitmentFile);
+    if (!isIso(receivedAt)) reasons.push('commitment_received_at_missing');
+    if (!reasons.length &&
+        Date.parse(commitmentFile.created_at) > Date.parse(receivedAt))
+      reasons.push('commitment_created_after_received');
+    if (reasons.length) return done('rejected', reasons);
+    var hash = commitmentFile.commitment_hash;
+    var existing = reg.entries.filter(function (e) {
+      return e.event === 'recorded' && e.commitment_hash === hash; })[0];
+    if (existing) return done('duplicate', ['commitment_already_recorded'],
+      { commitment_hash: hash,
+        commitment_received_at: existing.commitment_received_at });
+    var next = appendRegistryEvent(reg, { event: 'recorded',
+      commitment_hash: hash,
+      commitment_created_at: commitmentFile.created_at,
+      commitment_received_at: receivedAt,
+      timestamps_are_recorded_not_cryptographic_proof: true });
+    return { status: 'recorded', reasons: [], commitment_hash: hash,
+      commitment_received_at: receivedAt, registry: next,
+      pending: next.pending, ceiling: CEILING, live_write: false };
+  }
+  function pendingCommitment(registry, hash) {
+    if (!registry || !Array.isArray(registry.entries)) return null;
+    var revealed = registry.entries.some(function (e) {
+      return e.event === 'revealed_processed' && e.commitment_hash === hash; });
+    if (revealed) return null;
+    return registry.entries.filter(function (e) {
+      return e.event === 'recorded' && e.commitment_hash === hash; })[0] || null;
+  }
+  function markCommitmentRevealed(registry, hash, processedAt) {
+    return appendRegistryEvent(registry, { event: 'revealed_processed',
+      commitment_hash: hash, processed_at: processedAt,
+      timestamps_are_recorded_not_cryptographic_proof: true });
+  }
+
   // --- processing (the only path that can increment organic_new) ---
   function processSubmission(input) {
     input = input || {};
@@ -253,6 +371,25 @@
           Date.parse(input.commitmentReceivedAt) < Date.parse(input.processedAt)))
       return done('rejected', ['commitment_ordering_violation'],
         { commitment_hash: hex });
+    // Registry enforcement (when supplied): reveal must match a pending
+    // hash-only record made before reveal, with identical received-at.
+    var registry = input.commitmentRegistry || null;
+    if (fixture && registry)
+      return done('rejected', ['fixture_cannot_use_commitment_registry'],
+        { commitment_hash: hex });
+    if (registry) {
+      var rv = verifyCommitmentRegistry(registry);
+      if (!rv.ok) return done('rejected',
+        ['commitment_registry_invalid:' + rv.reason], { commitment_hash: hex });
+      var pending = pendingCommitment(registry, hex);
+      if (!pending) return done('rejected',
+        ['commitment_not_recorded_or_already_revealed'],
+        { commitment_hash: hex });
+      if (pending.commitment_received_at !== input.commitmentReceivedAt ||
+          pending.commitment_created_at !== c.created_at)
+        return done('rejected', ['commitment_registry_mismatch'],
+          { commitment_hash: hex });
+    }
     // Sanitized, fail-closed; raw form never stored or echoed.
     var I = intake();
     if (!I || typeof I.screen !== 'function' || typeof I.shapeOf !== 'function')
@@ -322,6 +459,8 @@
       counts_toward_organic_new: true, organic_new: next.organic_new,
       deficit_candidates: next.deficit_candidates,
       provenance: 'terry_attestation_only', entry: entry, ledger: next,
+      commitmentRegistry: registry
+        ? markCommitmentRevealed(registry, hex, input.processedAt) : null,
       ceiling: CEILING, live_write: false };
   }
 
@@ -339,6 +478,10 @@
     validateCommitmentFile: validateCommitmentFile,
     emptyLedger: emptyLedger, computeCounts: computeCounts,
     verifyLedger: verifyLedger, tombstoneEntry: tombstoneEntry,
+    emptyCommitmentRegistry: emptyCommitmentRegistry,
+    verifyCommitmentRegistry: verifyCommitmentRegistry,
+    recordCommitment: recordCommitment,
+    pendingCommitment: pendingCommitment,
     processSubmission: processSubmission,
     promotionEligibility: promotionEligibility,
     exportForTraining: exportForTraining, exportForEvaluation: exportForEvaluation,

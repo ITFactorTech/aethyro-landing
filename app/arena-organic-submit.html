@@ -4,6 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="robots" content="noindex, nofollow"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src blob:; base-uri 'none'; form-action 'none'"/>
 <title>Aethyro Arena — Submit a real problem (local draft, commit then reveal)</title>
 <style>
   body{font-family:system-ui,sans-serif;background:#0b0e14;color:#e6e6e6;margin:0;padding:2rem 1rem}
@@ -28,7 +29,7 @@
 <body>
 <main class="wrap">
 <div class="banner"><strong>Local draft — not public, noindex.</strong>
-This page runs entirely on your device: no network, no storage,
+First-problem tool. Save this file as <strong>arena organic first problem</strong>. This page runs entirely on your device: no network, no storage,
 <code>live_write=false</code>. It never runs the checker and never shows a
 verdict — the system does not see your problem until you reveal it in
 Step 2, after your hash commitment is recorded. Nothing here learns from
@@ -70,8 +71,8 @@ deficit-candidate only, no public display.</label>
 <div class="step">
 <h2>Step 1 — Commit (hash only, send this to Mira first)</h2>
 <p>Generates a random nonce on this device and a commitment file containing
-only a SHA-256 hash — no problem text. Send the commitment to Mira and wait
-for confirmation that it was recorded <strong>before</strong> Step 2.</p>
+only a SHA-256 hash — no problem text. Send the commitment JSON only to Mira and wait
+for confirmation that it was recorded in the hash-only registry <strong>before</strong> Step 2. Never send the payload first.</p>
 <button type="button" id="makeCommit" disabled>Generate commitment</button>
 <button type="button" id="dlCommit" class="secondary" disabled>Download commitment file</button>
 <button type="button" id="copyCommit" class="secondary" disabled>Copy commitment</button>
