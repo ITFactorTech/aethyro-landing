@@ -15,13 +15,20 @@ t("signup thrown: unknown wording, token reset, button restored, no raw error", 
   assert.ok(!su.includes("show(authMsg(err),'err')"));
 });
 t("signup created claim only on confirmed user", () => {
-  assert.match(su, /if\(r\.data && r\.data\.user\)\{ show\('Account created/);
+  // Restack union: both gates must precede the created claim —
+  // signupResultState (old stack, stricter) and confirmedUser
+  // (fresh stack). Neither assertion weakened.
+  const gate = su.indexOf("state!=='session' && state!=='confirm'");
+  assert.ok(gate !== -1 && gate < su.indexOf("Account created"));
+  assert.match(su, /if\(confirmedUser\(r\)\)\{ show\('Account created/);
   assert.equal((su.match(/Account created/g) || []).length, 1);
-  // no-user/no-session path restores the button instead of "Check your email"
-  assert.match(su, /nothing confirms creation\.[\s\S]*?btn\.disabled=false;/);
+  // unconfirmed path restores the button instead of "Check your email"
+  assert.match(su, /could not confirm whether your account was created[\s\S]*?btn\.disabled=false;/);
 });
 t("login signed-in only on confirmed session, before event/redirect", () => {
-  const guard = li.indexOf("if(!r.data || !r.data.session)");
+  // 2027-01-01 q30 0436: truthy-session guard superseded by the
+  // stricter signInResultState shape check (access_token + user.id).
+  const guard = li.indexOf("if(state!=='signed-in')");
   assert.ok(guard !== -1);
   assert.ok(guard < li.indexOf("gtag('event','login',{method:'email'"));
   assert.ok(guard < li.lastIndexOf("location.href=nextUrl;"));

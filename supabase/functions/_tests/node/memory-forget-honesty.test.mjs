@@ -25,7 +25,7 @@ t("fact delete writes a copy and only removes chip on success", () => {
   const del = mem.slice(mem.indexOf("del.addEventListener('click'"), mem.indexOf("chip.appendChild(del)"));
   assert.match(del, /del\.disabled=true;/);
   assert.ok(del.indexOf("var next=Object.assign({},facts); delete next[k];") < del.indexOf("await supabase"));
-  assert.ok(del.indexOf("if(ur.error)") < del.indexOf("delete facts[k]; chip.remove();"));
+  assert.ok(del.indexOf("if(!profileForgetRow(ur,session.user.id,k))") < del.indexOf("delete facts[k]; chip.remove();"));
   assert.match(del, /Could not forget that — it is still saved\./);
 });
 t("clear-all checks delete error before zeroing count or reloading", () => {

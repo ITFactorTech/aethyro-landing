@@ -12,23 +12,23 @@ const rev = src.slice(src.indexOf("$('webhookRevoke').addEventListener"),
   src.indexOf("/* ── Tool call card rendering", src.indexOf("$('webhookRevoke').addEventListener")));
 
 t("revoke delete confirms a returned row, bare delete gone", () => {
-  assert.match(rev, /from\('routine_webhooks'\)\.delete\(\)\.eq\('routine_id',routineId\)\.select\('id'\)/);
+  assert.match(rev, /from\('routine_webhooks'\)\.delete\(\)\.eq\('routine_id',routineId\)\.select\('id,routine_id'\)/);
   assert.doesNotMatch(rev, /\.eq\('routine_id',routineId\);/);
-  assert.match(rev, /if\(dr\.error\|\|!dr\.data\|\|!dr\.data\.length\)\{/);
+  assert.match(rev, /if\(!webhookRevokeRow\(dr,routineId\)\)\{/);
 });
 
 t("error or 0-row never reopens, still-works wording", () => {
-  const fail = rev.slice(rev.indexOf("if(dr.error||"), rev.indexOf("openWebhookModal(routineId);", rev.indexOf("if(dr.error||")));
+  const fail = rev.slice(rev.indexOf("if(!webhookRevokeRow(dr,routineId))"), rev.indexOf("openWebhookModal(routineId);", rev.indexOf("if(!webhookRevokeRow(dr,routineId))")));
   assert.match(fail, /the URL above still works\. Try again\./);
   assert.match(fail, /return;\s*\}/);
   // reopen happens exactly once, after the failure guard
   assert.equal((rev.match(/openWebhookModal\(routineId\);/g) || []).length, 1);
-  assert.ok(rev.indexOf("if(dr.error||") < rev.indexOf("openWebhookModal(routineId);"));
+  assert.ok(rev.indexOf("if(!webhookRevokeRow(dr,routineId))") < rev.indexOf("openWebhookModal(routineId);"));
 });
 
 t("thrown delete: unknown wording distinct from refused", () => {
   assert.match(rev, /catch\(e\)\{ dr=\{error:e,thrown:true\}; \}/);
-  assert.match(rev, /if\(dr\.thrown\) showToast\('Could not confirm whether that webhook was revoked/);
+  assert.match(rev, /if\(dr&&dr\.thrown\) showToast\('Could not confirm whether that webhook was revoked/);
   // still-works claim appears once, only on the refused branch
   assert.equal((rev.match(/still works/g) || []).length, 1);
 });

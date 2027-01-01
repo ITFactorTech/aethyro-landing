@@ -120,7 +120,14 @@ a:hover{text-decoration:underline}
   var token=new URLSearchParams(location.search).get('t');
   if(!token){ document.getElementById('loading').style.display='none'; document.getElementById('error').style.display=''; return; }
 
+  function showRetry(){
+    document.getElementById('loading').style.display='none';
+    var errEl=document.getElementById('error');
+    errEl.textContent='Could not load this conversation right now — check your connection and reload to retry.';
+    errEl.style.display='';
+  }
   (async function(){
+   try{
     /* The anon role has no table-level SELECT on conversations/messages (and must
        not: the old anon RLS policies only required share_token IS NOT NULL, i.e.
        they would have listed EVERY shared conversation). The only read path is
@@ -129,26 +136,32 @@ a:hover{text-decoration:underline}
     var rpcR;
     try{ rpcR=await supabase.rpc('get_shared_conversation',{p_token:token}); }
     catch(e){ rpcR={error:e,data:null}; }
+    /* A malformed payload is a server fault, not a dead link, and must
+       never throw past here leaving the loading spinner up forever. */
+    if(!rpcR||typeof rpcR!=='object'||rpcR.error){ showRetry(); return; }
     var conv=rpcR.data;
-    var msgs=conv&&conv.messages;
-    if(rpcR.error){
-      /* An outage is not a dead link: say retry, not "not found". */
+    if(!conv){
       document.getElementById('loading').style.display='none';
-      var errEl=document.getElementById('error');
-      errEl.textContent='Could not load this conversation right now — check your connection and reload to retry.';
-      errEl.style.display='';
+      document.getElementById('error').style.display='';
       return;
     }
-    if(!conv||!msgs||!msgs.length){
+    var msgs=(typeof conv==='object'&&!Array.isArray(conv))?conv.messages:null;
+    if(!Array.isArray(msgs)||msgs.some(function(m){
+      return !m||typeof m!=='object'||(m.role!=='user'&&m.role!=='assistant')
+        ||typeof m.content!=='string';
+    })){ showRetry(); return; }
+    if(!msgs.length){
       document.getElementById('loading').style.display='none';
       document.getElementById('error').style.display='';
       return;
     }
 
-    document.getElementById('convTitle').textContent=conv.title||'Shared Conversation';
-    document.title=(conv.title||'Shared Conversation')+' — Aethyro';
+    var title=(typeof conv.title==='string'&&conv.title)?conv.title:'Shared Conversation';
+    document.getElementById('convTitle').textContent=title;
+    document.title=title+' — Aethyro';
+    var sharedAt=new Date(conv.created_at);
     document.getElementById('convMeta').textContent=
-      msgs.length+' messages · shared '+new Date(conv.created_at).toLocaleDateString();
+      msgs.length+' messages'+(isNaN(sharedAt.getTime())?'':' · shared '+sharedAt.toLocaleDateString());
 
     var list=document.getElementById('msgsList');
     msgs.forEach(function(m){
@@ -167,6 +180,7 @@ a:hover{text-decoration:underline}
 
     document.getElementById('loading').style.display='none';
     document.getElementById('content').style.display='';
+   }catch(e){ showRetry(); }
   })();
 })();
 </script>

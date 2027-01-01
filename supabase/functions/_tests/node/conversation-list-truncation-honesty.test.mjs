@@ -30,9 +30,9 @@ t("search scope disclosed when truncated; filtered render flagged", () => {
 });
 t("error/non-array/thrown is couldn't-load, never false-empty", () => {
   assert.match(html, /catch\(e\)\{ r=\{error:e\}; \}/);
-  assert.match(html, /if\(r\.error\|\|!Array\.isArray\(r\.data\)\)\{/);
+  assert.match(html, /if\(r\.error\|\|!rowsValid\)\{/);
   assert.doesNotMatch(html, /_allConvs=r\.data\|\|\[\];/);
-  const gateAt = html.indexOf("if(r.error||!Array.isArray(r.data)){");
+  const gateAt = html.indexOf("if(r.error||!rowsValid){");
   const emptyAt = html.indexOf("'No conversations yet.'", gateAt);
   assert.ok(emptyAt > gateAt, "explicit empty branch after error gate");
 });

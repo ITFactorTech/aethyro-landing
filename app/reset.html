@@ -47,6 +47,15 @@
   if(!window.AETHYRO){ var ls=document.getElementById('loadingState'); ls.querySelector('h1').textContent='Error'; ls.querySelector('p').textContent=window.AETHYRO_LOADERR||'App failed to load.'; return; }
   var supabase=window.AETHYRO.supabase;
 
+  // Only an error-free result carrying a real session object with a
+  // non-empty access token proves a recovery session; a truthy-but-malformed
+  // session (or an error alongside one) must not show the password form.
+  function confirmedSession(r){
+    return !!(r && typeof r==='object' && !Array.isArray(r) && r.error===null &&
+      r.data && typeof r.data==='object' && !Array.isArray(r.data) &&
+      r.data.session && typeof r.data.session==='object' && !Array.isArray(r.data.session) &&
+      typeof r.data.session.access_token==='string' && r.data.session.access_token.length>0);
+  }
   function showForm(){ document.getElementById('loadingState').style.display='none'; document.getElementById('formState').style.display=''; }
   function showError(unknown){
     if(unknown){
@@ -61,20 +70,35 @@
       // Supabase sends password reset links as hash-fragment tokens (type=recovery)
       // getSession() picks them up automatically
       var r=await supabase.auth.getSession();
-      if(r.data && r.data.session){
-        showForm(); return;
-      }
+      if(confirmedSession(r)){ showForm(); return; }
       // Also try PKCE code exchange
       var code=new URLSearchParams(location.search).get('code');
       if(code){
         var r2=await supabase.auth.exchangeCodeForSession(code);
-        if(!r2.error && r2.data && r2.data.session){ showForm(); return; }
+        if(confirmedSession(r2)){ showForm(); return; }
         showError(); return;
       }
       /* A service error is not an expired link. */
       showError(!!r.error);
     }catch(e){ showError(true); }
   })();
+
+  function updateResultState(r){
+    if(!r || typeof r!=='object' || Array.isArray(r)) return 'unknown';
+    if(r.error===null){
+      var d=r.data;
+      if(d && typeof d==='object' && !Array.isArray(d) &&
+         d.user && typeof d.user==='object' && !Array.isArray(d.user) &&
+         typeof d.user.id==='string' && d.user.id) return 'updated';
+      return 'unknown';
+    }
+    var e=r.error;
+    if(e && typeof e==='object' && Number.isInteger(e.status)){
+      if(e.status===429) return 'rate';
+      if(e.status>=400 && e.status<=599) return 'error';
+    }
+    return 'unknown';
+  }
 
   if(form) form.addEventListener('submit', async function(e){
     e.preventDefault();
@@ -84,7 +108,13 @@
     btn.disabled=true; btn.textContent='Saving…'; msg.className='msg';
     try{
       var r=await supabase.auth.updateUser({ password: pw });
-      if(r.error){ show(r.error.message,'err'); btn.disabled=false; btn.textContent='Set new password →'; return; }
+      var state=updateResultState(r);
+      if(state!=='updated'){
+        show(state==='rate' ? 'Too many attempts — wait a moment and try again.'
+          : state==='error' ? 'That password was not accepted — try a longer or different password, or reload to request a fresh reset link.'
+          : 'We could not confirm whether your password was updated — try logging in with the new password, or reload and try again.','err');
+        btn.disabled=false; btn.textContent='Set new password →'; return;
+      }
       show('Password updated! Redirecting…','ok');
       btn.textContent='Done ✓';
       setTimeout(function(){ location.href='./dashboard.html'; }, 1800);

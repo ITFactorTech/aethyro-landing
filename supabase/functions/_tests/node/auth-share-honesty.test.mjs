@@ -17,7 +17,8 @@ t("login+signup OAuth: disabled in flight, thrown restores + generic", () => {
     assert.equal((s.match(/oauthBtn\.disabled=true/g) || []).length, 2);
     assert.equal((s.match(/Could not reach the sign-in service/g) || []).length, 2);
     assert.ok(!/await supabase\.auth\.signInWithOAuth\([^)]*\);\s*\n\s*if\(r\.error\)/.test(s.replace(/\s+/g, " ").replace("try{ var r=await", "try var r=await")) || s.includes("try{"));
-    assert.match(s, /getSession\(\)\.then\(function\(r\)\{ if\(r\.data && r\.data\.session\) location\.href=nextUrl; \}\)\.catch\(function\(\)\{\}\);/);
+    // login (0836) and signup (0906) both gate on confirmedSession.
+    assert.match(s, /getSession\(\)\.then\(function\(r\)\{ if\(confirmedSession\(r\)\) location\.href=nextUrl; \}\)\.catch\(function\(\)\{\}\);/);
   }
 });
 t("magic link thrown: unknown wording, button restored, no stuck Sending", () => {
@@ -35,7 +36,9 @@ t("share: markdown catch escapes, never raw; role whitelisted", () => {
 t("share: RPC error/thrown is retry wording, not not-found", () => {
   assert.match(share, /try\{ rpcR=await supabase\.rpc\('get_shared_conversation'/);
   assert.match(share, /Could not load this conversation right now/);
-  assert.match(share, /if\(!conv\|\|!msgs\|\|!msgs\.length\)/);
+  assert.match(share, /if\(!conv\)\{/);
+  assert.match(share, /if\(!Array\.isArray\(msgs\)/);
+  assert.match(share, /if\(!msgs\.length\)\{/);
 });
 t("confirm: no confirmed claim before session; error != expired", () => {
   assert.match(confirm, /<h1 id="headline">Confirming your email…<\/h1>/);

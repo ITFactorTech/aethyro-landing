@@ -75,13 +75,47 @@
               : './dashboard.html';
   var nextAbs = window.location.origin + nextUrl.replace('./','/app/');
   if(nextParam) document.getElementById('signupAlt').href='./signup.html?next='+encodeURIComponent(nextParam)+(packParam?'&pack='+encodeURIComponent(packParam):'');
-  supabase.auth.getSession().then(function(r){ if(r.data && r.data.session) location.href=nextUrl; }).catch(function(){});
+  // Only an error-free result carrying a real session object with a
+  // non-empty access token proves signed-in; a truthy-but-malformed
+  // session (or an error alongside one) must stay on login.
+  function confirmedSession(r){
+    return !!(r && typeof r==='object' && !Array.isArray(r) && r.error===null &&
+      r.data && typeof r.data==='object' && !Array.isArray(r.data) &&
+      r.data.session && typeof r.data.session==='object' && !Array.isArray(r.data.session) &&
+      typeof r.data.session.access_token==='string' && r.data.session.access_token.length>0);
+  }
+  supabase.auth.getSession().then(function(r){ if(confirmedSession(r)) location.href=nextUrl; }).catch(function(){});
+
+  function oauthResultState(r){
+    // Only the auth-js success shape means a redirect is underway:
+    // error null with a data object carrying the provider url.
+    // Anything else must not leave the button disabled in silence.
+    if(!r || typeof r!=='object' || Array.isArray(r)) return 'unknown';
+    if(r.error===null){
+      var d=r.data;
+      return (d && typeof d==='object' && !Array.isArray(d) &&
+        typeof d.url==='string' && d.url) ? 'redirect' : 'unknown';
+    }
+    var err=r.error;
+    if(err && typeof err==='object' && Number.isInteger(err.status)){
+      if(err.status===429) return 'rate';
+      if(err.status>=400 && err.status<=599) return 'error';
+    }
+    return 'unknown';
+  }
+
 
   document.getElementById('githubBtn').addEventListener('click', async function(){
     var oauthBtn=document.getElementById('githubBtn'); oauthBtn.disabled=true;
     try{
       var r=await supabase.auth.signInWithOAuth({provider:'github',options:{redirectTo:nextAbs}});
-      if(r.error){ show(r.error.message); oauthBtn.disabled=false; }
+      var state=oauthResultState(r);
+      if(state==='redirect') return; // navigation underway; stay disabled
+      // No confirmed redirect: generic copy only, never the raw message.
+      show(state==='rate' ? 'Too many sign-in attempts — wait a moment and try again.'
+        : state==='error' ? 'We could not start that sign-in — try again, or use email above.'
+        : 'We could not confirm that sign-in started — check your connection and try again.','err');
+      oauthBtn.disabled=false;
     }catch(e){ show('Could not reach the sign-in service — check your connection and try again.','err'); oauthBtn.disabled=false; }
   });
 
@@ -89,9 +123,35 @@
     var oauthBtn=document.getElementById('googleBtn'); oauthBtn.disabled=true;
     try{
       var r=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:nextAbs}});
-      if(r.error){ show(r.error.message); oauthBtn.disabled=false; }
+      var state=oauthResultState(r);
+      if(state==='redirect') return; // navigation underway; stay disabled
+      // No confirmed redirect: generic copy only, never the raw message.
+      show(state==='rate' ? 'Too many sign-in attempts — wait a moment and try again.'
+        : state==='error' ? 'We could not start that sign-in — try again, or use email above.'
+        : 'We could not confirm that sign-in started — check your connection and try again.','err');
+      oauthBtn.disabled=false;
     }catch(e){ show('Could not reach the sign-in service — check your connection and try again.','err'); oauthBtn.disabled=false; }
   });
+
+  function magicResultState(r){
+    // Only the auth-js success shape confirms a link was sent:
+    // error null with a data object. A malformed result confirms
+    // nothing; coded HTTP errors are a confirmed refusal.
+    if(!r || typeof r!=='object' || Array.isArray(r)) return 'unknown';
+    if(r.error===null){
+      var d=r.data;
+      return (d && typeof d==='object' && !Array.isArray(d)) ? 'sent' : 'unknown';
+    }
+    var err=r.error;
+    if(err && typeof err==='object'){
+      if(typeof err.message==='string' && /signups? not allowed|user not found/i.test(err.message)) return 'no-account';
+      if(Number.isInteger(err.status)){
+        if(err.status===429) return 'rate';
+        if(err.status>=400 && err.status<=599) return 'error';
+      }
+    }
+    return 'unknown';
+  }
 
   document.getElementById('magicBtn').addEventListener('click', async function(){
     var email=document.getElementById('email').value.trim();
@@ -103,7 +163,14 @@
     var r;
     try{ r=await supabase.auth.signInWithOtp({ email:email, options:{ emailRedirectTo:nextAbs, shouldCreateUser:false } }); }
     catch(e){ show('We could not confirm whether a magic link was sent — check your inbox before retrying.','err'); magicBtn.disabled=false; magicBtn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg> Email me a magic link'; return; }
-    if(r.error){ show(/signups? not allowed|user not found/i.test(r.error.message) ? 'No account found for that email. Create one on the sign-up page.' : r.error.message,'err'); magicBtn.disabled=false; magicBtn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg> Email me a magic link'; return; }
+    var state=magicResultState(r);
+    if(state!=='sent'){
+      // No confirmed send: no gtag/"sent" claim, never the raw message.
+      show(state==='no-account' ? 'No account found for that email. Create one on the sign-up page.'
+        : state==='rate' ? 'Too many sign-in attempts — wait a moment and try again.'
+        : state==='error' ? 'We could not send a magic link — check the email address and try again.'
+        : 'We could not confirm whether a magic link was sent — check your inbox before retrying.','err');
+      magicBtn.disabled=false; magicBtn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg> Email me a magic link'; return; }
     if(typeof gtag!=='undefined'){ gtag('event','login',{method:'magic_link'}); }
     show('Magic link sent — check your inbox and click the link to log in.','ok');
     magicBtn.textContent='Link sent ✓';
@@ -139,17 +206,43 @@
     finally{ if(timer) clearTimeout(timer); }
   }
 
+  function signInResultState(r){
+    // Only the auth-js success shape confirms sign-in: error null, a
+    // session object carrying an access_token, and a user with an id.
+    // A truthy-but-malformed session confirms nothing. Coded HTTP
+    // errors are a confirmed refusal; anything else is unknown.
+    if(!r || typeof r!=='object' || Array.isArray(r)) return 'unknown';
+    if(r.error===null){
+      var d=r.data;
+      if(!d || typeof d!=='object' || Array.isArray(d)) return 'unknown';
+      var s=d.session, u=d.user;
+      if(!s || typeof s!=='object' || Array.isArray(s)) return 'unknown';
+      if(typeof s.access_token!=='string' || !s.access_token) return 'unknown';
+      if(!u || typeof u!=='object' || Array.isArray(u)) return 'unknown';
+      if(typeof u.id!=='string' || !u.id) return 'unknown';
+      return 'signed-in';
+    }
+    var err=r.error;
+    if(err && typeof err==='object' && Number.isInteger(err.status)){
+      if(err.status===429) return 'rate';
+      if(err.status>=400 && err.status<=599) return 'error';
+    }
+    return 'unknown';
+  }
+
   form.addEventListener('submit', async function(e){
     e.preventDefault(); btn.disabled=true; btn.textContent='Logging in…'; msg.className='msg';
     var email=document.getElementById('email').value.trim();
     var password=document.getElementById('password').value;
     try{
       var r=await supabase.auth.signInWithPassword({ email:email, password:password });
-      if(r.error){ show(r.error.message,'err'); btn.disabled=false; btn.textContent='Log in →'; return; }
-      if(!r.data || !r.data.session){
-        // No error, but no session either: nothing confirms sign-in, so
-        // do not fire the login event or redirect as if logged in.
-        show('We could not confirm that you are signed in — reload this page to check, or try again.','err');
+      var state=signInResultState(r);
+      if(state!=='signed-in'){
+        // No confirmed session: do not fire the login event or
+        // redirect as if logged in, and never show the raw message.
+        show(state==='rate' ? 'Too many sign-in attempts — wait a moment and try again.'
+          : state==='error' ? 'We could not sign you in — check your email and password, or confirm your email first, then try again.'
+          : 'We could not confirm that you are signed in — reload this page to check, or try again.','err');
         btn.disabled=false; btn.textContent='Log in →'; return;
       }
       if(typeof gtag!=='undefined'){ gtag('event','login',{method:'email', source: nextParam==='chat' ? 'chat_trial' : 'direct'}); }

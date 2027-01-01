@@ -15,7 +15,7 @@ const title = src.slice(src.indexOf("/* Auto-title:"),
 
 t("saveMessage confirms returned id before returning true", () => {
   assert.match(save, /from\('messages'\)\.insert\(\{conversation_id:convId, role:role, content:content\}\)\.select\('id'\)\.single\(\);/);
-  const guard = save.indexOf("if(r.error||!r.data||!r.data.id)");
+  const guard = save.indexOf("if(!savedMessageRow(r))"); // strengthened 2026-12-31 2236: non-empty string id row
   const ok = save.indexOf("return true;");
   assert.ok(guard > 0 && guard < ok);
 });
@@ -31,7 +31,7 @@ t("auto-title update is awaited with select, no fire-and-forget", () => {
 });
 
 t("UI shows AI title only after a confirmed row", () => {
-  const guard = title.indexOf("if(tr.error||!tr.data||!tr.data.length) return;");
+  const guard = title.indexOf("if(!titleUpdateRow(tr,convId)) return;"); // strengthened 2026-12-31 2306: exactly one row with id === convId
   const ui = title.indexOf("sidebarTitle.textContent=aiTitle");
   assert.ok(guard > 0 && guard < ui);
   assert.match(title, /if\(currentConvId===convId\) \$\('chatTitle'\)\.textContent=aiTitle;/);

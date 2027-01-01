@@ -15,8 +15,8 @@ const del = slice("delBtn.textContent='Delete'", "actions.appendChild(togWrap)")
 
 t("webhook revoke checks delete; failure toasts and never reopens", () => {
   assert.doesNotMatch(revoke, /^\s*await supabase\.from\('routine_webhooks'\)\.delete/m);
-  assert.match(revoke, /dr=await supabase\.from\('routine_webhooks'\)\.delete\(\)\.eq\('routine_id',routineId\)\.select\('id'\);/);
-  const err = revoke.slice(revoke.indexOf("if(dr.error||"), revoke.indexOf("openWebhookModal(routineId);", revoke.indexOf("if(dr.error||")));
+  assert.match(revoke, /dr=await supabase\.from\('routine_webhooks'\)\.delete\(\)\.eq\('routine_id',routineId\)\.select\('id,routine_id'\);/);
+  const err = revoke.slice(revoke.indexOf("if(!webhookRevokeRow(dr,routineId))"), revoke.indexOf("openWebhookModal(routineId);", revoke.indexOf("if(!webhookRevokeRow(dr,routineId))")));
   assert.match(err, /showToast\('Could not revoke that webhook — the URL above still works\. Try again\.','err'\);/);
   assert.match(err, /return;/);
 });
@@ -28,19 +28,19 @@ t("toggle is guarded against rapid clicks and checks the update", () => {
 });
 t("toggle failure reverts model, track, label and title, then toasts", () => {
   assert.match(tog, /var paint=function\(on\)\{[^}]*togWrap\.title=on\?'Click to disable':'Click to enable'; \};/);
-  const err = tog.slice(tog.indexOf("else if(ur.error||"));
+  const err = tog.slice(tog.indexOf("else if(!routineWriteRow(ur,rt.id))"));
   assert.match(err, /rt\.enabled=prev; paint\(prev\);/);
   assert.match(err, /showToast\('Could not '\+\(next\?'enable':'disable'\)\+' that routine — it is still '\+\(prev\?'on':'off'\)\+'\.','err'\);/);
 });
 t("routine delete checks result; failure keeps card and re-enables", () => {
   assert.doesNotMatch(del, /^\s*await supabase\.from\('user_routines'\)\.delete/m);
   assert.match(del, /dr=await supabase\.from\('user_routines'\)\.delete\(\)\.eq\('id',rt\.id\)\.select\('id'\);/);
-  const err = del.slice(del.indexOf("if(dr.error||"), del.indexOf("card.style.opacity"));
+  const err = del.slice(del.indexOf("if(!routineWriteRow(dr,rt.id))"), del.indexOf("card.style.opacity"));
   assert.match(err, /delBtn\.disabled=false;/);
   assert.match(err, /showToast\('Could not delete that routine — it still exists and may still run\.','err'\); return;/);
 });
 t("delete side effects (card removal, stats) run only after success check", () => {
-  assert.ok(del.indexOf("if(dr.error||") < del.indexOf("card.style.opacity='0'"));
+  assert.ok(del.indexOf("if(!routineWriteRow(dr,rt.id))") < del.indexOf("card.style.opacity='0'"));
   assert.ok(del.indexOf("card.style.opacity='0'") < del.indexOf("loadIntelStats();"));
 });
 console.log(`routine-write-honesty: ${n}/${n} PASS`);

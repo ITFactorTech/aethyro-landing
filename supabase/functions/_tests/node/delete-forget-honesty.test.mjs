@@ -11,11 +11,11 @@ let n = 0; const t = (name, fn) => { fn(); n++; console.log(`ok ${n} - ${name}`)
 
 t("single-item deletes/forget confirm a returned row", () => {
   assert.match(page, /from\('user_documents'\)\.delete\(\)\.eq\('id',doc\.id\)\.select\('id'\)/);
-  assert.match(page, /from\('profiles'\)\.update\(\{memory:next\}\)\.eq\('id',session\.user\.id\)\.select\('id'\)/);
+  assert.match(page, /from\('profiles'\)\.update\(\{memory:next\}\)\.eq\('id',session\.user\.id\)\.select\('id,memory'\)/);
   assert.match(page, /from\('memory_embeddings'\)\.delete\(\)\.eq\('id',mem\.id\)\.select\('id'\)/);
-  assert.match(page, /res\.error\|\|!res\.data\|\|!res\.data\.length/);
-  assert.match(page, /ur\.error\|\|!ur\.data\|\|!ur\.data\.length/);
-  assert.match(page, /dr\.error\|\|!dr\.data\|\|!dr\.data\.length/);
+  assert.match(page, /!documentDeleteRow\(res,doc\.id\)/);
+  assert.match(page, /!profileForgetRow\(ur,session\.user\.id,k\)/);
+  assert.match(page, /!memoryEntryDeleteRow\(dr,mem\.id\)/); // 0136: row-shape guard
 });
 
 t("0-row keeps item with still-saved wording, control restored", () => {
