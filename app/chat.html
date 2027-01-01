@@ -536,6 +536,7 @@
     </div>
 
     <div class="composer-wrap">
+      <div class="low-balance" id="checkoutResume" style="display:none">Finish your <span id="checkoutResumePack"></span> pack — checkout is still open. <a href="#" id="checkoutResumeBuy">Resume →</a> <a href="#" id="checkoutResumeDismiss">Dismiss</a></div>
       <div class="low-balance" id="lowBalance" style="display:none">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5M12 16.5h.01"/></svg> Low balance (<span id="lowBalanceVal">0</span> credits)<span id="lowBalanceModelNote"></span>. <a href="#" id="lowBalanceBuy">Buy more →</a>
       </div>
@@ -1181,16 +1182,32 @@ I often need help with: client quotes, contract review, business Instagram posts
   })();
 
   var VALID_PACKS=['starter','value','power','pro_7k'];
+  var PACK_LABELS={starter:'$4 Starter (200 credits)',value:'$10 Standard (600 credits)',power:'$30 Power (2,000 credits)',pro_7k:'$90 Pro (7,000 credits)'};
+  function clearCheckoutResume(){ try{ localStorage.removeItem('aethyro_checkout_resume'); }catch(e){} var b=$('checkoutResume'); if(b) b.style.display='none'; }
+  function readCheckoutResume(){
+    try{
+      var raw=localStorage.getItem('aethyro_checkout_resume'); if(!raw) return null;
+      var v=JSON.parse(raw);
+      if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).length!==2||VALID_PACKS.indexOf(v.pack)===-1||typeof v.started_at!=='number'||!isFinite(v.started_at)||Date.now()-v.started_at>30*60*1000||v.started_at>Date.now()){ clearCheckoutResume(); return null; }
+      return v;
+    }catch(e){ clearCheckoutResume(); return null; }
+  }
+  function showCheckoutResume(){
+    var v=readCheckoutResume(); if(!v) return;
+    $('checkoutResumePack').textContent=PACK_LABELS[v.pack];
+    $('checkoutResume').style.display='';
+    track('checkout_resume_shown',{pack:v.pack});
+  }
   async function handlePurchaseReturn(){
     var params=new URLSearchParams(location.search);
     var outcome=params.get('purchase'), wanted=params.get('buy')||params.get('pack');
-    if(!outcome && !wanted) return;
+    if(!outcome && !wanted){ showCheckoutResume(); return; }
     params.delete('purchase'); params.delete('buy'); params.delete('pack');
     var q=params.toString();
     window.history.replaceState({},'',location.pathname+(q?'?'+q:''));
 
-    if(outcome==='cancelled'){ track('checkout_cancelled',{pack:VALID_PACKS.indexOf(wanted)!==-1?wanted:'unknown'}); showToast('Checkout cancelled — you were not charged. Your pack is still selected if you want to retry.','err'); if(VALID_PACKS.indexOf(wanted)!==-1) openCreditModal('checkout_cancelled',wanted); return; }
-    if(outcome==='success'){
+    if(outcome==='cancelled'){ clearCheckoutResume(); track('checkout_cancelled',{pack:VALID_PACKS.indexOf(wanted)!==-1?wanted:'unknown'}); showToast('Checkout cancelled — you were not charged. Your pack is still selected if you want to retry.','err'); if(VALID_PACKS.indexOf(wanted)!==-1) openCreditModal('checkout_cancelled',wanted); return; }
+    if(outcome==='success'){ clearCheckoutResume();
       /* The webhook credits the account asynchronously, so poll rather than
          reading the balance once and reporting nothing. */
       /* balanceVal starts as a placeholder; if the initial balance read
@@ -4090,7 +4107,9 @@ I often need help with: client quotes, contract review, business Instagram posts
   }
   function closeCreditModal(){ $('creditModal').classList.remove('show'); }
   $('buyBtn').addEventListener('click',function(){ openCreditModal('topbar'); });
-  $('lowBalanceBuy').addEventListener('click',function(e){ e.preventDefault(); openCreditModal('low_balance'); });
+  $('checkoutResumeBuy').addEventListener('click',function(e){ e.preventDefault(); var v=readCheckoutResume(); if(!v) return; track('checkout_resume_clicked',{pack:v.pack}); openCreditModal('checkout_resume',v.pack); });
+  $('checkoutResumeDismiss').addEventListener('click',function(e){ e.preventDefault(); clearCheckoutResume(); });
+  $('lowBalanceBuy').addEventListener('click',function(e){ e.preventDefault(); openCreditModal('low_balance','starter'); });
   $('depletedBuy').addEventListener('click',function(e){ e.preventDefault(); openCreditModal('depleted_bar'); });
   $('creditModalClose').addEventListener('click',closeCreditModal);
   $('creditModal').addEventListener('click',function(e){ if(e.target===this) closeCreditModal(); });
@@ -4128,6 +4147,7 @@ I often need help with: client quotes, contract review, business Instagram posts
       var d=await r.json().catch(function(){ return null; });
       if(!r.ok&&d&&typeof d.error==='string'){ showToast(d.error,'err'); checkoutBusy=false; return; }
       if(!d||typeof d.url!=='string'||d.url.indexOf('https://')!==0){ showToast('Could not confirm checkout started — nothing was charged, try again','err'); checkoutBusy=false; return; }
+      try{ localStorage.setItem('aethyro_checkout_resume',JSON.stringify({pack:pack,started_at:Date.now()})); }catch(e){}
       track('checkout_redirect',{pack:pack,surface:surface||creditModalSurface||'unknown'});
       location.href=d.url;
     }catch(e){
