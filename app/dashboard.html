@@ -454,14 +454,40 @@
     return { label: p.credits.toLocaleString() + ' credits', price: '$' + p.price, credits: p.credits, pack: p.key };
   });
 
+  // Three-state session gate, same contract as login/signup
+  // confirmedSession plus the user this page queries by: only
+  // error===null with a session object carrying a non-empty access
+  // token and a user with a non-empty string id proves signed-in;
+  // only error===null with session===null proves signed-out. A
+  // malformed/errored/thrown result is unknown — neither proceed
+  // with an undefined user id nor redirect claiming signed-out.
+  function dashboardSessionState(r){
+    if(!r || typeof r!=='object' || Array.isArray(r) || r.error!==null) return 'unknown';
+    var d=r.data;
+    if(!d || typeof d!=='object' || Array.isArray(d)) return 'unknown';
+    if(d.session===null) return 'signed-out';
+    var sess=d.session;
+    if(!sess || typeof sess!=='object' || Array.isArray(sess)) return 'unknown';
+    if(typeof sess.access_token!=='string' || !sess.access_token) return 'unknown';
+    var u=sess.user;
+    if(!u || typeof u!=='object' || Array.isArray(u)) return 'unknown';
+    if(typeof u.id!=='string' || !u.id) return 'unknown';
+    return 'signed-in';
+  }
+
   (async function(){
     try{
-      var s=await supabase.auth.getSession();
-      if(s.error) throw s.error;
-      var session=s.data && s.data.session;
-      if(!session){ location.replace('./login.html'); return; }
+      var s=null;
+      try{ s=await supabase.auth.getSession(); }catch(e){ s=null; }
+      var sessionState=dashboardSessionState(s);
+      if(sessionState==='signed-out'){ location.replace('./login.html'); return; }
+      if(sessionState!=='signed-in'){
+        fail("couldn't confirm your session — reload to check");
+        return;
+      }
+      var session=s.data.session;
       var user=session.user;
-      $('email').textContent=user.email;
+      $('email').textContent=(typeof user.email==='string' && user.email) ? user.email : '—';
 
       // Fetch all data in parallel
       var now=new Date(), monthStart=new Date(now.getFullYear(),now.getMonth(),1).toISOString();
@@ -512,6 +538,31 @@
       // "undefined"/"[object Object]"/"42" posing as the server's reason.
       function confirmedErrText(error){
         return (error && typeof error.message === 'string' && error.message) ? error.message : 'unknown error';
+      }
+      // Returned-row confirmation for dashboard writes: PostgREST/RLS
+      // returns error:null with zero rows when the row is not
+      // visible/writable, so error:null alone never proves a money
+      // or security state change landed. Success needs exactly one
+      // returned row, this user's id, and the written field holding
+      // the expected value (mirrors chat profileForgetRow).
+      function profileWriteRow(r, userId, field, expected){
+        if(!r || typeof r !== 'object' || Array.isArray(r) || r.error) return null;
+        if(typeof userId !== 'string' || !userId) return null;
+        if(!Array.isArray(r.data) || r.data.length !== 1) return null;
+        var row = r.data[0];
+        if(!row || typeof row !== 'object' || Array.isArray(row)) return null;
+        if(row.id !== userId) return null;
+        if(row[field] !== expected) return null;
+        return row;
+      }
+      function apiKeyRevokeRow(r, keyId){
+        if(!r || typeof r !== 'object' || Array.isArray(r) || r.error) return null;
+        if(typeof keyId !== 'string' || !keyId) return null;
+        if(!Array.isArray(r.data) || r.data.length !== 1) return null;
+        var row = r.data[0];
+        if(!row || typeof row !== 'object' || Array.isArray(row)) return null;
+        if(row.id !== keyId) return null;
+        return row;
       }
       function aggRows(res){ return (!res.error && Array.isArray(res.data)) ? res.data.slice(0, AGG_LIMIT) : null; }
       function aggTruncated(res){ return !res.error && Array.isArray(res.data) && res.data.length > AGG_LIMIT; }
@@ -647,9 +698,10 @@
           offBtn.onclick = async function(){
             offBtn.disabled = true; offBtn.textContent = 'Turning off…';
             var r;
-            try{ r = await supabase.from('profiles').update({ auto_topup_enabled: false }).eq('id', user.id); }
+            try{ r = await supabase.from('profiles').update({ auto_topup_enabled: false }).eq('id', user.id).select('id,auto_topup_enabled'); }
             catch(e){ autoTopupMsg("Couldn't confirm whether auto-topup turned off — reload to check before retrying.", 'err'); offBtn.disabled = false; offBtn.textContent = 'Turn off auto-topup'; return; }
             if(r.error){ autoTopupMsg('Could not turn off auto-topup: '+confirmedErrText(r.error), 'err'); offBtn.disabled = false; offBtn.textContent = 'Turn off auto-topup'; return; }
+            if(!profileWriteRow(r, user.id, 'auto_topup_enabled', false)){ autoTopupMsg("Couldn't confirm whether auto-topup turned off — reload to check; treat it as still on until then.", 'err'); offBtn.disabled = false; offBtn.textContent = 'Turn off auto-topup'; return; }
             autoProf.auto_topup_enabled = false;
             autoTopupMsg('Auto-topup turned off.', 'ok');
             renderAutoTopup();
@@ -754,9 +806,10 @@
           if(!Number.isInteger(val) || val < 0){ spendCapMsg('Enter a whole number of credits (0 or more).', 'err'); return; }
           saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
           var r;
-          try{ r = await supabase.from('profiles').update({ monthly_spend_cap_credits: val }).eq('id', user.id); }
+          try{ r = await supabase.from('profiles').update({ monthly_spend_cap_credits: val }).eq('id', user.id).select('id,monthly_spend_cap_credits'); }
           catch(e){ spendCapMsg("Couldn't confirm whether the cap saved — reload to check before retrying.", 'err'); saveBtn.disabled=false; saveBtn.textContent='Set cap'; return; }
           if(r.error){ spendCapMsg('Could not save cap: '+confirmedErrText(r.error), 'err'); saveBtn.disabled=false; saveBtn.textContent='Set cap'; return; }
+          if(!profileWriteRow(r, user.id, 'monthly_spend_cap_credits', val)){ spendCapMsg("Couldn't confirm whether the cap saved — reload to check before retrying; do not rely on the cap until then.", 'err'); saveBtn.disabled=false; saveBtn.textContent='Set cap'; return; }
           autoProf.monthly_spend_cap_credits = val;
           spendCapMsg('Monthly cap set to '+val.toLocaleString()+' credits.', 'ok');
           renderSpendCap();
@@ -765,9 +818,10 @@
         if(clearBtn) clearBtn.onclick = async function(){
           clearBtn.disabled = true; clearBtn.textContent = 'Removing…';
           var r;
-          try{ r = await supabase.from('profiles').update({ monthly_spend_cap_credits: null }).eq('id', user.id); }
+          try{ r = await supabase.from('profiles').update({ monthly_spend_cap_credits: null }).eq('id', user.id).select('id,monthly_spend_cap_credits'); }
           catch(e){ spendCapMsg("Couldn't confirm whether the cap was removed — reload to check before retrying.", 'err'); clearBtn.disabled=false; clearBtn.textContent='Remove cap'; return; }
           if(r.error){ spendCapMsg('Could not remove cap: '+confirmedErrText(r.error), 'err'); clearBtn.disabled=false; clearBtn.textContent='Remove cap'; return; }
+          if(!profileWriteRow(r, user.id, 'monthly_spend_cap_credits', null)){ spendCapMsg("Couldn't confirm whether the cap was removed — reload to check before retrying; treat the cap as still set until then.", 'err'); clearBtn.disabled=false; clearBtn.textContent='Remove cap'; return; }
           autoProf.monthly_spend_cap_credits = null;
           spendCapMsg('Monthly cap removed.', 'ok');
           renderSpendCap();
@@ -960,9 +1014,11 @@
             if(!confirm('Revoke this API key? Anything using it will stop working immediately.')) return;
             btn.disabled = true;
             var r;
-            try{ r = await supabase.from('api_keys').delete().eq('id', btn.getAttribute('data-revoke')); }
+            var revokeId = btn.getAttribute('data-revoke');
+            try{ r = await supabase.from('api_keys').delete().eq('id', revokeId).select('id'); }
             catch(e){ apiKeysMsg("Couldn't confirm whether the key was revoked — reload to check; treat it as still live until then.", 'err'); btn.disabled = false; return; }
             if(r.error){ apiKeysMsg('Could not revoke: '+confirmedErrText(r.error), 'err'); btn.disabled = false; return; }
+            if(!apiKeyRevokeRow(r, revokeId)){ apiKeysMsg("Couldn't confirm whether the key was revoked — reload to check; treat it as still live until then.", 'err'); btn.disabled = false; return; }
             apiKeysMsg('Key revoked.', 'ok');
             await loadApiKeys();
           };
@@ -1079,16 +1135,27 @@
       window._refUrl  = refUrl;
 
       // ── Sign out ──
+      // auth-js signOut success shape: {error:null}. Only that confirms
+      // signed out; a malformed no-error result (null, {}, error
+      // undefined) is unknown — the session may still persist.
+      function signOutResultState(r){
+        if(!r || typeof r!=='object' || Array.isArray(r)) return 'unknown';
+        if(r.error===null) return 'signed-out';
+        var err=r.error;
+        if(err && typeof err==='object' && Number.isInteger(err.status)
+           && err.status>=400 && err.status<600) return 'error';
+        return 'unknown';
+      }
       $('signout').onclick = async function(){
         var btn=$('signout'); if(btn.disabled) return;
         btn.disabled=true; btn.textContent='Signing out…';
         var r=null;
         try{ r=await supabase.auth.signOut(); }catch(e){ r={error:e}; }
-        if(r && r.error){
+        if(signOutResultState(r)!=='signed-out'){
           // Do NOT redirect looking signed out while the session may
           // still persist (shared-device hazard) — stay and offer retry.
           btn.disabled=false; btn.textContent='Sign out failed — retry';
-          btn.title=(r.error && typeof r.error.message === 'string' && r.error.message) ? r.error.message : 'Sign out failed';
+          btn.title='Sign out could not be confirmed — you may still be signed in. Try again.';
           return;
         }
         location.href = './login.html';
@@ -1097,7 +1164,13 @@
       done = true;
       $('loading').style.display = 'none';
       $('content').style.display = 'block';
-    }catch(err){ fail((err && typeof err.message === 'string' && err.message) ? err.message : 'unknown error'); }
+    }catch(err){
+      /* Generic copy only: a thrown library/network/internal error's
+         message is not a confirmed server reason and must not be
+         shown verbatim (leaks internals, misstates cause). Same
+         contract as the login/signup/dashboard session gates. */
+      fail("couldn't load your dashboard");
+    }
   })();
 })();
 </script>

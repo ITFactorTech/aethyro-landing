@@ -40,13 +40,15 @@ t("string/array data is unconfirmed", () => {
 });
 t("null result is unconfirmed, no throw", () =>
   assert.equal(kind(null), "unconfirmed"));
-t("error keeps its message", () => {
+t("error drops raw message (2027-01-01 q30 1436)", () => {
   const o = receiptVerifyOutcome({ data: null, error: { message: "Receipt not found" } }, receipt);
-  assert.deepEqual(o, { kind: "error", message: "Receipt not found" });
+  assert.deepEqual(o, { kind: "error" });
 });
-t("error without string message says unknown error", () => {
-  assert.equal(receiptVerifyOutcome({ data: null, error: {} }, receipt).message, "unknown error");
-  assert.equal(receiptVerifyOutcome({ data: null, error: { message: 42 } }, receipt).message, "unknown error");
+t("error render is generic, never raw RPC text", () => {
+  const out = {};
+  renderReceiptVerify(out, { data: null, error: { message: "relation x does not exist" } }, receipt);
+  assert.equal(out.textContent, "Could not verify — please try again.");
+  assert.ok(!out.textContent.includes("relation"));
 });
 t("render: unconfirmed wording, never mismatch/valid", () => {
   const out = {};

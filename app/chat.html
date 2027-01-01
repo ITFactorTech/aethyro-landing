@@ -1663,8 +1663,9 @@ I often need help with: client quotes, contract review, business Instagram posts
      else is unconfirmed, never a false valid or false tamper alarm. */
   function receiptVerifyOutcome(vr, receipt){
     if(vr&&typeof vr==='object'&&!Array.isArray(vr)&&vr.error){
-      var m=(vr.error&&typeof vr.error.message==='string'&&vr.error.message)?vr.error.message:'unknown error';
-      return {kind:'error',message:m};
+      /* Raw RPC error text is not a confirmed user-safe reason; it can
+         leak internals. Generic copy only, like the session gates. */
+      return {kind:'error'};
     }
     var d=(vr&&typeof vr==='object'&&!Array.isArray(vr))?vr.data:null;
     if(d&&typeof d==='object'&&!Array.isArray(d)&&typeof d.valid==='boolean'
@@ -1674,7 +1675,7 @@ I often need help with: client quotes, contract review, business Instagram posts
   }
   function renderReceiptVerify(out, vr, receipt){
     var o=receiptVerifyOutcome(vr, receipt);
-    if(o.kind==='error'){ out.textContent='Could not verify: '+o.message; out.className='receipt-verify-result invalid'; }
+    if(o.kind==='error'){ out.textContent='Could not verify — please try again.'; out.className='receipt-verify-result invalid'; }
     else if(o.kind==='valid'){ out.textContent='✓ Signature valid — recomputed server-side from the stored payload and matched exactly.'; out.className='receipt-verify-result valid'; }
     else if(o.kind==='mismatch'){ out.textContent='✗ Signature mismatch — this receipt may have been altered.'; out.className='receipt-verify-result invalid'; }
     else { out.textContent='Could not confirm the signature — please try again.'; out.className='receipt-verify-result invalid'; }
@@ -2813,7 +2814,13 @@ I often need help with: client quotes, contract review, business Instagram posts
       }catch(e){ showToast('Voice not available','err'); }
     });
     rec.addEventListener('result',function(e){
-      var transcript=Array.from(e.results).map(function(r){ return r[0].transcript; }).join(' ');
+      /* Only string transcripts count: a malformed result shape must
+         not throw silently in this listener, and an empty transcript
+         must not append a stray space as if speech had landed. */
+      var transcript=Array.from((e&&e.results)||[]).map(function(r){
+        return (r&&r[0]&&typeof r[0].transcript==='string')?r[0].transcript:'';
+      }).join(' ').trim();
+      if(!transcript){ showToast("Didn't catch that — try speaking again",'err'); return; }
       var inp=$('input');
       inp.value=(inp.value?inp.value+' ':'')+transcript;
       inp.style.height='auto'; inp.style.height=Math.min(inp.scrollHeight,160)+'px';
@@ -2824,7 +2831,20 @@ I often need help with: client quotes, contract review, business Instagram posts
     });
     rec.addEventListener('error',function(e){
       listening=false; voiceBtn.textContent='🎙'; voiceBtn.title='Voice input';
-      if(e.error!=='aborted') showToast('Voice error: '+e.error,'err');
+      /* Raw SpeechRecognition codes ('not-allowed', 'audio-capture')
+         name neither the cause nor the fix; map known codes to plain
+         copy, generic otherwise, never show the code. 'aborted' is a
+         user stop, not an error, and stays silent. */
+      var code=e&&e.error;
+      if(code==='aborted') return;
+      var msg=(code==='not-allowed'||code==='service-not-allowed')
+        ? 'Microphone access is blocked — allow it in your browser site settings, then try again'
+        : code==='audio-capture' ? 'No microphone was found — connect one, then try again'
+        : code==='no-speech' ? "Didn't hear anything — try speaking again"
+        : code==='network' ? 'Voice service unreachable — check your connection, then try again'
+        : code==='language-not-supported' ? 'Voice input is not supported for this language in your browser'
+        : 'Voice input failed — please try again';
+      showToast(msg,'err');
     });
   })();
 
@@ -3809,7 +3829,7 @@ I often need help with: client quotes, contract review, business Instagram posts
           forkBtn.textContent='Forked ✓';
           loadRoutines(); loadIntelStats();
         }catch(e){
-          showToast(confirmedError ? ((e&&e.message)||'Could not fork routine')
+          showToast(confirmedError ? 'Could not fork routine — nothing was forked, please try again.'
             : 'We could not confirm whether that fork went through — check your routines before forking again, or you may get a duplicate.','err');
           forkBtn.disabled=false; forkBtn.textContent='Fork';
         }

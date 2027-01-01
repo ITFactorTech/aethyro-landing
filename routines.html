@@ -171,7 +171,7 @@
         if(r.error){ confirmedError = true; throw r.error; }
       }catch(e){
         alert(confirmedError
-          ? 'Could not fork this routine: '+(e.message||'unknown error')
+          ? 'Could not fork this routine — nothing was forked, please try again.'
           : 'We could not confirm whether that fork went through — check your routines in the app before retrying, so you do not end up with duplicates.');
         return;
       }
