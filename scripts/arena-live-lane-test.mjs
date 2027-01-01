@@ -78,7 +78,7 @@ const hub = readFileSync(new URL('../app/arena-live-lane.html', import.meta.url)
 t('hub noindex', hub.includes('noindex'));
 t('hub no GI claim', hub.includes('does <strong>not</strong> prove general'));
 t('hub links organic intake', hub.includes('arena-organic-submit.html'));
-t('hub solver status honest', hub.includes('custody scoring not run'));
+t('hub solver status honest', hub.includes('custody scoring recorded 600/600'));
 t('hub organic steps', hub.includes('<strong>Commit:</strong>') && hub.includes('<strong>Reveal:</strong>'));
 const runReceipt = JSON.parse(readFileSync(new URL('../app/arena-live-verify-receipt.json', import.meta.url), 'utf8'));
 t('live receipt summary consistent', runReceipt.summary.pass + runReceipt.summary.fail +
