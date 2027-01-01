@@ -23,6 +23,6 @@ t("admin: session error shows error screen, no login redirect; init catch", () =
 t("dashboard: sign-out redirects only on confirmed success", () => {
   assert.ok(!dash.includes("await supabase.auth.signOut(); location.href"));
   assert.match(dash, /if\(btn\.disabled\) return;/);
-  assert.match(dash, /if\(r && r\.error\)\{[\s\S]*?Sign out failed — retry[\s\S]*?return;\n        \}\n        location\.href = '\.\/login\.html';/);
+  assert.match(dash, /if\(signOutResultState\(r\)!=='signed-out'\)\{[\s\S]*?Sign out failed — retry[\s\S]*?return;\n        \}\n        location\.href = '\.\/login\.html';/);
 });
 console.log(`session-honesty: ${n}/${n} PASS`);

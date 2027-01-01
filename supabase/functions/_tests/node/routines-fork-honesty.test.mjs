@@ -25,7 +25,7 @@ t("fork: navigate + gtag only on a returned uuid string", () => {
 
 t("fork: confirmed error vs thrown-unknown wording distinct", () => {
   assert.match(page, /if\(r\.error\)\{ confirmedError = true; throw r\.error; \}/);
-  assert.match(page, /confirmedError\s*\? 'Could not fork this routine: '/);
+  assert.match(page, /confirmedError\s*\? 'Could not fork this routine — nothing was forked, please try again\.'/);
   assert.match(page, /could not confirm whether that fork went through/);
 });
 

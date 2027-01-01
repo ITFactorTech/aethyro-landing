@@ -13,8 +13,10 @@ let n = 0; const t = (name, fn) => { fn(); n++; console.log(`ok ${n} - ${name}`)
 t("5 team sites routed; signout guard present; raw forms gone", () => {
   assert.equal(dash.split("teamMsg(confirmedErrText(e), 'err')").length - 1, 5);
   assert.ok(!dash.includes("teamMsg(e.message"), "raw team message gone");
-  assert.ok(dash.includes(
-    "btn.title=(r.error && typeof r.error.message === 'string' && r.error.message) ? r.error.message : 'Sign out failed';"));
+  // 2027-01-01 q30 1306 superseded: raw message no longer in title at
+  // all; redirect gated on auth-js success shape (error === null).
+  assert.ok(!dash.includes("r.error.message"), "raw signout message gone");
+  assert.ok(dash.includes("signOutResultState(r)!=='signed-out'"));
   assert.ok(!dash.includes("(r.error && r.error.message) ||"), "raw title gone");
 });
 

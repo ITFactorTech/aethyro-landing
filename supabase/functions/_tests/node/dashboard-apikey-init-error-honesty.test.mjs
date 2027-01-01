@@ -15,8 +15,10 @@ t("both sites routed/guarded; raw forms gone; catch avoids helper", () => {
   assert.ok(dash.includes(
     "if(res.error){ var ce = new Error(confirmedErrText(res.error)); ce.confirmed = true; throw ce; }"));
   assert.ok(!dash.includes("new Error(res.error.message)"), "raw create gone");
-  assert.ok(dash.includes(
-    "}catch(err){ fail((err && typeof err.message === 'string' && err.message) ? err.message : 'unknown error'); }"));
+  // 1406 arm superseded the inline-guard catch: generic copy only,
+  // err.message never read (see dashboard-init-catch-shape-honesty).
+  assert.ok(dash.includes('fail("couldn\'t load your dashboard");'));
+  assert.ok(!dash.includes("err.message"), "raw init message gone");
   assert.ok(!dash.includes("fail((err&&err.message)||String(err))"), "raw init gone");
   assert.ok(!dash.includes("fail(confirmedErrText(err))"),
     "catch must not call helper declared inside try");

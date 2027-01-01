@@ -25,7 +25,7 @@ t("fork: success toast only on a returned uuid string", () => {
 
 t("fork: confirmed error vs thrown-unknown wording distinct, button reset", () => {
   assert.match(page, /if\(fr\.error\)\{ confirmedError=true; throw fr\.error; \}/);
-  assert.match(page, /confirmedError \? \(\(e&&e\.message\)\|\|'Could not fork routine'\)/);
+  assert.match(page, /confirmedError \? 'Could not fork routine — nothing was forked, please try again\.'/);
   assert.match(page, /could not confirm whether that fork went through — check your routines before forking again/);
   // reset on null-data and on catch; success settles as Forked, not Forking…
   assert.equal((page.match(/forkBtn\.disabled=false; forkBtn\.textContent='Fork';/g) || []).length, 2);
