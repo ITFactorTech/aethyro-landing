@@ -1,6 +1,6 @@
 {
   "kind": "arena_live_verify_run",
-  "generated_at": "2027-01-01T00:45:20.654Z",
+  "generated_at": "2027-01-01T01:02:49.834Z",
   "prereg": "docs/prereg-2026-12-31-live-realworld-transfer-lane.md",
   "prereg_sha256": "604517abfece536fb24f6f3170aab7be1078c08e55ec6a1e62a5f74221987c6e",
   "prereg_addendum": "docs/prereg-2026-12-31-live-nokeys-transfer-solver.md",
@@ -40,7 +40,7 @@
       "source_name": "SEC EDGAR submissions",
       "docs": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
       "url": "https://data.sec.gov/submissions/CIK0000320193.json",
-      "fetched_at": "2027-01-01T00:45:06.787Z",
+      "fetched_at": "2027-01-01T01:02:34.846Z",
       "payload_sha256": "6a6943ea05c042afa3f3ae98e6febc7bd7bad4774b01cca168a6e64c0848cdcf",
       "record_id": "CIK0000320193/0001140361-26-049908",
       "checks": [
@@ -88,7 +88,7 @@
       "source_name": "SEC EDGAR submissions",
       "docs": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
       "url": "https://data.sec.gov/submissions/CIK0000789019.json",
-      "fetched_at": "2027-01-01T00:45:08.575Z",
+      "fetched_at": "2027-01-01T01:02:37.379Z",
       "payload_sha256": "79ffac766dceefdf0106ec4152e1b7d401cb804c791cf99c05abe3f59dbf1ff4",
       "record_id": "CIK0000789019/0000789019-26-000292",
       "checks": [
@@ -136,7 +136,7 @@
       "source_name": "SEC EDGAR submissions",
       "docs": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
       "url": "https://data.sec.gov/submissions/CIK0001018724.json",
-      "fetched_at": "2027-01-01T00:45:09.918Z",
+      "fetched_at": "2027-01-01T01:02:38.951Z",
       "payload_sha256": "718793cf61a484505c028d5d5fa3e0ae623a76f8e30f3b1a095fe36d00119d7b",
       "record_id": "CIK0001018724/0001104659-26-134848",
       "checks": [
@@ -184,8 +184,8 @@
       "source_name": "arXiv API",
       "docs": "https://info.arxiv.org/help/api/user-manual.html",
       "url": "https://export.arxiv.org/api/query?id_list=1706.03762",
-      "fetched_at": "2027-01-01T00:45:11.320Z",
-      "payload_sha256": "0263ae3a6b1a309f6356b4471b5f04af2419da2eced5197ec7b71082b4409926",
+      "fetched_at": "2027-01-01T01:02:40.410Z",
+      "payload_sha256": "5bbf0620c8143ae107c54cff3991522c915253b92affd1c3db4e9127795315c4",
       "record_id": "1706.03762v7",
       "checks": [
         {
@@ -227,7 +227,7 @@
       "source_name": "arXiv API",
       "docs": "https://info.arxiv.org/help/api/user-manual.html",
       "url": "https://export.arxiv.org/api/query?id_list=2005.14165",
-      "fetched_at": "2027-01-01T00:45:12.922Z",
+      "fetched_at": "2027-01-01T01:02:42.074Z",
       "payload_sha256": "6b7d8a158740ffb5b188bc04526fcaf2a34cbae9545c3fac3bad4e83d0b84f3a",
       "record_id": "2005.14165v4",
       "checks": [
@@ -270,8 +270,8 @@
       "source_name": "arXiv API",
       "docs": "https://info.arxiv.org/help/api/user-manual.html",
       "url": "https://export.arxiv.org/api/query?id_list=1512.03385",
-      "fetched_at": "2027-01-01T00:45:14.162Z",
-      "payload_sha256": "0c20d2a43f5350332180c68068b44a2ba0f26ac2db4e2b75de692c73de5f031c",
+      "fetched_at": "2027-01-01T01:02:43.392Z",
+      "payload_sha256": "19e593b7c9d70e4c41be5c7ab063590716bf6927c430cbf45dc93ff169aa5fc4",
       "record_id": "1512.03385v1",
       "checks": [
         {
@@ -313,7 +313,7 @@
       "source_name": "OpenAlex API",
       "docs": "https://help.openalex.org/api/",
       "url": "https://api.openalex.org/works/W2626778328?select=id,title,publication_year,cited_by_count,open_access",
-      "fetched_at": "2027-01-01T00:45:15.397Z",
+      "fetched_at": "2027-01-01T01:02:44.655Z",
       "payload_sha256": "a87a0387e273ce4752051e26423002d4ddcbfcd00f21c098e9b36b97ba25a9bd",
       "record_id": "W2626778328",
       "checks": [
@@ -356,7 +356,7 @@
       "source_name": "OpenAlex API",
       "docs": "https://help.openalex.org/api/",
       "url": "https://api.openalex.org/works/https://doi.org/10.1109/CVPR.2016.90?select=id,title,publication_year,cited_by_count,open_access",
-      "fetched_at": "2027-01-01T00:45:16.982Z",
+      "fetched_at": "2027-01-01T01:02:46.194Z",
       "payload_sha256": "b9fc6339e7cd6e2a2e14203aad1b3a11e06ab22b8ef742d0c750ef5f3b191ad6",
       "record_id": "W2194775991",
       "checks": [
@@ -399,7 +399,7 @@
       "source_name": "OpenAlex API",
       "docs": "https://help.openalex.org/api/",
       "url": "https://api.openalex.org/works/https://doi.org/10.18653/v1/N19-1423?select=id,title,publication_year,cited_by_count,open_access",
-      "fetched_at": "2027-01-01T00:45:18.277Z",
+      "fetched_at": "2027-01-01T01:02:47.468Z",
       "payload_sha256": "e8978c5e1375dd3a91b686b1ac6d6efee33798d70150e677dec791f40ea3bdd4",
       "record_id": "W2963341956",
       "checks": [
@@ -442,7 +442,7 @@
       "source_name": "SAM.gov Get Opportunities",
       "docs": "https://open.gsa.gov/api/get-opportunities-public-api/",
       "url": "https://api.sam.gov/opportunities/v2/search?limit=1&postedFrom=12/01/2026&postedTo=12/31/2026",
-      "fetched_at": "2027-01-01T00:45:19.552Z",
+      "fetched_at": "2027-01-01T01:02:48.732Z",
       "payload_sha256": null,
       "record_id": null,
       "checks": [],
