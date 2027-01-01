@@ -78,6 +78,13 @@ const hub = readFileSync(new URL('../app/arena-live-lane.html', import.meta.url)
 t('hub noindex', hub.includes('noindex'));
 t('hub no GI claim', hub.includes('does <strong>not</strong> prove general'));
 t('hub links organic intake', hub.includes('arena-organic-submit.html'));
+t('hub solver status honest', hub.includes('custody scoring not run'));
+t('hub organic steps', hub.includes('<strong>Commit:</strong>') && hub.includes('<strong>Reveal:</strong>'));
+const runReceipt = JSON.parse(readFileSync(new URL('../app/arena-live-verify-receipt.json', import.meta.url), 'utf8'));
+t('live receipt summary consistent', runReceipt.summary.pass + runReceipt.summary.fail +
+  runReceipt.summary.abstain === runReceipt.receipts.length);
+t('sam never fake pass without key', runReceipt.receipts.filter(r => r.source === 'sam')
+  .every(r => r.verdict !== 'PASS' || r.payload_sha256));
 const ledger = JSON.parse(readFileSync(new URL('../app/arena-organic-ledger.json', import.meta.url), 'utf8'));
 t('organic_new honest', Number.isInteger(ledger.organic_new) && ledger.live_write === false);
 
