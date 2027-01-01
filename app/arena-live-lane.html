@@ -74,6 +74,18 @@ prompt parsing only.</p>
 <p class="mono">status: custody scoring recorded 600/600 wrong 0 abstain 0, promotion: none, ceiling: templated six-domain parsing, not general intelligence</p>
 </section>
 
+<section class="card" aria-label="Keyless robustness">
+<h2>4. Keyless robustness — fixtures, drift, adversarial, guardrails</h2>
+<p>Pinned real SEC/arXiv/OpenAlex fixtures replay offline; 17 schema-drift
+variants (dropped/mutated/zero/malformed/pagination) must never fake a PASS.
+Noisy/adversarial transfer prompts must ABSTAIN, never guess; 2–3 domain
+composition requires exact intermediate receipts. ETag caching, per-host
+throttling, backoff, circuit breakers, UTF-8-no-BOM guard, custody/ledger
+audit, and a shadow journal (proposed actions, zero side effects) run with
+no API keys. SAM.gov, GitHub OAuth/write tokens, and paid APIs stay excluded
+and fail-closed.</p>
+<p class="mono" id="keylessState">keyless receipt: loading…</p>
+</section>
 <footer class="mono">Prereg: docs/prereg-2026-12-31-live-realworld-transfer-lane.md ·
 live_write=false · public_claim=false · promotion: none</footer>
 </main>
@@ -108,6 +120,17 @@ live_write=false · public_claim=false · promotion: none</footer>
     }).catch(function () {
       document.getElementById('organicState').textContent =
         'organic_new: unknown — ledger unreadable, nothing claimed.';
+    });
+fetch('./arena-keyless-receipt.json').then(function (r) { return r.json(); })
+    .then(function (x) {
+      document.getElementById('keylessState').textContent =
+        'drift rows ' + x.drift.rows.length + ' · fake_pass ' + x.drift.fake_pass +
+        ' · composition ' + x.composition.verdict +
+        ' · custody audit ' + x.custody_ledger_audit.checked + ' records ok=' +
+        x.custody_ledger_audit.ok + ' · shadow side_effects=0 · live_write=false';
+    }).catch(function () {
+      document.getElementById('keylessState').textContent =
+        'keyless receipt unreadable — nothing claimed.';
     });
 })();
 </script>

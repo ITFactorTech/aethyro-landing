@@ -11,6 +11,11 @@ import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const live = require('../app/arena-live-verify.js');
+const keyless = require('../app/arena-keyless.js');
+// Keyless guardrails: ETag cache, per-host throttle, circuit breaker.
+const cache = keyless.createCache();
+const throttle = keyless.createThrottle({capacity:2,refillMs:1000});
+const breakers = {}; const breakerFor=h=>breakers[h]||(breakers[h]=keyless.createBreaker({threshold:3,cooldownMs:60000}));
 
 const UA = 'AethyroArenaLiveVerify/1.0 (read-only research; contact via aethyro.com)';
 const MAX_BYTES = 2_000_000, TIMEOUT_MS = 20_000;
@@ -35,21 +40,44 @@ async function fetchOne(t) {
   if (t.needsKey && !process.env.SAM_API_KEY)
     return live.verify(t.source, null, { url: t.url, fetched_at, configured: false });
   const url = t.needsKey ? t.url + '&api_key=' + encodeURIComponent(process.env.SAM_API_KEY) : t.url;
+  const host = new URL(t.url).hostname;
+  const gate = breakerFor(host).allow(Date.now());
+  if (!gate.ok) return { ...live.verify(t.source, null, { url: t.url, fetched_at }), reason: gate.reason, fallback: gate.fallback };
+  const slot = throttle.take(host, Date.now());
+  if (!slot.ok) await new Promise(r => setTimeout(r, slot.waitMs));
   try {
-    const res = await fetch(url, { method: 'GET', redirect: 'manual',
-      headers: { 'User-Agent': UA, 'Accept': 'application/json, application/atom+xml, text/xml' },
+    let res = await fetch(url, { method: 'GET', redirect: 'manual',
+      headers: { 'User-Agent': UA, 'Accept': 'application/json, application/atom+xml, text/xml', ...cache.headers(t.url) },
       signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (res.status === 429 || res.status >= 500) { // one retry, exp backoff / Retry-After
+      breakerFor(host).record(res.status === 429 ? 'http429' : 'http5xx', Date.now(), String(res.status));
+      await new Promise(r => setTimeout(r, keyless.backoffMs(0, Number(res.headers.get('retry-after')) || 0)));
+      res = await fetch(url, { method: 'GET', redirect: 'manual',
+        headers: { 'User-Agent': UA, 'Accept': 'application/json, application/atom+xml, text/xml', ...cache.headers(t.url) },
+        signal: AbortSignal.timeout(TIMEOUT_MS) });
+    }
+    if (res.status === 304) {
+      const hit = cache.resolve(t.url, 304);
+      if (!hit.fromCache) return { ...live.verify(t.source, null, { url: t.url, fetched_at }), reason: hit.reason };
+      breakerFor(host).record('ok', Date.now());
+      const payload304 = t.kind === 'json' ? JSON.parse(hit.body) : hit.body;
+      return { ...live.verify(t.source, payload304, { url: t.url, fetched_at, payload_sha256: hit.sha256 }), from_cache_304: true };
+    }
     if (res.status >= 300 && res.status < 400)
       return live.verify(t.source, null, { url: t.url, fetched_at });
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length > MAX_BYTES)
       return { ...live.verify(t.source, null, { url: t.url, fetched_at }), reason: 'payload_over_size_cap' };
     const sha = createHash('sha256').update(buf).digest('hex');
-    if (!res.ok)
+    if (!res.ok) { breakerFor(host).record(res.status === 429 ? 'http429' : 'http5xx', Date.now(), String(res.status));
       return { ...live.verify(t.source, null, { url: t.url, fetched_at, payload_sha256: sha }),
-        reason: 'http_' + res.status };
+        reason: 'http_' + res.status }; }
+    cache.store(t.url, { etag: res.headers.get('etag'), 'last-modified': res.headers.get('last-modified') }, buf.toString('utf8'), sha);
+    breakerFor(host).record('ok', Date.now());
     const payload = t.kind === 'json' ? JSON.parse(buf.toString('utf8')) : buf.toString('utf8');
-    return live.verify(t.source, payload, { url: t.url, fetched_at, payload_sha256: sha });
+    const verdict = live.verify(t.source, payload, { url: t.url, fetched_at, payload_sha256: sha });
+    if (verdict.verdict === 'ABSTAIN') breakerFor(host).record('schema', Date.now(), verdict.reason);
+    return verdict;
   } catch (e) {
     return { ...live.verify(t.source, null, { url: t.url, fetched_at }),
       reason: 'fetch_failed:' + String(e && e.name || 'error') };

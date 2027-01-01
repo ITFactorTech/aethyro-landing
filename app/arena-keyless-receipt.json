@@ -1,0 +1,473 @@
+{
+  "kind": "arena_keyless_receipt",
+  "generated_at": "2027-01-01T01:02:27.597Z",
+  "prereg": "docs/prereg-2026-12-31-keyless-plan.md",
+  "prereg_sha256": "60729d061da699ecdced74230c913ae90450d060c368a4b34df4d29a7e49f64d",
+  "fixtures_pinned_at": "2027-01-01T01:02:06.426Z",
+  "fixture_sources": {
+    "sec": {
+      "url": "https://data.sec.gov/submissions/CIK0000320193.json",
+      "status": 200,
+      "payload_sha256": "6a6943ea05c042afa3f3ae98e6febc7bd7bad4774b01cca168a6e64c0848cdcf",
+      "etag": null,
+      "last_modified": null
+    },
+    "arxiv": {
+      "url": "https://export.arxiv.org/api/query?id_list=1706.03762",
+      "status": 200,
+      "payload_sha256": "5bbf0620c8143ae107c54cff3991522c915253b92affd1c3db4e9127795315c4",
+      "etag": null,
+      "last_modified": null
+    },
+    "openalex": {
+      "url": "https://api.openalex.org/works/W2626778328",
+      "status": 200,
+      "payload_sha256": "1c2db0d18c03e084a858f17244b2a07f5f9185697af0f4c43ab29429235ea8f8",
+      "etag": null,
+      "last_modified": null
+    }
+  },
+  "drift": {
+    "rows": [
+      {
+        "source": "sec",
+        "variant": "pinned",
+        "verdict": "PASS",
+        "reason": null
+      },
+      {
+        "source": "sec",
+        "variant": "drop_optional",
+        "verdict": "PASS",
+        "reason": null
+      },
+      {
+        "source": "sec",
+        "variant": "zero_results",
+        "verdict": "ABSTAIN",
+        "reason": "missing_cik_or_filings"
+      },
+      {
+        "source": "sec",
+        "variant": "mutate_cik",
+        "verdict": "ABSTAIN",
+        "reason": "missing_cik_or_filings"
+      },
+      {
+        "source": "sec",
+        "variant": "mutate_form_type",
+        "verdict": "FAIL",
+        "reason": "failed checks: form_present"
+      },
+      {
+        "source": "sec",
+        "variant": "malformed",
+        "verdict": "ABSTAIN",
+        "reason": "payload_not_object"
+      },
+      {
+        "source": "arxiv",
+        "variant": "pinned",
+        "verdict": "PASS",
+        "reason": null
+      },
+      {
+        "source": "arxiv",
+        "variant": "zero_results",
+        "verdict": "ABSTAIN",
+        "reason": "missing_entry_id_or_title"
+      },
+      {
+        "source": "arxiv",
+        "variant": "malformed_xml",
+        "verdict": "ABSTAIN",
+        "reason": "missing_entry_id_or_title"
+      },
+      {
+        "source": "arxiv",
+        "variant": "empty",
+        "verdict": "ABSTAIN",
+        "reason": "payload_not_atom_feed"
+      },
+      {
+        "source": "arxiv",
+        "variant": "pagination_boundary",
+        "verdict": "PASS",
+        "reason": null
+      },
+      {
+        "source": "openalex",
+        "variant": "pinned",
+        "verdict": "PASS",
+        "reason": null
+      },
+      {
+        "source": "openalex",
+        "variant": "drop_optional",
+        "verdict": "PASS",
+        "reason": null
+      },
+      {
+        "source": "openalex",
+        "variant": "zero_results",
+        "verdict": "ABSTAIN",
+        "reason": "missing_work"
+      },
+      {
+        "source": "openalex",
+        "variant": "mutate_cited_type",
+        "verdict": "FAIL",
+        "reason": "failed checks: cited_by_nonnegative_int"
+      },
+      {
+        "source": "openalex",
+        "variant": "cursor_pagination",
+        "verdict": "PASS",
+        "reason": null
+      },
+      {
+        "source": "openalex",
+        "variant": "malformed",
+        "verdict": "ABSTAIN",
+        "reason": "missing_work"
+      }
+    ],
+    "fake_pass": 0,
+    "ok": true
+  },
+  "composition": {
+    "verdict": "PASS",
+    "receipts": [
+      {
+        "label": "fx",
+        "prompt": "Convert 100 units at a rate of 2 with a 10% fee. How much do you receive?",
+        "answer": 180
+      },
+      {
+        "label": "recipe",
+        "prompt": "A recipe for 4 servings uses 200 g of flour. How many grams for 6 servings?",
+        "answer": 300
+      },
+      {
+        "label": "calendar",
+        "prompt": "What date is 10 days after 2026-01-15?",
+        "answer": "2026-01-25"
+      }
+    ],
+    "answers": [
+      180,
+      300,
+      "2026-01-25"
+    ]
+  },
+  "custody_ledger_audit": {
+    "checked": 67,
+    "ok": true,
+    "findings": [],
+    "files": [
+      {
+        "name": "arena-cap1-record.json",
+        "sha256": "cdde2d316941e7ef9032d3728777c8f6c148cf007d4a6776f485141f931a8cf6"
+      },
+      {
+        "name": "arena-cap10-record.json",
+        "sha256": "23ea2896993262abd6ebfa5ee877511109a9145eebf7b56cd84938245bb25a40"
+      },
+      {
+        "name": "arena-cap11-record.json",
+        "sha256": "0c4177af073d832787b7a8b49ce62cddf7955916cd8df40f170034679b1152d9"
+      },
+      {
+        "name": "arena-cap12-record.json",
+        "sha256": "8c19bd7ccfc8cb5cffa3a653c4c41e3421a374b5c6e18014d1f0ec305c5f92c2"
+      },
+      {
+        "name": "arena-cap13-record.json",
+        "sha256": "964ec1aca1e90b3f7035abaab9277981d5290259f6ca94848df93e4ce0b7661d"
+      },
+      {
+        "name": "arena-cap14-record.json",
+        "sha256": "afdc691d463f3e5db1a973e4e8fd13c6b061da38bc651b6249fffb45ba81f463"
+      },
+      {
+        "name": "arena-cap15-record.json",
+        "sha256": "12f38ddbfa54b87a67999e5c037b415feade4be7d986893d649a9177704fd2d7"
+      },
+      {
+        "name": "arena-cap16-record.json",
+        "sha256": "06c4f89efaeba488ef1dd025c483be59bef1d6e15c80d91667bf1c604ca22144"
+      },
+      {
+        "name": "arena-cap17-record.json",
+        "sha256": "93e18e06e2c3e08798c6363ee70418d1b793fc18fdfd09ad4586a6119d2c73a5"
+      },
+      {
+        "name": "arena-cap18-record.json",
+        "sha256": "f1cf420df71b520e11c364cec0775f0edf7e0cfc0f85df67970cf3727eeec537"
+      },
+      {
+        "name": "arena-cap19-record.json",
+        "sha256": "0b340036605ea6184df0a204cb5244b229e1e78adb8626237939de9c51a9b704"
+      },
+      {
+        "name": "arena-cap2-record.json",
+        "sha256": "097a6054fe0230fa5e51f3cc241549519e536d63af71c0290d086e428c719b7e"
+      },
+      {
+        "name": "arena-cap20-record.json",
+        "sha256": "42f7057ffed9d65ff6cfb12b4fe3937497fd6648ef2326eea1837106977fe0c9"
+      },
+      {
+        "name": "arena-cap21-record.json",
+        "sha256": "632de3d83792b41f51e25366b6181a2adcf12a26119f3f4aba3f08a429117fb8"
+      },
+      {
+        "name": "arena-cap22-record.json",
+        "sha256": "8c003668deb43ebafade4f39ae12d724ea9d4e0bb581d081dffdd94406439a06"
+      },
+      {
+        "name": "arena-cap23-record.json",
+        "sha256": "e02c7c85edbef1a60925bb8fb3875d3dbb5b18d8037a99f727c1d6cdbad9c4a4"
+      },
+      {
+        "name": "arena-cap24-record.json",
+        "sha256": "eec8f2caceee2bda49c08975af2659a5d724ab560999df2aa0ffcadccf95f9ba"
+      },
+      {
+        "name": "arena-cap25-record.json",
+        "sha256": "310c5da8ad6b59a33593c434e108039e4f6a4a2ece2a52885d1eeed9e696fbdc"
+      },
+      {
+        "name": "arena-cap26-record.json",
+        "sha256": "0107422de672377b31c774985434b0d42581755210e6d824c5784ddf43f6fbdc"
+      },
+      {
+        "name": "arena-cap27-record.json",
+        "sha256": "88625cca2f6576e4f53cbb384558c6cec476e06dacbde3e50ba2e22f4737b465"
+      },
+      {
+        "name": "arena-cap28-record.json",
+        "sha256": "fbaab671be2287658a8fd3338360f84a2f6f66a08e0c0d84c189c677ebb0ceef"
+      },
+      {
+        "name": "arena-cap29-record.json",
+        "sha256": "7518385695a364efb3aaca6544f1ee9cf573671e5d41077d7374757345cdae47"
+      },
+      {
+        "name": "arena-cap3-record.json",
+        "sha256": "964224ca5b46af4478c5e17c3a4e49d5034641d9ead9546ac2e94461600ed8e0"
+      },
+      {
+        "name": "arena-cap30-record.json",
+        "sha256": "fc774d18b6dbbdd219458fe85cded1dc0b5f655b3db9bf76b8f61a4cee0a0400"
+      },
+      {
+        "name": "arena-cap31-record.json",
+        "sha256": "bb8b8829d72af055cf9a98fe06b94acb109a9fcf64f80d767dce4be77c0e9035"
+      },
+      {
+        "name": "arena-cap32-record.json",
+        "sha256": "52d868415892ce10291c32d1e5734e01a7e6580f8dd97be3fbd4d7c5f5c64e5d"
+      },
+      {
+        "name": "arena-cap33-record.json",
+        "sha256": "efe7dd9187eec8bf59974963de1e17d0eab37e70be0598e258b4eea56e384b71"
+      },
+      {
+        "name": "arena-cap34-record.json",
+        "sha256": "8c44a635992ef3a04139b987dd7534a39d4539d126b2dc4aa61a937b8a4e40fe"
+      },
+      {
+        "name": "arena-cap35-record.json",
+        "sha256": "8bf2663bb5630951eae7b8747bfa01d249f6924cc4cfa5257c7bba3ecce58fe6"
+      },
+      {
+        "name": "arena-cap36-record.json",
+        "sha256": "463b1b4a645c8fdebb21a3d7d9e1c0ee27046397b1940321e8fad5b26f37a26b"
+      },
+      {
+        "name": "arena-cap37-record.json",
+        "sha256": "454464ca829684ecf48a17daf6a8a837430c8c2f3e881d0a384852d6c90809f4"
+      },
+      {
+        "name": "arena-cap38-record.json",
+        "sha256": "f86ac86819ed6ae2403fe4c41e1b9d46fee3050a09b0c7b71bcadcbe41565990"
+      },
+      {
+        "name": "arena-cap39-record.json",
+        "sha256": "fdae2bc39f924012b61e55cd86f21f4a096894361508dc782b8745c6bd6288e6"
+      },
+      {
+        "name": "arena-cap4-record.json",
+        "sha256": "ceae0acd229369846d7815fad727df1907273954404e4b08b4c6aa61f2a1a611"
+      },
+      {
+        "name": "arena-cap40-record.json",
+        "sha256": "6b858b045db1053c48799f1a582afb945c0072fc54fc907003629e296fb1a173"
+      },
+      {
+        "name": "arena-cap41-record.json",
+        "sha256": "2fdcf530afc8fa7f1c42173355fa057ea6d41a601ff2b2943eb107f209417f3d"
+      },
+      {
+        "name": "arena-cap5-record.json",
+        "sha256": "0410c57e01978e8aeb0ddc282e90cda38b295168a856cae5d9bdf992e1dc2035"
+      },
+      {
+        "name": "arena-cap6-record.json",
+        "sha256": "a0d854cdbe2abdf35ad80fbc98f34390b20b1c2751bc37c4b913ebdd5ecbcbce"
+      },
+      {
+        "name": "arena-cap7-record.json",
+        "sha256": "7a40444fd0c6eafe10dca2dfbfd1f83505f625bc8da1203fc4622aa494980008"
+      },
+      {
+        "name": "arena-cap8-record.json",
+        "sha256": "94bdc51379ec51c2903261615f72fcf62906e24cac8d72c1b4f572c2442e3735"
+      },
+      {
+        "name": "arena-cap9-record.json",
+        "sha256": "8c1c08e8f331f104f54bc4bb7f92994777b4e4238ad01f46e65f3d8c3ad6da78"
+      },
+      {
+        "name": "arena-capture-audit-record.json",
+        "sha256": "e86eef9c12d07733dd40c2190bbb8d1571022780f9ba3bdc020834b107aae21e"
+      },
+      {
+        "name": "arena-compose-record.json",
+        "sha256": "78e753ede017a1ba61e56bebdc5425877c6907805b57d44ae11120f3d8723e75"
+      },
+      {
+        "name": "arena-compose2-record.json",
+        "sha256": "f5a546317baeb39352fa098fd6057a05a62dad7a6dcdb930f71b483a7d31b9e1"
+      },
+      {
+        "name": "arena-compose3-record.json",
+        "sha256": "8be80744ac889c1dcecc2ccddda457c8984575fbc89a0839f3580cccf24fec30"
+      },
+      {
+        "name": "arena-compose4-record.json",
+        "sha256": "57169ea75a497b0ad87a2561a1285933e46589dc335b7d9e35d968a73460fc87"
+      },
+      {
+        "name": "arena-compose5-record.json",
+        "sha256": "29ac6d61084d9166f37b364ecb6cb12b5427350e53126f251963c8e1b7ffa440"
+      },
+      {
+        "name": "arena-custody-rehearsal-record.json",
+        "sha256": "be50a28b866b489c08fa276b58e84a9e9d6367fc79d631fcd37a594172e91755"
+      },
+      {
+        "name": "arena-ledger-audit-record.json",
+        "sha256": "45561774b19e2167e6921f11b8283a1e7c50b592a5423f77970f742382c8611b"
+      },
+      {
+        "name": "arena-ledger-checkpoint-record.json",
+        "sha256": "4b439d41f8e13262776ea8ee59ec9fac71f2939d9681623063d7b1033b38897b"
+      },
+      {
+        "name": "arena-live-verify-receipt.json",
+        "sha256": "a99b4aa5e7414c26d0fedaa90d45bac2b56b5e903de14b06626aae650336c45e"
+      },
+      {
+        "name": "arena-multidecider-record.json",
+        "sha256": "ca27a0064c35f472a4f1e13757675f61755424a0b03be649fea8a52858be06e4"
+      },
+      {
+        "name": "arena-organic-ledger.json",
+        "sha256": "3ce9e4c09c600e184138e2ce9ea7ebdcbf2882bb914256e2b593cd46ffb06063"
+      },
+      {
+        "name": "arena-promo-ultimate-prereg-receipt.json",
+        "sha256": "de615a9a75689bf06f63ebb224d398dca89e4b47e5e804eb8f4c919995120942"
+      },
+      {
+        "name": "arena-promo-ultimate-record.json",
+        "sha256": "73b964310f3cede877d6b22d0287e77d5eb40762e26c3326f44c141d703c0bb9"
+      },
+      {
+        "name": "arena-promo1-record.json",
+        "sha256": "24170df19f818148288c26a92f40a9ec6a1e96a0e1bb02a457df1b8c6ecb81f9"
+      },
+      {
+        "name": "arena-promo2-record.json",
+        "sha256": "88320b0ce49c5c7d6131f866c302bd0d2d7de3d4024265cd5130a4e6384dd071"
+      },
+      {
+        "name": "arena-promo3-prereg-receipt.json",
+        "sha256": "a7d7f133887f99b8f2c8ad7f394dfeda2c1b61be94f74984ff3085d513e507ca"
+      },
+      {
+        "name": "arena-promo3-record.json",
+        "sha256": "eea47d43df02365c28be650091a648b40246aea3510d7cc9c9d6a994cf6f6dfb"
+      },
+      {
+        "name": "arena-promo4-prereg-receipt.json",
+        "sha256": "0110c73146a8bc7b74b74a471271686593cb96fa62d154fb2e9b5f81e3679533"
+      },
+      {
+        "name": "arena-promo4-record.json",
+        "sha256": "e3710a4107a4cdfb2c75e3f62dd56a6a484dbb2e570b31c37780b9a8837f1e0b"
+      },
+      {
+        "name": "arena-promo5-prereg-receipt.json",
+        "sha256": "3ff2e2399b396deb2c1bf756668a6ee07d3c1fd7b8e386007ac594a5111cdb65"
+      },
+      {
+        "name": "arena-promo5-record.json",
+        "sha256": "e73665169933f533de9d299c2c0dac84664f06d70321a1073bdc90d00b8a9116"
+      },
+      {
+        "name": "arena-promo6-prereg-receipt.json",
+        "sha256": "63502ad0e9c41231a31fd2c854cfa03971617c58021f0971ca322fe07afc33ef"
+      },
+      {
+        "name": "arena-promo6-record.json",
+        "sha256": "be1d364325dd0c231c72624f9284945f17d83a8c599af56839776665648c777d"
+      },
+      {
+        "name": "arena-specificity-record.json",
+        "sha256": "933380b5e5e7509847ec0667897591a865dbe6f5f45ff1fbf71b13af6af7e86c"
+      },
+      {
+        "name": "arena-transfer-scoring.json",
+        "sha256": "53e3aa79cb2a4b7d81838554d1353996819e1e7b81386c0fcd5d5284fc4b9256"
+      }
+    ]
+  },
+  "shadow_journal": {
+    "entries": [
+      {
+        "seq": 1,
+        "kind": "live_fetch",
+        "target": "data.sec.gov",
+        "payload": {
+          "method": "GET",
+          "conditional": true
+        },
+        "executed": false,
+        "side_effects": 0
+      },
+      {
+        "seq": 2,
+        "kind": "diff",
+        "target": "app/arena-live-lane.html",
+        "payload": {
+          "section": "keyless"
+        },
+        "executed": false,
+        "side_effects": 0
+      }
+    ],
+    "no_side_effects": true
+  },
+  "excluded_key_gated": [
+    "sam.gov api key",
+    "github oauth/write tokens",
+    "paid llm/search apis"
+  ],
+  "quarantine": true,
+  "live_write": false,
+  "public_claim": false,
+  "ceiling": "Robustness of bounded checkers on pinned/drifted fixtures; not general intelligence, not live truth."
+}
