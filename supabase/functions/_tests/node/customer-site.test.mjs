@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert';import fs from 'node:fs';
+const r=p=>fs.readFileSync(new URL('../../../../'+p,import.meta.url),'utf8');
+test('sitemap fresh, dispatch listed, no noindex pages',()=>{const s=r('sitemap.xml');assert(!/2026-(09|11)-/.test(s));assert(s.includes('weekly-dispatch-december-28-2026'));assert(!s.includes('arena-'));assert(s.includes('claude-without-subscription'));});
+test('homepage proof strip honest, no draft proof claim',()=>{const s=r('index.html');assert(s.includes('customer-proof-strip'));assert(s.includes('Starter — $4 / 200 credits, no subscription'));assert(s.includes('href="/trust.html"'));assert(!s.includes('arena-promo-ultimate-proof-card'));});
+test('blog links to pricing',()=>{for(const f of ['blog/index.html','blog/local-ai-for-families-and-small-businesses.html','blog/test-your-ai-connection-critical-for-families-and-small-businesses.html'])assert(r(f).includes('/pricing.html'),f);assert(r('blog/index.html').includes('100 free credits'));});
+test('og meta present on money pages',()=>{for(const f of ['pricing.html','use-cases.html','claude-without-subscription.html']) {const s=r(f);assert(s.includes('og:title')&&s.includes('twitter:card')&&s.includes('rel="canonical"'),f);}});
